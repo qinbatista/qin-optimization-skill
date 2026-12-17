@@ -21,7 +21,7 @@ class EvidenceTests(unittest.TestCase):
     def test_case_measurements_and_captures(self):
         data = (ROOT / "site/cases.js").read_text(encoding="utf-8")
         cases = json.loads(data.split("const cases = ", 1)[1].strip().removesuffix(";"))
-        self.assertEqual([c["id"] for c in cases], ["texture", "slice", "ripple", "atlas"])
+        self.assertEqual([c["id"] for c in cases], ["texture", "slice", "ripple", "atlas", "gradient"])
         for case in cases:
             with self.subTest(case=case["id"]):
                 doc = (ROOT / case["source"].split("#")[0]).read_text(encoding="utf-8")
@@ -41,7 +41,14 @@ class EvidenceTests(unittest.TestCase):
                     self.assertEqual(frames[0], frames[1])
                     for count in case["values"]:
                         self.assertIn(f"{count:,}", doc)
-                    if case["id"] == "slice":
+                    if case["id"] == "gradient":
+                        self.assertIn("All eight comparisons matched", doc)
+                        sizes = []
+                        for name in ("gradient.png", "column.png"):
+                            with Image.open(path.parent.parent / name) as source:
+                                sizes.append(source.width * source.height * 4)
+                        self.assertEqual(sizes, case["values"])
+                    elif case["id"] == "slice":
                         self.assertIn("all eight views identical", doc)
                     else:
                         self.assertIn("0 / 130 | {:,} to {:,}".format(*case["values"]), doc)

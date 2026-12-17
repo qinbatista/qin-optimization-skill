@@ -8,7 +8,7 @@ One repository owns Unity optimization procedures, executable tools, the private
 | --- | --- |
 | [Performance](unity-performance-skill/GUIDE.md) | CPU, GC, object lifetimes, physics, rendering, mobile pacing, WebGL delivery and Data Saver |
 | [Game assets](unity-game-assets-list-skill/GUIDE.md) | Trace consumers, inspect local and remote content, calculate texture budgets and inspect a build or live WebGL gallery |
-| [UI art](unity-ui-art-optimization-skill/GUIDE.md) | Compare frames, color variants, icon layers, tiled backgrounds and compressed nine-slices in Unity |
+| [UI art](unity-ui-art-optimization-skill/GUIDE.md) | Compare frames, color variants, icon layers, [one-line gradients](unity-ui-art-optimization-skill/references/reuse.md#reduce-a-gradient-to-one-line), tiled backgrounds and compressed nine-slices in Unity |
 | [Procedural art](unity-procedural-art-skill/GUIDE.md) | Review every image, trace effects, evaluate shader or animation substitutions and check motion |
 
 ## Use through Qin Unity

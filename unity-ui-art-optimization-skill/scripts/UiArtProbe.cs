@@ -16,6 +16,7 @@ public static partial class UiArtProbe
     {
         public string file;
         public string type;
+        public string repeatAxis;
         public int[] border;
         public string tint;
         public int side;
@@ -35,7 +36,7 @@ public static partial class UiArtProbe
     [Serializable]
     private sealed class Group
     {
-        public bool frames, aligned;
+        public bool frames, aligned, gradients;
         public string planHash;
         public bool keepImports;
         public bool compressParts;
@@ -95,6 +96,13 @@ public static partial class UiArtProbe
                 string path = Path.Combine(directory, sample.original.file);
                 if (inspect && !string.IsNullOrEmpty(sample.fixtureFormat)) ImportExample(path, sample.fixtureFormat);
                 Load(directory, sample.original, sprites, group.keepImports);
+                if (group.gradients)
+                {
+                    Layer line = sample.parts.Single();
+                    if (group.frames || string.IsNullOrEmpty(line.repeatAxis) || Digest(path) != sample.sourceHash ||
+                        Digest(Path.Combine(directory, line.file)) != sample.partHash)
+                        throw new InvalidDataException("Invalid or stale gradient plan");
+                }
                 if (group.frames)
                 {
                     InspectFrame(sample, sprites[sample.original.file], path, inspect);
@@ -110,6 +118,13 @@ public static partial class UiArtProbe
                 else
                 {
                     foreach (Layer layer in sample.parts) Load(directory, layer, sprites, false, group.compressParts);
+                    if (group.gradients)
+                    {
+                        Layer line = sample.parts.Single();
+                        Texture2D texture = sprites[line.file].texture;
+                        if (line.repeatAxis == "U" ? texture.height != sample.height : texture.width != sample.width)
+                            throw new InvalidDataException("Unity resized the gradient axis");
+                    }
                 }
             }
 
@@ -124,16 +139,17 @@ public static partial class UiArtProbe
             for (int i = 0; i < group.samples.Length; i++)
             {
                 Sample sample = group.samples[i];
-                int[] scales = group.frames ? new[] { 50, 75, 100, 125 } : new[] { 100 };
+                bool matrix = group.frames || group.gradients;
+                int[] scales = matrix ? new[] { 50, 75, 100, 125 } : new[] { 100 };
                 foreach (int zoom in scales)
                 {
-                    foreach (bool light in group.frames ? new[] { false, true } : new[] { false })
+                    foreach (bool light in matrix ? new[] { false, true } : new[] { false })
                     {
                         string surface = light ? "light" : "dark";
-                        string prefix = Path.Combine(output, group.frames ? $"{i}-{zoom}-{surface}-" : $"{i}-");
+                        string prefix = Path.Combine(output, matrix ? $"{i}-{zoom}-{surface}-" : $"{i}-");
                         Capture(prefix + "before", sample, new[] { sample.original }, sprites, zoom, light);
                         Capture(prefix + "after", sample, sample.parts, sprites, zoom, light);
-                        if (group.keepImports) CaptureSource(prefix + "source", sample, directory, zoom, light);
+                        if (group.keepImports || group.gradients) CaptureSource(prefix + "source", sample, directory, zoom, light);
                     }
                 }
             }
@@ -205,6 +221,13 @@ public static partial class UiArtProbe
             importer.alphaIsTransparency = false;
             importer.textureCompression = TextureImporterCompression.Uncompressed;
             importer.wrapMode = layer.type == "Tiled" ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+            if (!string.IsNullOrEmpty(layer.repeatAxis))
+            {
+                if (layer.type != "Simple" || (layer.repeatAxis != "U" && layer.repeatAxis != "V"))
+                    throw new InvalidDataException("A line needs a Simple Image and one repeat axis");
+                importer.wrapModeU = layer.repeatAxis == "U" ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+                importer.wrapModeV = layer.repeatAxis == "V" ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+            }
             importer.filterMode = FilterMode.Bilinear;
             if (original != null)
             {
@@ -230,6 +253,15 @@ public static partial class UiArtProbe
         Sprite sprite = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().Single();
         Texture2D texture = sprite.texture;
         if ((!keep && sprite.pixelsPerUnit != 100) || sprite.rect != new Rect(0, 0, texture.width, texture.height) || texture.mipmapCount != 1) throw new InvalidDataException($"{path} {sprite.rect} {texture.width}x{texture.height} ppu={sprite.pixelsPerUnit} mips={texture.mipmapCount}");
+        if (!string.IsNullOrEmpty(layer.repeatAxis))
+        {
+            bool column = layer.repeatAxis == "U";
+            if ((column ? texture.width : texture.height) != 1 ||
+                (column ? texture.height : texture.width) <= 1 ||
+                (column ? texture.wrapModeU : texture.wrapModeV) != TextureWrapMode.Repeat ||
+                (column ? texture.wrapModeV : texture.wrapModeU) != TextureWrapMode.Clamp)
+                throw new InvalidDataException("Gradient line dimensions or axis wrapping changed");
+        }
         uint bytes = GraphicsFormatUtility.ComputeMipmapSize(texture.width, texture.height, texture.graphicsFormat);
         Debug.Log($"UI_ART {path} {texture.width}x{texture.height} {texture.graphicsFormat} level0={bytes} ppu={sprite.pixelsPerUnit} border={sprite.border}");
         sprites.Add(layer.file, sprite);
@@ -306,6 +338,8 @@ public static partial class UiArtProbe
                 Mesh mesh = image.canvasRenderer.GetMesh();
                 if (!mesh || mesh.vertexCount == 0 || image.material.shader.name != "UI/Default") throw new InvalidOperationException(image.name);
                 if (!surround && image.type == Image.Type.Sliced && mesh.vertexCount != 36) throw new InvalidDataException("Expected nine sliced quads");
+                if (!string.IsNullOrEmpty(layers.First(l => l.file == image.name).repeatAxis) && mesh.vertexCount != 4)
+                    throw new InvalidDataException("Gradient generated extra geometry");
                 vertices += mesh.vertexCount;
             }
             RenderTexture.active = target;

@@ -50,7 +50,7 @@ function showCase(index) {
   $('delta').textContent = '−' + (100 - percent).toFixed(1) + '%';
   $('ratio').style.width = percent + '%';
   const label = document.createElement(percent < 24 ? 'em' : 'span');
-  label.textContent = Math.round(percent) + '%';
+  label.textContent = (percent < 1 ? percent.toFixed(1) : Math.round(percent)) + '%';
   $('ratio').replaceChildren(percent < 24 ? label : label.firstChild);
   $('ratio').style.textAlign = 'center';
   $('oldValue').textContent = before.toLocaleString('en-US') + ' B';

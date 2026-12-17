@@ -18,6 +18,7 @@ Use [Unity Tech Explain](https://github.com/qinbatista/qin-unity-skills/blob/mas
 | Generate icons in several colors, ranks, sizes or portraits | [Design the reusable pieces](references/reuse.md#design-the-reusable-pieces). |
 | Optimize an existing frame, background or baked icon family | [Extract exact candidates](references/reuse.md#extract-exact-candidates) with the [offline tool](scripts/compact_ui.py). |
 | Optimize a compressed border or check its four corners | [Compare compressed frames in Unity](references/reuse.md#compare-compressed-frames-in-unity). Retain the original on any mismatch or incomplete comparison. |
+| A gradient or fade appears constant along one axis, including a screenshot of a tab, glow or mask | [Test a one-pixel line](references/reuse.md#reduce-a-gradient-to-one-line) with per-axis Repeat and Clamp, including the bounded dither trial. |
 | Choose between stretching, Repeat and shader tint | [Bind to the existing renderer](references/reuse.md#bind-to-the-existing-renderer). |
 | Show real savings or reject a change | [Measure the tradeoff](references/reuse.md#measure-the-tradeoff) and [replay the Unity example](references/reuse.md#replay-the-unity-example). |
 

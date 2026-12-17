@@ -9,7 +9,7 @@ import shutil
 
 from PIL import Image, ImageChops, ImageColor
 
-from compact_ui import compact, read_png
+from compact_ui import compact, gradient_strip, read_png
 
 HERE = Path(__file__).resolve().parent
 ART = HERE.parent / "assets"
@@ -53,11 +53,31 @@ def demo(folder):
     return samples
 
 
+def gradient_sample(folder, name, part, max_error=0):
+    source, proposed = read_png(folder / name), read_png(folder / part)
+    line, info = gradient_strip(source, max_error)
+    if line.size != proposed.size or line.tobytes() != proposed.tobytes():
+        raise ValueError("gradient line changed since extraction")
+    width, height = source.size
+    target = layer(part)
+    target["repeatAxis"] = "U" if line.width == 1 else "V"
+    return dict(width=width, height=height, original=layer(name), parts=[target],
+                sourceHash=digest(folder / name), partHash=digest(folder / part), **info)
+
+
+def gradient_example(folder):
+    name = "gradient.png"
+    shutil.copyfile(ART / name, folder / name)
+    line, _ = gradient_strip(read_png(folder / name))
+    line.save(folder / "column.png", optimize=True)
+    return [gradient_sample(folder, name, "column.png")]
+
+
 def from_plan(folder, plan, halves):
     """Use copies of full, single-sprite PNGs and their own importer metadata."""
     report = json.loads(plan.read_text(encoding="utf-8"))
     mode = report["mode"]
-    if mode not in {"slice", "icon", "tile"}:
+    if mode not in {"slice", "icon", "tile", "gradient"}:
         raise ValueError("unknown plan mode")
     if halves and mode != "icon":
         raise ValueError("only fixed-aspect icons support this half-size comparison")
@@ -81,6 +101,11 @@ def from_plan(folder, plan, halves):
                 if part.name != str(part) or part.suffix != ".png":
                     raise ValueError("expected a local part filename")
                 shutil.copyfile(plan.parent / part, folder / part)
+        if mode == "gradient":
+            sample = gradient_sample(folder, name, item["part"], 0 if item["exactRGBA"] else item["maxCompositeError"])
+            sample.update(source=str(source), metaHash=digest(folder / (name + ".meta")))
+            samples.append(sample)
+            continue
         width, height = item["original"]
         for scale in ((1, 2) if halves else (1,)):
             if mode == "icon":
@@ -158,7 +183,7 @@ def verify_frames(folder, results, group):
     """Only an exact, complete matrix may proceed to a mounted-control review."""
     decision = results / "comparison.json"
     report = {"status": "keep-original", "comparisons": []}
-    if not group.get("aligned") or not group["samples"]:
+    if (group.get("frames") and not group.get("aligned")) or not group["samples"]:
         raise ValueError("no aligned Unity frame plan")
     if (results / "complete.sha256").read_text().strip() != digest(folder / "probe.json"):
         raise ValueError("stale Unity comparison")
@@ -203,7 +228,8 @@ def verify(folder, results):
     (results / "comparison.json").unlink(missing_ok=True)
     group = json.loads((folder / "probe.json").read_text(encoding="utf-8"))
     samples = group["samples"]
-    if group.get("frames"):
+    matrix = group.get("frames") or group.get("gradients")
+    if matrix:
         (results / "comparison.json").write_text(json.dumps({"status": "keep-original"}), encoding="utf-8")
     for label, names in (("before", {sample["original"]["file"] for sample in samples}),
                          ("after", {p["file"] for sample in samples for p in sample["parts"]})):
@@ -212,7 +238,7 @@ def verify(folder, results):
         if not bundle:
             raise ValueError("empty art bundle")
         print(f"{label} textures={len(names)} pngBytes={size} bundleBytes={bundle}")
-    if group.get("frames"):
+    if matrix:
         return verify_frames(folder, results, group)
     worst = 0
     for i, sample in enumerate(samples):
@@ -235,6 +261,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("operation", choices=("prepare", "align", "verify"))
     inputs = parser.add_mutually_exclusive_group()
+    inputs.add_argument("--gradient-example", action="store_true", help="Replay a one-column UI gradient")
     inputs.add_argument("--frame-example", choices=EXAMPLES, help="Replay a compressed frame")
     inputs.add_argument("--plan", type=Path, help="Local plan.json from compact_ui.py")
     parser.add_argument("--half", action="store_true", help="Also test icons at half size")
@@ -247,20 +274,23 @@ def main():
     root = run / "Project" / "Assets" / tag
     folder = root / "art"
     if args.operation != "prepare":
-        if args.plan or args.frame_example or args.astc or args.half:
+        if args.plan or args.frame_example or args.gradient_example or args.astc or args.half:
             parser.error("select the inputs only during prepare")
         return (align if args.operation == "align" else verify)(folder, run / "results" / "art")
     if not args.plan and (args.half or args.astc):
         parser.error("supply a local plan for non-demo options")
+    gradients = bool(args.gradient_example or (args.plan and json.loads(args.plan.read_text())["mode"] == "gradient"))
     frames = bool(args.frame_example) or bool(args.plan and json.loads(args.plan.read_text())["mode"] == "slice")
     if frames and (args.half or args.astc):
         parser.error("slices use their original target format and the complete scale matrix")
     folder.mkdir(parents=True, exist_ok=False)
     if args.plan:
         samples = from_plan(folder, args.plan, args.half)
+    elif gradients:
+        samples = gradient_example(folder)
     else:
         samples = frame_example(folder, args.frame_example) if frames else demo(folder)
-    data = dict(samples=samples, frames=frames, keepImports=bool(args.plan or frames), compressParts=args.astc)
+    data = dict(samples=samples, frames=frames, gradients=gradients, keepImports=bool(args.plan or frames), compressParts=args.astc)
     (folder / "probe.json").write_text(json.dumps(data, indent=2), encoding="utf-8")
     editor = root / "Editor"
     editor.mkdir(exist_ok=True)

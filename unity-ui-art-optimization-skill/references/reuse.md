@@ -9,6 +9,7 @@ For a family of portraits, author the common pieces once. Record the frame, fill
 | Content | First candidate | Protect |
 | --- | --- | --- |
 | One solid color | Existing white graphic and its shader tint | Alpha, gradients, disabled and hover states |
+| Single-axis color or alpha gradient | [Extract a full-length row or column](#reduce-a-gradient-to-one-line) | Endpoints, alpha, texture wrap and the original rectangle |
 | Flat stretch band with fixed corners | Nine-slice the frame. Preserve each corner and its falloff, then one matching guard pixel per side and one stretch texel in the middle | Minimum size, stroke width, radii, asymmetric cuts and bilinear filtering |
 | Repeating material or pattern | One complete tile at design density, including its phase | Opposing seams, partial cells, compression blocks and scale |
 | Unique picture, logo or face | One independent foreground with transparent margins trimmed to its registration | Aspect ratio, mask and intended overlap with the rim |
@@ -32,6 +33,30 @@ python3 -B "$skill/scripts/compact_ui.py" icon --side 94 "$art/first.png" "$art/
 - Check every rejection in `plan.json`. The totals include accepted distinct sources and unique output textures once. Equal samples with different cuts stay separate. Recheck the source hash before replay. Keep paths, copied metadata and reports local. A valid reconstruction may still cost more in the build.
 
 [Measure the tradeoff](#measure-the-tradeoff) with the real importer before accepting any candidate.
+
+## Reduce a gradient to one line
+
+Look for a tab highlight, pressed state, panel fade, glow or mask that changes in just one direction. A screenshot can suggest a candidate. Read the original pixels, including alpha. A checkerboard in a preview is often the editor background. Check every row and column of each state independently. A border, rounded end, off-axis light, diagonal shadow or one localized mark can invalidate a line.
+
+| Source | Candidate | Wrap U | Wrap V |
+| --- | --- | --- | --- |
+| Color or opacity changes top to bottom. Each row repeats across the width. | 1 × H column | Repeat | Clamp |
+| Color or opacity changes left to right. Each column repeats across the height. | W × 1 row | Clamp | Repeat |
+
+Use the full length of the changing axis first. Retain the original UV range on it. Repeating that axis blends opposite ends at bilinear seams. A shader that intentionally scrolls or tiles the changing axis needs its original addressing and a separate phase test. Verify channel masks and texel-size calculations in the actual material. For a flat fill test an existing white graphic and tint instead.
+
+1. In a tagged scratch run, use `python3 -B "$skill/scripts/compact_ui.py" gradient "$art/highlight.png" --output "$UNITY_TASK_RUN/lines"` with Pillow and NumPy. Default extraction requires byte-identical RGBA along the collapsed axis. Inspect `plan.json` for dimensions, `wrapU`, `wrapV`, `exactRGBA`, rejection reasons and `maxCompositeError`. Files stay outside the receiving project assets.
+2. If only slight export noise prevents an exact match, try a fresh output directory with `--max-error 3`. This computes an alpha-weighted color and mean alpha per line sample. It bounds alpha and source-space composites against black and white at every pixel in 8-bit levels. A changed hidden color or a low error is **not proof of visual equivalence**. Do not average lookup data, shader channels used independently of alpha or premultiplied artwork. The automatic audit labels these candidates diagnostic. Retain the full source if the direction is ambiguous, detail is removed or banding appears.
+3. On an unpacked, borderless uGUI Sprite keep the existing Simple Image and its rectangle. Set Full Rect, no mipmaps, no NPOT resizing, bilinear filtering and the per-axis wrap above. The rectangle stretches one quad. Repeat controls out-of-range samples along the one-texel axis. A Tiled Image can add geometry or repeat the ramp. Check native-size calls, aspect preservation, layout groups, hit areas, material, PPU and clipping. Preserve GUID and Sprite identity. Reject atlas neighbors, packing rotation or a rescale that breaks sampling. For Toolkit or RawImage verify the same relationship on the original host.
+4. [Run the replay](#replay-the-unity-example) with `prepare --plan "$UNITY_TASK_RUN/lines/plan.json"`, `UiArtProbe.Run` and `verify`. Use a separate matched fixture for rescaled, packed or nonstandard controls. Inspect both endpoints and compare the mounted control on light and dark, small and peak sizes, fractional scales, orientations and every hover, pressed, selected and disabled state. Require a new review for any changed pixel. Confirm vertices, batches and actual player or bundle cost. Compare the exact line in RGBA32 with target compression. Block padding can outweigh the benefit or cause banding.
+
+### Replay the gradient example
+
+Use the same tagged setup as [the UI replay](#replay-the-unity-example) with `prepare --gradient-example`, then run `UiArtProbe.Run` and `verify`. [The independent source](../assets/gradient.png) and [its extracted column](../assets/column.png) use 192 × 128 and 1 × 128 pixels. Unity 6000.3.6f1 WebGL Gamma imported both as RGBA32. Level-zero bytes fell from 98,304 to 512. The isolated LZ4 bundle fell from 5,313 to 4,607 bytes. Both meshes had four vertices. All eight comparisons matched at 50%, 75%, 100% and 125% on dark and light backgrounds.
+
+| Original uGUI render | One-column uGUI render |
+| --- | --- |
+| ![Full gradient](../assets/captures/gradient-before.png) | ![Repeated column](../assets/captures/gradient-after.png) |
 
 ## Compare compressed frames in Unity
 

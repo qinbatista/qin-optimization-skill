@@ -186,7 +186,9 @@
       "summary": "Assess reuse in UI art families and verify native alternatives.",
       "document": "skills/ai-index/structure.md",
       "sources": [
-        "unity-ui-art-optimization-skill"
+        "unity-ui-art-optimization-skill",
+        "tests/test_ui_art.py",
+        "tests/test_ui_reuse_audit.py"
       ],
       "dependencies": [],
       "code_targets": [
@@ -201,8 +203,15 @@
           "id": "extract-ui-art",
           "file": "unity-ui-art-optimization-skill/scripts/compact_ui.py",
           "symbol": "extract",
-          "anchor": "def extract(inputs, output, mode, side=0):",
+          "anchor": "def extract(inputs, output, mode, side=0, *, max_error=0):",
           "summary": "Verify exact stretch bands, repeat cells and centered icons before counting unique outputs."
+        },
+        {
+          "id": "gradient-strip",
+          "file": "unity-ui-art-optimization-skill/scripts/compact_ui.py",
+          "symbol": "gradient_strip",
+          "anchor": "def gradient_strip(image, max_error=0):",
+          "summary": "Find a one-pixel gradient strip, separate dither trials from exact RGBA reuse and repeat only on the constant axis."
         },
         {
           "id": "replay-ui-art",
@@ -219,7 +228,8 @@
       "document": "skills/ai-index/verification.md",
       "sources": [
         "index.html",
-        "site"
+        "site",
+        "tests/test_site.py"
       ],
       "dependencies": [],
       "code_targets": [
@@ -231,6 +241,17 @@
           "summary": "Switch measured evidence, captures and matching request together."
         }
       ]
+    },
+    {
+      "id": "routing",
+      "summary": "Route installed requests and public examples to their domain owners.",
+      "document": "skills/ai-index/structure.md",
+      "sources": [
+        "SKILL.md",
+        "README.md"
+      ],
+      "dependencies": [],
+      "code_targets": []
     }
   ]
 }

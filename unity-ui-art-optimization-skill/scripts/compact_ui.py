@@ -133,7 +133,60 @@ def split_icon(image, side):
     return mask, patch, "#%02x%02x%02x" % matte[:3]
 
 
-def extract(inputs, output, mode, side=0):
+def gradient_strip(image, max_error=0):
+    """Find one constant axis. Approximate candidates require a separate visual review."""
+    import numpy as np
+
+    if image.mode != "RGBA" or min(image.size) < 2:
+        raise ValueError("expected an RGBA surface larger than a line")
+    if type(max_error) is not int or not 0 <= max_error <= 6:
+        raise ValueError("gradient max error must be an integer from 0 to 6")
+    if image.getcolors(1) is not None or not image.getchannel("A").getbbox():
+        raise ValueError("flat or invisible image")
+    candidates = []
+    for column in (True, False):
+        # Bound the temporary arrays even for large transparent backgrounds.
+        width, height = image.size if column else image.size[::-1]
+        scan = []
+        peak = 0
+        exact = True
+        for start in range(0, height, 32):
+            stop = min(start + 32, height)
+            band = (image.crop((0, start, width, stop)) if column else
+                    transpose(image.crop((start, 0, stop, width))))
+            samples = np.asarray(band, dtype=np.int32)
+            line = samples[:, :1].copy()
+            if np.any(samples != line):
+                if not max_error:
+                    break
+                exact = False
+                alpha = samples[:, :, 3:]
+                total = alpha.sum(axis=1, keepdims=True)
+                weighted = (samples[:, :, :3] * alpha).sum(axis=1, keepdims=True)
+                line[:, :, :3] = np.where(total > 0, (weighted + total // 2) // np.maximum(total, 1),
+                                           line[:, :, :3])
+                line[:, :, 3:] = (total + width // 2) // width
+                # Check every pixel including the ends. White and black bound all
+                # solid backgrounds in this source-space straight-alpha test.
+                delta = samples[:, :, :3] * alpha - line[:, :, :3] * line[:, :, 3:]
+                error = max(int(abs(delta).max()), int(abs(delta - 255 * (alpha - line[:, :, 3:])).max()),
+                            int(abs(alpha - line[:, :, 3:]).max()) * 255)
+                peak = max(peak, (error + 254) // 255)
+                if peak > max_error:
+                    break
+            scan.append(line.astype(np.uint8))
+        else:
+            strip = Image.fromarray(np.concatenate(scan))
+            if strip.getcolors(1) is None:
+                candidates.append((strip if column else transpose(strip), dict(
+                    wrapU="Repeat" if column else "Clamp", wrapV="Clamp" if column else "Repeat",
+                    exactRGBA=exact, maxCompositeError=peak, renderMode="Simple")))
+    if len(candidates) != 1:
+        raise ValueError("no unique one-axis gradient within the error limit")
+    return candidates[0]
+
+
+def extract(inputs, output, mode, side=0, *, max_error=0):
     """Keep game files read-only and count each resulting texture just once."""
     inputs = list(dict.fromkeys(Path(path).resolve(strict=True) for path in inputs))
     output.mkdir(parents=True, exist_ok=False)
@@ -151,7 +204,10 @@ def extract(inputs, output, mode, side=0):
         extra = {}
         try:
             source = read_png(path)
-            if mode == "icon":
+            if mode == "gradient":
+                part, extra = gradient_strip(source, max_error)
+                border = [0] * 4
+            elif mode == "icon":
                 mask, part, tint = split_icon(source, side)
                 border = [0] * 4
                 extra = {"mask": save(mask, "mask"), "tint": tint}
@@ -173,14 +229,18 @@ def extract(inputs, output, mode, side=0):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("slice", "tile", "icon"))
+    parser.add_argument("mode", choices=("slice", "tile", "icon", "gradient"))
     parser.add_argument("png", type=Path, nargs="+")
     parser.add_argument("--output", required=True, type=Path, help="New scratch directory")
     parser.add_argument("--side", type=int, help="Centered opaque icon patch, including the matte guard")
+    parser.add_argument("--max-error", type=int, default=0, choices=range(7),
+                        help="Allow a bounded gradient trial in 8-bit levels. Default requires exact RGBA.")
     args = parser.parse_args()
     if (args.mode == "icon") != (args.side is not None):
         parser.error("--side is required only for icon")
-    plan = extract(args.png, args.output, args.mode, args.side)
+    if args.max_error and args.mode != "gradient":
+        parser.error("--max-error is only valid for gradient")
+    plan = extract(args.png, args.output, args.mode, args.side, max_error=args.max_error)
     print(json.dumps(plan, indent=2))
     if not plan["items"]:
         raise SystemExit(1)

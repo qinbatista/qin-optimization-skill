@@ -19,7 +19,7 @@ const cases = [
     "prompt":"用 Qin Unity 只读审查相似 UI 边框和按钮，保留现有 uGUI 或 UI Toolkit 结构。列出可九宫格复用的区域，说明如何验证压缩后接缝、各缩放档位、顶点数和打包净收益。"
   },
   {
-    "id":"ripple", "tab":"程序化水波", "title":"用着色器计算水波",
+    "id":"ripple", "tab":"水波特效", "title":"用着色器计算水波",
     "text":"把 512 × 512 水波序列图替换为实时公式。两种背景下全部帧一致，简单隔帧播放则有 64 帧不同。还需在目标设备测算 GPU 开销。",
     "metric":"LZ4 材质包大小", "values":[68223,18631],
     "rows":[["序列图","512 × 512  →  无贴图"],["像素变化帧","0 / 130 帧"]],
@@ -35,5 +35,14 @@ const cases = [
     "captures":["unity-procedural-art-skill/assets/flipbook/full-capture.png","unity-procedural-art-skill/assets/flipbook/keys-capture.png"],
     "source":"unity-procedural-art-skill/references/frame-animation.md#shader-and-blender",
     "prompt":"用 Qin Unity 只读核对当前游戏的动画图集，追踪播放代码，找出重复帧与可复用的对称视角，提供原时序、循环过渡、逐帧差异和压缩后包体的验证方案。"
+  },
+  {
+    "id":"gradient", "tab":"单线渐变", "title":"一列像素铺满渐变背景",
+    "text":"把 192 × 128 的纵向渐变缩成 1 × 128。横向用 Repeat，纵向用 Clamp，避免上下两端串色。明暗背景下的四档缩放都逐像素一致，仍用 4 个顶点。",
+    "metric":"纹理首层数据量", "values":[98304,512],
+    "rows":[["独立包大小","5,313 B  →  4,607 B"],["逐像素一致","8 / 8 组画面"]],
+    "captures":["unity-ui-art-optimization-skill/assets/captures/gradient-before.png","unity-ui-art-optimization-skill/assets/captures/gradient-after.png"],
+    "source":"unity-ui-art-optimization-skill/references/reuse.md#replay-the-gradient-example",
+    "prompt":"用 Qin Unity 检查页签、悬停态、遮罩和高光的单轴渐变。读取原图 RGBA，试提取一列或一行，只在恒定方向使用 Repeat。逐项检查透明边缘、接缝、顶点数和打包收益，区分无损与抖色近似方案，先给出实际对比。"
   }
 ];

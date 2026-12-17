@@ -13,7 +13,7 @@ import sys
 
 from PIL import Image, ImageChops, ImageColor, ImageOps, ImageStat
 
-from compact_ui import compact, read_png
+from compact_ui import compact, gradient_strip, read_png
 from replay import HERE, digest, layer
 
 LIST = HERE.parents[1] / "unity-game-assets-list-skill" / "scripts"
@@ -208,6 +208,17 @@ def discover(project, inventory, extra=()):
         if flat:
             row["fill"] = list(image.getpixel((0, 0)))
             continue
+        # Preserve exact tile detection. A noisy line can only be a diagnostic.
+        if row["depth"] == 8 and "preview-only-format" not in hold:
+            try:
+                line, info = gradient_strip(image, 3)
+            except ValueError:
+                pass
+            else:
+                row["gradient"] = dict(size=list(line.size), **info)
+                if not info["exactRGBA"]:
+                    suggest("gradient", [name], diagnostic="Dithered gradient requires a mounted comparison",
+                            **info)
         for kind in ("tile", "slice"):
             try:
                 part, border = compact(image, kind, (row["blockX"], row["blockY"]))
@@ -217,7 +228,7 @@ def discover(project, inventory, extra=()):
             if kind == "tile":
                 suggest("repeat", [name])
                 if (part.width == 1 and part.height == image.height) or (part.height == 1 and part.width == image.width):
-                    suggest("strip", [name])
+                    suggest("strip", [name], repeatAxis="U" if part.width == 1 else "V")
             else:
                 slices[part.size, tuple(border), fingerprint(part)].append(name)
     for paths in pixels.values():
@@ -284,12 +295,17 @@ def stage_case(project, family, rows, folder, bindings=()):
     for name in names:
         row = rows[name]
         image = decoded(project / name)
-        if kind in ("slice", "repeat", "fill", "strip"):
-            mode = {"slice": "Sliced", "repeat": "Tiled", "fill": "Simple", "strip": "Simple"}[kind]
+        if kind in ("slice", "repeat", "fill", "strip", "gradient"):
+            mode = {"slice": "Sliced", "repeat": "Tiled", "fill": "Simple", "strip": "Simple", "gradient": "Simple"}[kind]
             if kind == "fill":
                 part = Image.new("RGBA", (row["blockX"], row["blockY"]), image.getpixel((0, 0)))
                 if part.width * part.height >= image.width * image.height:
                     raise ValueError("A full block saves no area")
+                border = [0] * 4
+            elif kind == "gradient":
+                part, info = gradient_strip(image, 3)
+                if info["exactRGBA"] or not family.get("diagnostic"):
+                    raise ValueError("Missing gradient review or changed input")
                 border = [0] * 4
             else:
                 part, border = compact(image, "tile" if kind in ("repeat", "strip") else kind, (row["blockX"], row["blockY"]))
@@ -299,6 +315,8 @@ def stage_case(project, family, rows, folder, bindings=()):
             elif fingerprint(read_png(candidate)) != fingerprint(part):
                 raise ValueError("Conflicting shared samples")
             proposal = layer(candidate.name, mode, border=border)
+            if kind in ("strip", "gradient"):
+                proposal["repeatAxis"] = "U" if part.width == 1 else "V"
             size = part.size
         else:
             candidate = project / donor

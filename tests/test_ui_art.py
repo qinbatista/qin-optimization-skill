@@ -15,7 +15,7 @@ OWNER = "unity-ui-art-optimization-skill"
 PACK = ROOT / OWNER
 sys.path.insert(0, str(PACK / "scripts"))
 
-from compact_ui import compact, extract, read_png, split_icon
+from compact_ui import compact, extract, gradient_strip, read_png, split_icon
 from replay import ART, align, compare, demo, digest, frame_example, from_plan, verify
 
 
@@ -24,6 +24,67 @@ class UiArtTests(unittest.TestCase):
         scratch = tempfile.TemporaryDirectory()
         self.addCleanup(scratch.cleanup)
         self.root = Path(scratch.name)
+
+    def test_gradient_keeps_entire_varying_axis_and_repeats_only_across_it(self):
+        original = read_png(ART / "gradient.png")
+        line = read_png(ART / "column.png")
+        for image, expected, modes in (
+            (original, line, ("Repeat", "Clamp")),
+            (original.transpose(Image.Transpose.TRANSPOSE),
+             line.transpose(Image.Transpose.TRANSPOSE), ("Clamp", "Repeat")),
+        ):
+            with self.subTest(wrap=modes):
+                part, info = gradient_strip(image)
+                self.assertEqual(expected.size, part.size)
+                self.assertEqual(expected.tobytes(), part.tobytes())
+                self.assertEqual(modes, (info["wrapU"], info["wrapV"]))
+                self.assertTrue(info["exactRGBA"])
+                self.assertEqual(0, info["maxCompositeError"])
+                self.assertEqual(image.tobytes(), part.resize(image.size, Image.Resampling.NEAREST).tobytes())
+
+    def test_gradient_dither_is_opt_in_and_visible_detail_is_never_averaged_away(self):
+        image = Image.new("RGBA", (11, 65), (20, 150, 200, 100))
+        image.paste((40, 60, 80, 244), (0, 31, 11, 65))
+        image.putpixel((1, 63), (41, 60, 80, 242))
+        image.save(self.root / "input.png")
+        with self.assertRaises(ValueError):
+            gradient_strip(image)
+        report = extract([self.root / "input.png"], self.root / "plan", "gradient", max_error=3)
+        entry, = report["items"]
+        self.assertFalse(entry["exactRGBA"])
+        self.assertEqual("unverified", report["status"])
+        self.assertLessEqual(entry["maxCompositeError"], 3)
+        self.assertEqual((1, 65), entry["size"])
+        self.assertEqual((40, 60, 80, 244), read_png(self.root / "plan" / entry["part"]).getpixel((0, 63)))
+        for color in [(40, 60, 80, 230), (40, 60, 100, 244)]:
+            image.putpixel((10, 64), color)
+            with self.assertRaises(ValueError):
+                gradient_strip(image, 3)
+
+    def test_gradient_rejects_ambiguous_flat_invisible_and_already_narrow_art(self):
+        image = Image.new("RGBA", (3, 4), "red")
+        for sample in (image, Image.new("RGBA", (4, 4)), read_png(ART / "column.png"), read_png(ART / "frame.png")):
+            with self.assertRaises(ValueError):
+                gradient_strip(sample, 3)
+        image.putpixel((0, 0), (255, 3, 0, 255))
+        with self.assertRaises(ValueError):
+            gradient_strip(image, 3)
+        for invalid in (-1, 7, 1.5, True):
+            with self.assertRaises(ValueError):
+                gradient_strip(image, invalid)
+
+    def test_gradient_requires_reproducible_part_and_correct_axis(self):
+        source = self.root / "panel.png"
+        source.write_bytes((ART / "gradient.png").read_bytes())
+        source.with_suffix(".png.meta").write_text("source")
+        report = extract([source], self.root / "out", "gradient")
+        replay = self.root / "replay"
+        replay.mkdir()
+        data, = from_plan(replay, self.root / "out/plan.json", False)
+        self.assertEqual(("Simple", "U"), (data["parts"][0]["type"], data["parts"][0]["repeatAxis"]))
+        Image.new("RGBA", (1, 128), "red").save(self.root / "out" / report["items"][0]["part"])
+        with self.assertRaisesRegex(ValueError, "line changed"):
+            from_plan(replay, self.root / "out/plan.json", False)
 
     def test_one_pixel_rim_retains_guards_and_a_single_stretch_texel(self):
         sample, border = compact(read_png(ART / "frame.png"), "slice")

@@ -86,6 +86,12 @@ class AuditTests(unittest.TestCase):
         kinds = lambda stem: {f["kind"] for f in families if "Assets/Resources/" + stem + ".png" in f["paths"]}
         self.assertTrue({"repeat", "strip"} <= kinds("stripe"))
         self.assertNotIn("repeat", kinds("unique"))
+        noisy, = (f for f in families if f["kind"] == "gradient" and f["paths"][0].endswith("/unique.png"))
+        self.assertIn("diagnostic", noisy)
+        self.assertFalse(noisy["exactRGBA"])
+        self.assertEqual(("Repeat", "Clamp"), (noisy["wrapU"], noisy["wrapV"]))
+        exact, = (f for f in families if f["kind"] == "strip" and f["paths"][0].endswith("/stripe.png"))
+        self.assertEqual("U", exact["repeatAxis"])
         self.assertEqual({"fill"}, kinds("solid"))
 
     def test_existing_reuse_respects_sub_sprite_identity_and_does_not_double_count_buttons(self):

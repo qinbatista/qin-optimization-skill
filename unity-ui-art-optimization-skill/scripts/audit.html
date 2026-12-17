@@ -37,7 +37,7 @@ const $=id=>document.getElementById(id), data=JSON.parse($('data').textContent),
 let zh=document.documentElement.lang==='zh', tab=0
 const t=(en,cn)=>zh?cn:en, esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const num=n=>n.toLocaleString('en-US'), short=name=>esc(name.split('/').pop()), size=v=>v.join('×')
-const kinds={repeat:['Repeat','Repeat 平铺'],strip:['Stretch strip','单轴拉伸'],identical:['Identical pixels','相同像素'],slice:['Nine-slice','九宫格'],tint:['Tint','共用底图换色'],similar:['Similar shape','相似图形'],fill:['Solid fill','纯色填充']}
+const kinds={gradient:['Gradient trial','渐变单线试验'],repeat:['Repeat','Repeat 平铺'],strip:['Stretch strip','单轴拉伸'],identical:['Identical pixels','相同像素'],slice:['Nine-slice','九宫格'],tint:['Tint','共用底图换色'],similar:['Similar shape','相似图形'],fill:['Solid fill','纯色填充']}
 const why={'pixel-difference':['Changed pixels','渲染像素有差异'],'no-bundle-reduction':['No bundle reduction','单独打包没有变小'],'verify-runtime-use':['Check actual use','需确认实际使用场景'],'repack-atlas':['Repack atlas to measure','需重打图集才能确认收益'],'different-load-groups':['Check loading groups','需核对独立加载分组'],'diagnostic-only':['8-bit diagnostic only','16 位源图仅做 8 位对照'],'incomplete-proof':['Incomplete proof','验证材料不完整'],'no-known-consumer':['No traced use','未找到引用路径'],'incompatible-imports':['Different imports','导入参数不同'],'needs-matched-renderer':['Needs dedicated fixture','需匹配实际渲染方式'],'different-atlases':['Different atlases','图集不同'],'rescaled-import':['Scaled at import','已缩小导入'],'preview-only-format':['Preview format only','格式仅限预览']}
 Object.assign(why,{
  'resolve-layout':['Dynamic layout requires a mounted check','仍需实机布局复核'],
