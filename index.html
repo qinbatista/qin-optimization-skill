@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="对比 Unity 纹理尺寸、UI 九宫格、程序化水波和动画图集的实测效果，查看优化依据并复制 Codex 指令。">
+  <meta name="description" content="对比 Unity 纹理尺寸、UI 九宫格、程序化水波和动画图集的实测效果，查看优化依据并复制给 Codex 或 Claude 的指令。">
   <meta name="color-scheme" content="light">
   <title>Qin / Unity 优化 · 实测案例</title>
   <link rel="icon" href="site/mark.svg" type="image/svg+xml">
@@ -65,8 +65,8 @@
 </main>
 <dialog aria-labelledby="dialogTitle">
   <form method="dialog"><h2 id="dialogTitle"></h2><button aria-label="关闭">×</button></form>
-  <p>复制后在目标游戏的 Codex 会话中发送。</p>
-  <textarea id="request" rows="5" readonly aria-label="Codex 指令"></textarea>
+  <p>复制后在目标游戏的 Codex 或 Claude 会话中发送。</p>
+  <textarea id="request" rows="5" readonly aria-label="AI 指令"></textarea>
   <div class="actions"><button class="primary" id="copyTool">复制指令</button><a id="guide" target="_blank" rel="noopener">操作指南 ↗</a></div>
   <p id="manual" role="status"></p>
 </dialog>

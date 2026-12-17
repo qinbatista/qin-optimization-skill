@@ -77,7 +77,7 @@ async function copy(prompt) {
   try {
     await navigator.clipboard.writeText(prompt);
     if (dialog.open) dialog.close();
-    $('status').textContent = '已复制，粘贴到游戏的 Codex 会话即可';
+    $('status').textContent = '已复制，粘贴到游戏的 Codex 或 Claude 会话即可';
     clearTimeout(resetTimer);
     resetTimer = setTimeout(() => $('status').textContent = '', 3000);
   } catch {
