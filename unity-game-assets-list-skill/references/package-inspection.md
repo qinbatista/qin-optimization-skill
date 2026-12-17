@@ -1,6 +1,6 @@
 # Inspect a Unity package
 
-Use the exact artifact selected by the user or produced by the requested build. Set `<skill>` to the absolute directory containing this Skill's `SKILL.md`. Use the [reader environment](build-and-review.md#install-the-tools) for the audit and initial gallery generation. A refresh from a complete saved inventory only needs Python. Keep generated reports and previews with the requesting game or the authorized output folder.
+Use the exact artifact selected by the user or produced by the requested build. Set `<skill>` to the absolute directory containing this domain's `GUIDE.md`. Use the [reader environment](build-and-review.md#install-the-tools) for the audit and initial gallery generation. A refresh from a complete saved inventory only needs Python. Keep generated reports and previews with the requesting game or the authorized output folder.
 
 ## Run the local package audit
 

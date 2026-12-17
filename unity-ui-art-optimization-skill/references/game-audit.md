@@ -2,7 +2,7 @@
 
 ## Audit a whole game
 
-For an implementation request, use the whole-game operation in [the task menu](../SKILL.md#choose-an-operation). Evaluate UI families within that review. Use the discovery-only steps below for a feasibility question.
+For an implementation request, use the whole-game operation in [the task menu](../GUIDE.md#choose-an-operation). Evaluate UI families within that review. Use the discovery-only steps below for a feasibility question.
 
 Start here when asked to review a game for optimization, discover similar controls, compare button states or find reuse and Repeat opportunities without a list of files. Run Game Assets List and this Skill together. Use the existing production entry, screen and asset owners. Ask for a game only if its identity is ambiguous. Keep the original renderer, Prefabs, groups, input, transitions and GUIDs intact. Do not publish game data.
 
@@ -13,7 +13,7 @@ Use Game Assets List's `review_usage.py` with `--all-images` or repeated `--path
 Use this deeper pass to test a concrete reuse candidate or perform a requested full comparison. The automated command creates trial bundles even without a Player inventory. Use the targeted import or Play probe for ordinary questions.
 
 1. Resolve the saved Unity project, matching Editor, modules, target and project launch policy. Record the starting inputs. Allocate a fresh ignored, tagged run in the game's Cache. Run all steps through its workspace helper. The following command needs Python 3.11+, Pillow 10.1+ and a trusted uGUI project with Editor graphics. Use the project's approved Python launcher with `--unity-policy` if compatible. Otherwise use the manual steps below. Do not run untrusted Editor code.
-2. Set `skill` to this installed Skill directory and `game` to the absolute project root. Include `--with-player` only when a Player inventory is needed. Select the actual target. The command [copies saved inputs, scans and compares](../scripts/audit_ui.py) without changing the game. Omit `--with-player` when a custom packaging workflow owns the inventory. Record that limitation and obtain build evidence separately.
+2. Set `skill` to this domain folder in the checkout and `game` to the absolute project root. Include `--with-player` only when a Player inventory is needed. Select the actual target. The command [copies saved inputs, scans and compares](../scripts/audit_ui.py) without changing the game. Omit `--with-player` when a custom packaging workflow owns the inventory. Record that limitation and obtain build evidence separately.
 
 ~~~sh
 python3 -B "$skill/scripts/audit_ui.py" run --project "$game" --build-target WebGL --with-player --language zh

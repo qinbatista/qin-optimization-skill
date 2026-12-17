@@ -1,6 +1,6 @@
 # Build and review from a fresh installation
 
-Use this workflow for final package bytes. For a website or source size review, follow the [Unity input exporter](../SKILL.md#inventory-the-current-unity-build-inputs).
+Use this workflow for final package bytes. For a website or source size review, follow the [Unity input exporter](../GUIDE.md#inventory-the-current-unity-build-inputs).
 
 ## Install the tools
 
@@ -33,7 +33,7 @@ For an IPA, use the existing macOS Xcode archive and IPA export workflow. The sa
 python -B "<skill>/scripts/review_package.py" --project "<game>" --format ipa --work "<task>/ios-review" -- python "<game>/path/to/build.py" --project "{project}" --output "{package}"
 ~~~
 
-Replace the example runner and its options with the project's real command. For a registered YoFaPublisher build, select the new successful run and use its [artifact and receipt check](../SKILL.md#verify-a-yofapublisher-package). A Publisher adapter can hand off that verified new archive at `{package}`.
+Replace the example runner and its options with the project's real command. For a registered YoFaPublisher build, select the new successful run and use its [artifact and receipt check](../GUIDE.md#verify-a-yofapublisher-package). A Publisher adapter can hand off that verified new archive at `{package}`.
 
 ## Verify and read the report
 
@@ -42,4 +42,4 @@ Use a new review directory each time. The runner waits for the build and checks 
 - Read `report/index.html` to browse the imported assets offline. Keep the report and its declared previews together.
 - Read `report/game-assets.json` in code for grouped assets, measured sizes and counts. Match its `packageSha256` against `report/inventory.json` and the actual file in `package/`. Verify that compressed ZIP member bytes plus ZIP structure equals the archive's file length.
 - The standalone Android batch build also writes `package/player-packed-assets.json` from Unity's BuildReport. It records source paths and Unity's packed data sizes per serialized file.
-- Use the [Player input inventory](../SKILL.md#inventory-the-current-unity-build-inputs) to check the saved scene and Addressables inputs without producing a package. In a build callback, Unity's [PackedAssetInfo](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Build.Reporting.PackedAssetInfo.html) describes assets packed by that build. Use the [measurement contract](evidence.md#measure-asset-sizes) to interpret the final archive and its shared files.
+- Use the [Player input inventory](../GUIDE.md#inventory-the-current-unity-build-inputs) to check the saved scene and Addressables inputs without producing a package. In a build callback, Unity's [PackedAssetInfo](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Build.Reporting.PackedAssetInfo.html) describes assets packed by that build. Use the [measurement contract](evidence.md#measure-asset-sizes) to interpret the final archive and its shared files.

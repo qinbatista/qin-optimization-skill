@@ -1,4 +1,0 @@
-interface:
-  display_name: "Unity UI Art Optimization"
-  short_description: "Audit similar buttons, shared frames, tiles and tints"
-  default_prompt: "Use $unity-ui-art-optimization-skill and $unity-game-assets-list-skill to trace actual controls, size and color variants, Repeat tiles and sliced frames. Start read-only. Verify candidate changes on a copy in Unity before replacement."

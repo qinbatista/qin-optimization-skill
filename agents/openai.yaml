@@ -1,0 +1,4 @@
+interface:
+  display_name: "Qin Optimization"
+  short_description: "Compare Unity performance and artwork costs"
+  default_prompt: "Use $qin-optimization-skill to review this Unity game, identify the highest measured costs and verify any authorized change on a matching workload."

@@ -1,15 +1,10 @@
----
-name: unity-game-assets-list-skill
-description: Inspect and optimize every Unity image across local and remote content without a user-supplied list. Decide if Unity artwork can be optimized by tracing real game use, required format, peak size, replacement, sharing, splitting and safe removal. Review images, duplicates and flipbooks without a build. For an explicit asset website request, open the full WebGL review including Resources and Addressables. Inspect requested APK, AAB and IPA packages.
----
-
 # Game Assets List
 
 **Project rules come first.** Follow the game's registered build workflow. Use the [standalone CLI gate](https://github.com/qinbatista/qin-unity-skills/blob/master/unity-code-skill/references/unity-cli.md#standalone-cli) when permitted and no project or registered shared owner governs Unity CLI.
 
 **Qin Optimization runs the review through Qin Unity.** This Skill reads the selected game, renders the platform website, checks asset use and peak display sizes, and applies authorized optimizations. No YoFaAssets checkout, registration, network service or website command is required. A separate portal may link to the saved page or copy a request for Codex when it is missing. It never produces a review.
 
-Use the directory containing this `SKILL.md` as `<skill>`. Keep generated inventories and galleries with their authorized owner. Run Unity and test commands from a [tagged workspace](https://github.com/qinbatista/qin-unity-skills/blob/master/unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations).
+Use the directory containing this `GUIDE.md` as `<skill>`. Keep generated inventories and galleries with their authorized owner. Run Unity and test commands from a [tagged workspace](https://github.com/qinbatista/qin-unity-skills/blob/master/unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations).
 
 For an existing image or an optimization question, [review game use first](#review-and-optimize-textures). For a size discrepancy, identify whether the question concerns source files, potential build inputs or bytes in one shipped archive. Preserve that distinction when an asset appears in more than one scene or bundle.
 
@@ -27,9 +22,9 @@ See [the measurement contract](references/evidence.md#measure-asset-sizes) for s
 
 ## Choose an operation
 
-- For a visual with no named image, an animated layer or a whole-game optimization audit, include [Unity Procedural Art](../unity-procedural-art-skill/SKILL.md#choose-an-operation). Include materials, frame players, VFX Graph and existing emitters alongside image files.
+- For a visual with no named image, an animated layer or a whole-game optimization audit, include [Unity Procedural Art](../unity-procedural-art-skill/GUIDE.md#choose-an-operation). Include materials, frame players, VFX Graph and existing emitters alongside image files.
 - **Can this artwork be optimized?** [Review and optimize textures](#review-and-optimize-textures) using the [read-only image trace](references/image-use.md#trace-an-image-through-the-game). Start here even when a smaller game is the goal.
-- For a whole-game optimization review or similar buttons, colors, sizes and repeating fills, run [Unity UI Art Optimization](../unity-ui-art-optimization-skill/SKILL.md#choose-an-operation) alongside the source and consumer check.
+- For a whole-game optimization review or similar buttons, colors, sizes and repeating fills, run [Unity UI Art Optimization](../unity-ui-art-optimization-skill/GUIDE.md#choose-an-operation) alongside the source and consumer check.
 - For a requested website, [open asset review mode for a local Unity project](references/asset-audit.md#open-asset-review-mode). Start with the complete WebGL output and capture all input routes and keep the review in that game’s Cache.
 - For an approved resize or requested inventory comparison, [measure and optimize textures](references/texture-optimization.md) across scenes, including zoom, cover crops, UVs, render targets, fallbacks, obsolete UI and flipbooks.
 - [Audit each asset and explain its disk size](references/asset-audit.md#check-sizes-without-launching-unity) for an entire project, a scene or selected files. Start read-only.
@@ -42,23 +37,23 @@ See [the measurement contract](references/evidence.md#measure-asset-sizes) for s
 - [Run the local audit](#run-the-local-package-audit) or [open the gallery](#inspect-a-package) for an explicitly selected existing package.
 - [Refresh an existing gallery](#refresh-a-gallery) with its saved inventory.
 - [Read the size and optimization evidence](references/evidence.md) or [replay the Gold Panner case](references/gold-panner.md).
-- Use [Unity Tech Explain](https://github.com/qinbatista/qin-unity-skills/blob/master/unity-tech-explain-skill/SKILL.md) for technical explanations, [review affected runtime costs](../unity-performance-skill/SKILL.md#review-every-unity-task) before completion and [share verified improvements](https://github.com/qinbatista/qin-unity-skills/blob/master/unity-code-skill/references/contributing.md#submit-a-skill-change) through the package owner.
+- Use [Unity Tech Explain](https://github.com/qinbatista/qin-unity-skills/blob/master/unity-tech-explain-skill/SKILL.md) for technical explanations, [review affected runtime costs](../unity-performance-skill/GUIDE.md#review-every-unity-task) before completion and [share verified improvements](https://github.com/qinbatista/qin-unity-skills/blob/master/unity-code-skill/references/contributing.md#submit-a-skill-change) through the package owner.
 
 ## Review and optimize textures
 
-For a game-wide optimization, [inspect every image](../unity-procedural-art-skill/SKILL.md#choose-an-operation). Treat screenshots as examples unless explicitly scoped. Perform the review, trials and verification yourself, including unassigned inputs, titles, locale variants and shared data textures.
+For a game-wide optimization, [inspect every image](../unity-procedural-art-skill/GUIDE.md#choose-an-operation). Treat screenshots as examples unless explicitly scoped. Perform the review, trials and verification yourself, including unassigned inputs, titles, locale variants and shared data textures.
 
-Identify what produces the visible result first. For moving light, procedural backgrounds, particles, baked motion or a game-wide art audit, use [Unity Procedural Art](../unity-procedural-art-skill/SKILL.md#choose-an-operation). Trace the actual renderer even without an image. Include the saved frame inventory for game-wide reviews. Check VFX Graph, shader math and Blender key views before thinning a sequence. Require matched Unity motion and appearance before substitution.
+Identify what produces the visible result first. For moving light, procedural backgrounds, particles, baked motion or a game-wide art audit, use [Unity Procedural Art](../unity-procedural-art-skill/GUIDE.md#choose-an-operation). Trace the actual renderer even without an image. Include the saved frame inventory for game-wide reviews. Check VFX Graph, shader math and Blender key views before thinning a sequence. Require matched Unity motion and appearance before substitution.
 
 Start with [the image and its game consumers](references/image-use.md#trace-an-image-through-the-game). Run [review_usage.py](scripts/review_usage.py) with the selected `--path` or explicit `--all-images`. Inspect the picture, trace the live control or renderer and its fallback, and compare the imported format and dimensions with peak sampling. Use the [targeted Unity probe](references/asset-audit.md#open-selected-assets-in-unity) as needed. Keep feasibility questions read-only. Skip websites, package searches, builds, packing plans and compression trials by default.
 
-[Choose what must remain](references/image-use.md#choose-the-smallest-set-that-still-works). Check retirement, replacement, sharing and splitting before reducing the surviving images. For UI families and game-wide reviews, include [UI reuse discovery](../unity-ui-art-optimization-skill/SKILL.md#choose-an-operation) for size and color variants, state graphics, Repeat and sliced borders. Keep existing renderers and hierarchy.
+[Choose what must remain](references/image-use.md#choose-the-smallest-set-that-still-works). Check retirement, replacement, sharing and splitting before reducing the surviving images. For UI families and game-wide reviews, include [UI reuse discovery](../unity-ui-art-optimization-skill/GUIDE.md#choose-an-operation) for size and color variants, state graphics, Repeat and sliced borders. Keep existing renderers and hierarchy.
 
 [Report or verify the net effect](references/image-use.md#verify-the-net-effect) across all consumers. For authorized changes, preserve identities, compare rendered results in Unity and retain originals on seams, color shifts or other regressions. Use [the texture workflow](references/texture-optimization.md) for a measured reduction or explicit inventory comparison. Use a package only for requested delivery evidence or necessary final verification of a concrete change.
 
-For builds intended for players, [announce Data Saver and verify the default delivery](../unity-performance-skill/SKILL.md#review-every-unity-task). Reconcile the entire input inventory with the built textures, including local and remote groups. Surface any missing or unsupported content and measure the selected download separately from all hosted alternatives.
+For builds intended for players, [announce Data Saver and verify the default delivery](../unity-performance-skill/GUIDE.md#review-every-unity-task). Reconcile the entire input inventory with the built textures, including local and remote groups. Surface any missing or unsupported content and measure the selected download separately from all hosted alternatives.
 
-For authorized WebGL optimization, continue from the inventory to the WebGL texture compression and quality selection operation in [Unity Performance](../unity-performance-skill/SKILL.md#review-every-unity-task). Measure the final compressed files, compare native browser frames, exercise the real game path, and recheck the chosen build. Preserve the read-only boundary for feasibility and website-only requests.
+For authorized WebGL optimization, continue from the inventory to the WebGL texture compression and quality selection operation in [Unity Performance](../unity-performance-skill/GUIDE.md#review-every-unity-task). Measure the final compressed files, compare native browser frames, exercise the real game path, and recheck the chosen build. Preserve the read-only boundary for feasibility and website-only requests.
 
 ## Open asset review mode
 

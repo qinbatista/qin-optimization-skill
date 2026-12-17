@@ -24,7 +24,7 @@ The [case inventory](../assets/casebook.json) lists each executable method. For 
 
 Use the receiving project's authorized background workflow. The portable replay creates an isolated Unity 6000.6.7f1 project with pinned package versions. It needs Python 3, the Unity CLI, an installed licensed Editor, and access to its package dependencies. Rendering cases require a compatible graphics device, URP and VFX Graph compute support. The built-in Particle System case exercises a separate emitter implementation. Device frame budgets use captures from the game's target.
 
-Use the [runner](../scripts/replay_cases.py) from the installed pack. On macOS or Linux use `python3`, or use `py -3` on Windows. Replace `<skill>` with the installed `unity-performance-skill` directory and `<task-run>` with an allocated `Cache/temp-*` in the project. Each invocation that runs Unity needs a fresh child directory.
+Use the [runner](../scripts/replay_cases.py) from this checkout. On macOS or Linux use `python3`, or use `py -3` on Windows. Replace `<skill>` with this checkout’s `unity-performance-skill` directory and `<task-run>` with an allocated `Cache/temp-*` in the project. Each invocation that runs Unity needs a fresh child directory.
 
 ```text
 python3 -B "<skill>/scripts/replay_cases.py" --list
@@ -36,7 +36,7 @@ The runner resolves the pinned Editor or accepts `--editor <path>`. It copies th
 
 ## Replay the image optimization examples
 
-The [installed image replay](../scripts/replay_image_optimization.py) creates a blank Unity project from the Skill pack for each run. It requires Python 3, the Unity CLI, a licensed Unity 6000.6.7f1 Editor, its package dependencies and graphics. Use the path to your installed `unity-performance-skill` for `<skill>` and an allocated project `Cache/temp-*` directory for `<task-run>`. On Windows use `py -3`.
+The [installed image replay](../scripts/replay_image_optimization.py) creates a blank Unity project from the Skill pack for each run. It requires Python 3, the Unity CLI, a licensed Unity 6000.6.7f1 Editor, its package dependencies and graphics. Use the path to this checkout’s `unity-performance-skill` folder for `<skill>` and an allocated project `Cache/temp-*` directory for `<task-run>`. On Windows use `py -3`.
 
 ```text
 python3 -B "<skill>/scripts/replay_image_optimization.py" --work "<task-run>/first"

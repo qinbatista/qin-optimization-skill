@@ -9,3 +9,5 @@ Use Python 3.11 or newer with [the reader dependencies](../../requirements.txt) 
 - Run `test_site` for public cases and shared input hashes. Check the four tabs, keyboard and pointer comparison, zoom, tool prompts, source links and narrow screens on a rendered page.
 
 For a new result use the domain replay in [the task menu](../../SKILL.md) and keep independent original and candidate outputs. Distinguish source bytes, native texture memory, isolated bundle size and complete player bytes. A static routing test cannot establish visual fidelity or device savings.
+
+See [the native replay procedures](../../tests/native-replays.md) for asset probes, mobile pacing, graphic sizing and archive comparisons.

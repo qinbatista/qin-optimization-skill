@@ -50,7 +50,7 @@ For an eligible smaller format the reader writes the native texels under `candid
 - **Repeated texture payload** requires equal format, dimensions, mip count, byte length and SHA-256 of the packed texels. Each counted copy uses a separate validated storage range, and the finding spans multiple package entries. Inspect the listed bundle dependencies before deduplicating.
 - **SDK sample records** point to sample, demo or example content found in the physical package. Those records stay outside the game asset CSV.
 
-The CSV includes each selected asset's confirmed source when available, its containing ZIP paths and their compressed total, two-decimal display values, exact byte counts and the package digest. Deduplicate the containing paths before summing shared file totals across rows. For the full archive ledger, generate the [package gallery](../SKILL.md#inspect-a-package).
+The CSV includes each selected asset's confirmed source when available, its containing ZIP paths and their compressed total, two-decimal display values, exact byte counts and the package digest. Deduplicate the containing paths before summing shared file totals across rows. For the full archive ledger, generate the [package gallery](../GUIDE.md#inspect-a-package).
 
 ## Reproduce the package comparison
 

@@ -1,4 +1,0 @@
-interface:
-  display_name: "Game Assets List"
-  short_description: "Trace image use, optimize artwork and inspect Unity packages"
-  default_prompt: "Use $unity-game-assets-list-skill to trace what this game actually paints. Check retirement, replacement, reuse, splitting, format and peak size before changing anything. Keep feasibility reviews read-only. For an explicit asset website request, open the full WebGL view with Resources and Addressables."

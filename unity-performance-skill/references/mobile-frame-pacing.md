@@ -12,7 +12,7 @@ python3 -B "<skill>/scripts/ensure_mobile_frame_pacing.py" --create --project-ro
 
 In the Player, the package starts before the first scene on iOS and Android. A default game needs no scene component. The iOS export sets `CADisableMinimumFrameDurationOnPhone` so an eligible iPhone can honor high-rate requests from a fresh template. An existing game keeps its own activity transitions.
 
-Follow the game's current rules and mobile runtime scope. Use the installer from the installed Skill. Pass the exact game root and an existing task Cache run on the same volume. The same command checks current ownership and installs a missing package without editing scenes, prefabs, the package manifest or build profiles.
+Follow the game's current rules and mobile runtime scope. Use the installer from this checkout. Pass the exact game root and an existing task Cache run on the same volume. The same command checks current ownership and installs a missing package without editing scenes, prefabs, the package manifest or build profiles.
 
 ```text
 macOS/Linux: python3 -B "<skill>/scripts/ensure_mobile_frame_pacing.py" --project-root "<game>" --work-dir "<task-run>"

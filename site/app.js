@@ -7,7 +7,7 @@ const tools = [
     'M2 2h8v8H2ZM14 2h8v8h-8ZM2 14h8v8H2ZM14 14h8v8h-8Z'],
   ['动画图集优化', '检查序列帧、程序化特效和可复用的视角，保留运动节奏与循环效果。', cases[3].prompt, 'unity-procedural-art-skill/references/frame-animation.md',
     'm12 2 10 5-10 5L2 7Zm-10 10 10 5 10-5M2 17l10 5 10-5'],
-  ['全游戏资源审查', '在本机打开游戏资源网站，查看图片用途、场景引用、重复项和优化建议。', '用 Qin Unity 在本机打开当前项目的资源审查模式，显示每张图片的用途、峰值尺寸、重复项和优化建议。报告只保留在当前游戏的 Cache，先不改资源。', 'unity-game-assets-list-skill/SKILL.md#open-asset-review-mode',
+  ['全游戏资源审查', '在本机打开游戏资源网站，查看图片用途、场景引用、重复项和优化建议。', '用 Qin Unity 在本机打开当前项目的资源审查模式，显示每张图片的用途、峰值尺寸、重复项和优化建议。报告只保留在当前游戏的 Cache，先不改资源。', 'unity-game-assets-list-skill/GUIDE.md#open-asset-review-mode',
     'M2 3h20v18H2ZM2 9h20M8 9v12M5 6h.1M8 6h.1'],
   ['WebGL 与移动包体', '区分首包、远程资源和压缩产物，检查 Data Saver 的画质与包体取舍。', '用 Qin Unity 审查当前游戏的 Data Saver、WebGL 首包和移动包体。先按可比构建分开统计首包、远端资源、压缩字节和画质风险，不要直接构建或修改项目。', 'unity-performance-skill/references/game-saver.md',
     'm12 2 10 5v10l-10 5-10-5V7ZM2 7l10 5 10-5M12 12v10M7 4.5l10 5'],

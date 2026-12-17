@@ -16,7 +16,7 @@ python3 -B "$skill/scripts/webgl_size.py" "$before/Build" "$after/Build"
 python3 -B "$skill/scripts/webgl_size.py" "$before_log" "$after_log" --name player
 ```
 
-Set `skill` to the installed `unity-performance-skill` directory. Use `--same-content` for lossless repacking. It requires two directories and compares the decoded SHA-256 of each pair. Logs only establish byte counts. Supply a single run per input. Missing, duplicate and mixed builds fail closed.
+Set `skill` to the `unity-performance-skill` directory in this checkout. Use `--same-content` for lossless repacking. It requires two directories and compares the decoded SHA-256 of each pair. Logs only establish byte counts. Supply a single run per input. Missing, duplicate and mixed builds fail closed.
 
 Measure time to a visible game with a host signal and a frame check. Distinguish normal configuration from a readiness timeout. Report early-window transfer with explicit endpoints, then total transfer over matched interactions including retries. Count remote content moved past entry separately. A smaller initial download alone establishes neither faster startup nor lower memory use.
 

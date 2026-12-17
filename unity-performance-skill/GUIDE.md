@@ -1,8 +1,3 @@
----
-name: unity-performance-skill
-description: Package game artwork with Data Saver by default, reduce Unity WebGL initial downloads and build size, compare compressed CI artifacts, optimize textures, allocations, asset lifetimes, physics and rendering, and tune mobile frame pacing.
----
-
 # Unity Performance
 
 **Project rules come first.** Follow the project's rules and registered workflows. Use the [standalone CLI gate](https://github.com/qinbatista/qin-unity-skills/blob/master/unity-code-skill/references/unity-cli.md#standalone-cli) when permitted and no project or registered shared owner governs Unity CLI.
@@ -27,7 +22,7 @@ For a player build, start with [default game delivery](#default-game-delivery) b
 
 For a game-wide art reduction, [review every image and test the artwork](../unity-procedural-art-skill/references/image-review.md#work-through-the-whole-game) before tuning encoding. Recheck rendering and download size after encoding.
 
-For large or repeated images, [trace game usage and reuse first](../unity-game-assets-list-skill/SKILL.md#review-and-optimize-textures). [Check peak zoom and verify replacements](references/mobile-content-review.md#replace-verified-duplicates-and-oversized-sources).
+For large or repeated images, [trace game usage and reuse first](../unity-game-assets-list-skill/GUIDE.md#review-and-optimize-textures). [Check peak zoom and verify replacements](references/mobile-content-review.md#replace-verified-duplicates-and-oversized-sources).
 
 For each asset addition or replacement, [establish its production or authoring use](https://github.com/qinbatista/qin-unity-skills/blob/master/unity-assets-skill/SKILL.md#establish-who-uses-each-asset). For a full mobile game audit, use the [mobile content review](references/mobile-content-review.md). It covers packed contents, highest-use pixel sizing, independent scene and page loading, Addressables lifetimes, repeatable art, atlases and low-memory playback.
 
@@ -41,11 +36,11 @@ For every new or replaced image that also appears in a catalog, save or shared g
 
 ## Choose an operation
 
-For the optimization website or optimization examples, open [the interactive comparisons](https://qinbatista.github.io/qin-optimization-skill/). For game-specific websites, keep using the [local game review](../unity-game-assets-list-skill/SKILL.md#open-asset-review-mode).
+For the optimization website or optimization examples, open [the interactive comparisons](https://qinbatista.github.io/qin-optimization-skill/). For game-specific websites, keep using the [local game review](../unity-game-assets-list-skill/GUIDE.md#open-asset-review-mode).
 
 | When reviewing | Read |
 | --- | --- |
-| Evaluate a procedural replacement for a baked image or flipbook | [Unity Procedural Art](../unity-procedural-art-skill/SKILL.md#choose-an-operation) for matched appearance and a comparison of texture and runtime costs. |
+| Evaluate a procedural replacement for a baked image or flipbook | [Unity Procedural Art](../unity-procedural-art-skill/GUIDE.md#choose-an-operation) for matched appearance and a comparison of texture and runtime costs. |
 | WebGL texture compression, quality selection or an asset website with optimization requested | [Test quality tiers](references/webgl-tiers.md#from-resource-review-to-a-measured-change) and compare the real browser frames and selected payloads. |
 | WebGL first download, compressed Player size or a CI size regression | [Measure each change](references/webgl-size.md#measure-each-change). Use the receiving project's steps, exclusions, budgets and evidence first. |
 | Existing Canvas controls, repeated uGUI updates or extra raycast hits | [Unity uGUI](https://github.com/qinbatista/qin-unity-skills/blob/master/unity-ugui-skill/SKILL.md#choose-an-operation) for small verified changes within the existing structure. |
@@ -60,8 +55,8 @@ For the optimization website or optimization examples, open [the interactive com
 | Objects affect each other, hit a player or need pickup behavior | [Choose a collision model](references/simulation-and-effects.md#choose-a-collision-model) or [simplify a ground pickup](references/simulation-and-effects.md#simplify-a-ground-pickup) |
 | Concurrent explosions, expensive shaders or particle overdraw | [Reuse an impact effect](references/simulation-and-effects.md#reuse-an-impact-effect) or [reduce shader and VFX cost](references/simulation-and-effects.md#reduce-shader-and-vfx-cost) |
 | Optimize all game artwork, including the remaining small images | [Run the per-image review](../unity-procedural-art-skill/references/image-review.md#work-through-the-whole-game) and verify net delivery, visual quality and runtime cost. |
-| Decide whether game art can be optimized | [Trace actual use and alternatives](../unity-game-assets-list-skill/SKILL.md#review-and-optimize-textures) before format tuning. |
-| Audit the game for similar buttons or compare shared frames, icons and Repeat tiles | [Unity UI Art Optimization](../unity-ui-art-optimization-skill/SKILL.md#choose-an-operation) for reusable artwork and a measured comparison. |
+| Decide whether game art can be optimized | [Trace actual use and alternatives](../unity-game-assets-list-skill/GUIDE.md#review-and-optimize-textures) before format tuning. |
+| Audit the game for similar buttons or compare shared frames, icons and Repeat tiles | [Unity UI Art Optimization](../unity-ui-art-optimization-skill/GUIDE.md#choose-an-operation) for reusable artwork and a measured comparison. |
 | Repeated world art, resizable UI or a large sprite import | [Replay the image optimization examples](references/performance-cases.md#replay-the-image-optimization-examples). |
 | Compare game builds, request latency or retries | [Run a matched comparison](references/measure-and-verify.md#compare-game-builds-and-api-changes) |
 | A frame spike has no known cause, or a proposed improvement needs proof | [Compare the same workload](references/measure-and-verify.md#compare-the-same-workload) |

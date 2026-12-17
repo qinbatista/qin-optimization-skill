@@ -54,7 +54,9 @@ class EvidenceTests(unittest.TestCase):
                 self.assertTrue((ROOT / relative).is_file(), relative)
 
     def test_domain_docs_have_resolvable_paths(self):
-        for md in ROOT.glob("unity-*-skill/**/*.md"):
+        docs = [*ROOT.glob("unity-*-skill/**/*.md"), *ROOT.glob("tests/**/*.md"),
+                *ROOT.glob("examples/**/*.md"), ROOT / "README.md", ROOT / "SKILL.md"]
+        for md in docs:
             for href in re.findall(r"\]\(([^)#]+)", md.read_text(encoding="utf-8")):
                 if "://" not in href:
                     self.assertTrue((md.parent / href).exists(), f"{md.name} -> {href}")
