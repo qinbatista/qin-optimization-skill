@@ -22,7 +22,7 @@
           "file": "unity-performance-skill/scripts/webgl_size.py",
           "symbol": "compare",
           "anchor": "def compare(before, after, name=None):",
-          "summary": "Compare the three compressed Player files in paired build directories or CI listings."
+          "summary": "Compare final gzip files or paired CI listings, check the remaining code budget and trace native module registration changes."
         },
         {
           "id": "install-mobile-frame-pacing",

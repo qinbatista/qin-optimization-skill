@@ -22,6 +22,17 @@ Measure time to a visible game with a host signal and a frame check. Distinguish
 
 For alternative texture payloads, [compare selected quality tiers](webgl-tiers.md#replay-texture-only-variants) at matched browser moments. Keep initial transfer, total hosted variants and decoded texture memory separate.
 
+## Trace the program and framework
+
+For a three-file gzip target, first subtract the final compressed data file from the requested byte budget. That difference is the allowance for Wasm and framework JS together if data stays fixed. A negative allowance means the data alone exceeds the target. Report remaining bytes against the complete download. Keep deferred transfers visible.
+
+Before the next build overwrites Bee output, save each run's `ManagedStripped` inventory, `UnityLinkerToEditorData.json` and `il2cppOutput/UnityClassRegistration.cpp` beside its final Build directory in disposable storage. Locate them from that build's log. Pass separate C++ snapshots to `--registrations`. This optional check compares registration calls and rejects missing, repeated or shared input. Confirm any difference against the linked output. DLL sizes and module names alone cannot predict compressed savings.
+
+1. Follow the largest remaining dependency through scene and Resources objects, generated Addressables preservation rules, reflection, package defines and the native registration list. Check forced backends even when the managed assembly must stay for compilation.
+2. For a forced 3D physics backend in a 2D game, inspect enabled scenes, inactive children, prefabs, remote content, spawned components, raycasts, UI blocking, collisions, particle triggers, animation helpers and tests. Keep the API packages required by plugins. If the Editor offers **GameObject SDK → None** and there are no consumers, try it in a fresh copy and restart the Editor. Verify the selected SDK and the missing backend registration. The setting applies project-wide. Check every affected target and preserve 2D dependencies such as masks. Never copy another project's serialized backend ID.
+3. Trace unused debug panels and image exporters back to their callers. Keep Editor, development and test capabilities. Confirm active release-only guards from actual stripped methods and native modules. Respect generated protocol files and serialized component identities.
+4. Rebuild one candidate at a time. Compare the final gzip triple, full catalog and decoded artwork. Recheck the original test inventory and cold browser boot with local fixtures. Verify normal readiness before timeout, input in both orientations, actual outgoing mode and returned state, rare effects and recovery. Discard changes that only shrink intermediates or alter a required path.
+
 ## Select an experiment
 
 | Evidence | Candidate and required proof |
@@ -42,7 +53,9 @@ printf '%s\n' '-rw-r--r-- 1 ci ci 500 Jan 1 12:00 player.data.gz' \
   '-rw-r--r-- 1 ci ci 900 Jan 1 12:00 player.wasm.gz' \
   '-rw-r--r-- 1 ci ci 100 Jan 1 12:00 player.framework.js.gz' > before.log
 sed -e 's/500 Jan/430 Jan/' -e 's/900 Jan/910 Jan/' before.log > after.log
-python3 -B "$skill/scripts/webgl_size.py" before.log after.log
+printf 'RegisterModule_Core();\nRegisterModule_PhysicsBackendPhysX();\n' > before.cpp
+printf 'RegisterModule_Core();\n' > after.cpp
+python3 -B "$skill/scripts/webgl_size.py" before.log after.log --budget-bytes 1200 --registrations before.cpp after.cpp
 ```
 
-The measured total should move from 1,500 to 1,440 bytes (−4%). Investigate the 10-byte Wasm increase separately. Repeat the procedure on the receiving build before claiming a saving.
+The synthetic total falls from 1,500 to 1,440 bytes (−4%) while Wasm grows by 10. The code subtotal is 1,010 against a 770-byte allowance, leaving the download 240 bytes over budget. The absent PhysX registration illustrates why a module change needs a separate byte measurement. Repeat on the receiving build before claiming a saving.

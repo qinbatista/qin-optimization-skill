@@ -51,6 +51,29 @@ class WebSizeTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             self.invoke(a, b, "--same-content")
 
+    def test_native_calls_and_fixed_data_budget(self):
+        a = self.listing("before", (500, 900, 100))
+        b = self.listing("after", (430, 910, 100))
+        left, right = self.root / "a.cpp", self.root / "b.cpp"
+        left.write_text("RegisterModule_Core();\n\tRegisterModule_PhysicsBackendPhysX();\n")
+        right.write_text("void RegisterModule_PhysicsBackendPhysX();\n// RegisterModule_Never();\n"
+                         "RegisterModule_Core();\nRegisterModule_Extra();\n")
+        output = self.invoke(a, b, "--budget-bytes", 1200, "--registrations", left, right)
+        for row in ("wasm+framework_bytes\t1000\t1010", "budget_minus_final_data_bytes\t+770",
+                    "budget_minus_final_total_bytes\t-240", "native_removed\tPhysicsBackendPhysX",
+                    "native_added\tExtra"):
+            self.assertIn(row + "\n", output)
+        self.assertIn("budget_minus_final_data_bytes\t-30", self.invoke(a, b, "--budget-bytes", 400))
+        self.assertNotIn("native_removed", self.invoke(a, b))
+        with self.assertRaises(SystemExit):
+            self.invoke(a, b, "--budget-bytes", 0)
+        with self.assertRaises(SystemExit):
+            self.invoke(a, b, "--registrations", left, left)
+        for invalid in ("void RegisterModule_Core();\n", left.read_text() * 2):
+            right.write_text(invalid)
+            with self.assertRaises(SystemExit):
+                self.invoke(a, b, "--registrations", left, right)
+
     def test_directory_repack_checks_every_decoded_payload(self):
         a = self.player("before", 0)
         b = self.player("after", 9)

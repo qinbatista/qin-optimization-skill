@@ -76,15 +76,33 @@ def compare(before, after, name=None):
     return rows
 
 
+def registered_modules(path):
+    """Read actual IL2CPP registration calls, excluding declarations and comments."""
+    calls = re.findall(r"^[ \t]*RegisterModule_(\w+)\(\);[ \t]*$",
+                       path.read_text(encoding="utf-8-sig"), re.MULTILINE)
+    if not calls or len(calls) != len(set(calls)):
+        raise ValueError(f"{path}: expected one UnityClassRegistration.cpp with unique module calls")
+    return set(calls)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("before", type=Path)
     parser.add_argument("after", type=Path)
     parser.add_argument("--name", help="Exact build prefix if a listing contains multiple players")
     parser.add_argument("--same-content", action="store_true", help="Require identical decompressed files")
+    parser.add_argument("--budget-bytes", type=int, help="Report remaining headroom for the gzip triple")
+    parser.add_argument("--registrations", type=Path, nargs=2, metavar=("BEFORE_CPP", "AFTER_CPP"),
+                        help="Compare the two builds' UnityClassRegistration.cpp files")
     args = parser.parse_args()
+    if args.budget_bytes is not None and args.budget_bytes <= 0:
+        parser.error("Use a positive byte budget.")
     try:
         rows = compare(args.before, args.after, args.name)
+        if args.registrations:
+            if args.registrations[0].samefile(args.registrations[1]):
+                raise ValueError("Save a separate registration file for each build before rebuilding.")
+            old_modules, new_modules = map(registered_modules, args.registrations)
     except (ValueError, OSError, EOFError, zlib.error) as error:
         parser.error(str(error))
     print("file\tbefore_bytes\tafter_bytes\tdelta_bytes\tpayload_sha256")
@@ -93,6 +111,14 @@ def main():
     old = sum(row[1] for row in rows)
     new = sum(row[2] for row in rows)
     print(f"total\t{old}\t{new}\t{new - old:+d}\t{(new - old) / old:+.2%}")
+    if args.budget_bytes is not None:
+        data_before, data_after = next((a, b) for part, a, b, *_ in rows if part == "data.gz")
+        print(f"wasm+framework_bytes\t{old - data_before}\t{new - data_after}")
+        print(f"budget_minus_final_data_bytes\t{args.budget_bytes - data_after:+d}")
+        print(f"budget_minus_final_total_bytes\t{args.budget_bytes - new:+d}")
+    if args.registrations:
+        print("native_removed\t" + (", ".join(sorted(old_modules - new_modules)) or "none"))
+        print("native_added\t" + (", ".join(sorted(new_modules - old_modules)) or "none"))
     for part, _, _, delta, _ in rows:
         if delta > 0:
             print(f"Explain growth: {part} +{delta} bytes")
