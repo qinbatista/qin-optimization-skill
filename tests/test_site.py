@@ -1,0 +1,60 @@
+"""Keep viewer claims traceable to the published Unity examples."""
+
+import hashlib
+import json
+from pathlib import Path
+import re
+import unittest
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class EvidenceTests(unittest.TestCase):
+    def test_host_replay_inputs(self):
+        inputs = json.loads((ROOT / "host-inputs.json").read_text())
+        for name, digest in inputs["sha256"].items():
+            with self.subTest(file=name):
+                self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), digest)
+
+    def test_case_measurements_and_captures(self):
+        data = (ROOT / "site/cases.js").read_text(encoding="utf-8")
+        cases = json.loads(data.split("const cases = ", 1)[1].strip().removesuffix(";"))
+        self.assertEqual([c["id"] for c in cases], ["texture", "slice", "ripple", "atlas"])
+        for case in cases:
+            with self.subTest(case=case["id"]):
+                doc = (ROOT / case["source"].split("#")[0]).read_text(encoding="utf-8")
+                frames = []
+                for file in case["captures"]:
+                    path = ROOT / file
+                    self.assertIn(path.name, doc)
+                    with Image.open(path) as img:
+                        frames.append((img.size, img.convert("RGBA").tobytes()))
+                self.assertEqual(frames[0][0], frames[1][0])
+                if case["id"] == "texture":
+                    result = json.loads((path.parent / "ImportAtlas.json").read_text())
+                    self.assertEqual(case["values"], [result[k]["textureObjectBytes"] for k in ("before", "after")])
+                    self.assertEqual(case["rows"][1][1], f"{result['visibleAlphaOverlap']:.3%}")
+                    self.assertNotEqual(frames[0], frames[1])
+                else:
+                    self.assertEqual(frames[0], frames[1])
+                    for count in case["values"]:
+                        self.assertIn(f"{count:,}", doc)
+                    if case["id"] == "slice":
+                        self.assertIn("all eight views identical", doc)
+                    else:
+                        self.assertIn("0 / 130 | {:,} to {:,}".format(*case["values"]), doc)
+
+    def test_static_viewer_and_guides(self):
+        for name in ("index.html", "site/style.css", "site/app.js", "site/cases.js"):
+            text = (ROOT / name).read_text(encoding="utf-8")
+            self.assertNotRegex(text, r"fetch\(|XMLHttpRequest|localhost|/Users/|<input[^>]+type=.file")
+            for relative in re.findall(r'''["']((?:site|unity-[a-z-]+-skill)/[^"'#]+\.md|site/[\w.]+)["']''', text):
+                self.assertTrue((ROOT / relative).is_file(), relative)
+
+    def test_domain_docs_have_resolvable_paths(self):
+        for md in ROOT.glob("unity-*-skill/**/*.md"):
+            for href in re.findall(r"\]\(([^)#]+)", md.read_text(encoding="utf-8")):
+                if "://" not in href:
+                    self.assertTrue((md.parent / href).exists(), f"{md.name} -> {href}")

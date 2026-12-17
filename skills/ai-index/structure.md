@@ -1,0 +1,5 @@
+# Structure
+
+The four [domains](../../SKILL.md) own their scripts, assets and guides together. Their relative imports resolve inside this repository. The domain names also identify the compatible entry points in Qin Unity. The static comparison page uses only checked-in measurements and captures. Publish it from the repository root on main.
+
+The shared Unity launcher, uGUI control reader, world sprite and UI templates and FlowSky2D are pinned public replay inputs. They have no Skill entries here. Their upstream source is Qin Unity. See [the input manifest](../../host-inputs.json). To refresh one, review the corresponding upstream commit, import that exact tracked file, record its SHA-256 and revision and rerun dependent cases. Keep Unity authoring policy in the host.

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="对比 Unity 纹理尺寸、UI 九宫格、程序化水波和动画图集的实测效果，查看优化依据并复制 Codex 指令。">
+  <meta name="color-scheme" content="light">
+  <title>Qin / Unity 优化 · 实测案例</title>
+  <link rel="icon" href="site/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="site/style.css">
+  <script src="site/cases.js" defer></script>
+  <script src="site/app.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="./"><img src="site/mark.svg" width="40" height="40" alt="">Qin / Unity 优化</a>
+    <nav aria-label="主导航"><a href="#cases">实测案例</a><a href="#tools">优化工具</a></nav>
+    <a class="git" href="https://github.com/qinbatista/qin-optimization-skill" target="_blank" rel="noopener" aria-label="GitHub 源码">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .7a11.5 11.5 0 0 0-3.63 22.41c.57.1.79-.25.79-.55v-2.14c-3.2.69-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.16.08 1.76 1.19 1.76 1.19 1.02 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.1-.12-.29-.51-1.47.11-3.06 0 0 .96-.3 3.17 1.18a11 11 0 0 1 5.76 0c2.2-1.48 3.16-1.18 3.16-1.18.63 1.59.23 2.77.12 3.06.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.13v3.15c0 .31.21.66.8.55A11.5 11.5 0 0 0 12 .7Z"/></svg><span>GitHub ↗</span>
+    </a>
+  </div>
+</header>
+<main class="wrap">
+  <section id="cases" aria-labelledby="title">
+    <div class="heading">
+      <h1 id="title">优化前后对比</h1>
+      <div id="tabs" role="group" aria-label="实测案例"></div>
+    </div>
+    <div class="layout">
+      <div id="compare">
+        <div class="frame"><img id="after" draggable="false" alt=""></div>
+        <div class="frame original"><img id="before" draggable="false" alt=""></div>
+        <span class="label left">优化前</span><span class="label right">优化后</span>
+        <div class="handle"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="m16 14-6 6 6 6m8-12 6 6-6 6"/></svg></div>
+        <input id="split" type="range" min="0" max="100" value="50" aria-label="调整分界线，左侧为优化前">
+        <div class="zoom">
+          <button id="out" type="button" aria-label="缩小"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/></svg></button>
+          <button id="in" type="button" aria-label="放大"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg></button>
+        </div>
+      </div>
+      <article aria-live="polite">
+        <h2 id="caseName"></h2>
+        <p id="intro"></p>
+        <h3 id="metric"></h3>
+        <div id="delta"></div>
+        <div class="bars">
+          <div><div class="bar"><span>100%</span></div><b id="oldValue"></b></div>
+          <div><div class="bar"><span id="ratio"></span></div><b id="newValue"></b></div>
+        </div>
+        <table aria-label="实测条件及结果"><tbody id="details"></tbody></table>
+        <div class="actions">
+          <button class="primary" id="copy"><svg viewBox="0 0 24 24"><rect x="8" y="5" width="13" height="16" rx="2"/><path d="M16 5V3H3v14h2"/></svg>复制优化指令</button>
+          <a id="proof" target="_blank" rel="noopener">查看依据 ↗</a>
+        </div>
+      </article>
+    </div>
+    <noscript>请启用 JavaScript 查看交互对比，或直接阅读<a href="https://github.com/qinbatista/qin-optimization-skill">案例与数据</a>。</noscript>
+  </section>
+  <section id="tools" aria-labelledby="toolTitle">
+    <h2 id="toolTitle">优化工具</h2>
+    <div id="cards"></div>
+  </section>
+  <footer>案例来自 Unity 实测，具体收益取决于游戏和目标设备。游戏审查报告只保存在本机。</footer>
+</main>
+<dialog aria-labelledby="dialogTitle">
+  <form method="dialog"><h2 id="dialogTitle"></h2><button aria-label="关闭">×</button></form>
+  <p>复制后在目标游戏的 Codex 会话中发送。</p>
+  <textarea id="request" rows="5" readonly aria-label="Codex 指令"></textarea>
+  <div class="actions"><button class="primary" id="copyTool">复制指令</button><a id="guide" target="_blank" rel="noopener">操作指南 ↗</a></div>
+  <p id="manual" role="status"></p>
+</dialog>
+<div id="status" role="status"></div>
+</body>
+</html>

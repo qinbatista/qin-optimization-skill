@@ -1,0 +1,6 @@
+{
+    "name": "Qin.ProceduralArt.Replay",
+    "includePlatforms": ["Editor"],
+    "references": ["Qin.UnityEffects.FlowSky2D"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}

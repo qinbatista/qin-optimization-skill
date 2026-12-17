@@ -1,0 +1,24 @@
+{
+  "repository": "https://github.com/qinbatista/qin-unity-skills",
+  "revision": "e0ca760ed63e551c6ff82c62c4ac9956530165b2",
+  "sha256": {
+    "unity-assets-skill/assets/Editor/WorldRepeatSprite.cs": "4f1f6b42f5eb322298b2ef892272da181e19cbb1aff665d5f3cb3b5ab53fb110",
+    "unity-code-skill/scripts/hidden_process.py": "3b63170f8751ef56e1530625b307e97e4cdb2feee5c3086ca624827e8f6fc2e4",
+    "unity-code-skill/scripts/unity_cli_daily.py": "087b84482cab0cde73d87b2815b74a54e7a956c4fa27e01f8ce266ed341b7437",
+    "unity-code-skill/scripts/unity_task_workspace.py": "bc48a50097e1ba7dc96a1708295fd777a9e69544814b47f1f2cf777841fd178d",
+    "unity-effects-skill/assets/FlowSky2D/FlowSky2D.cginc": "811ea7eb69c2cd3e6bd09645161558c023b19cf4dc2c6d4c7a7177b424b22fb2",
+    "unity-effects-skill/assets/FlowSky2D/FlowSky2D.cginc.meta": "ca8ab8ec537e8565811c41a1b793eca1096955029a15164245626ca6b0545e31",
+    "unity-effects-skill/assets/FlowSky2D/FlowSky2D.mat": "65e86fef6fce60e65889fe8ae0e381dd14d9a9cf1a5ea25c4868f100f77a196c",
+    "unity-effects-skill/assets/FlowSky2D/FlowSky2D.mat.meta": "4d594980bd9d01e398f4f9fc13bb144d81a2c243f386cdc6d548d8753f376bfa",
+    "unity-effects-skill/assets/FlowSky2D/FlowSky2D.prefab": "f825ad62acf1f3c98f564abae4b03d2ed6714d3b86db9792233de4212d686c60",
+    "unity-effects-skill/assets/FlowSky2D/FlowSky2D.prefab.meta": "68366fa9f1b17188d4c20eaafc68d68f6564236d1565435dc0bafe293ad2d71f",
+    "unity-effects-skill/assets/FlowSky2D/FlowSky2D.shader": "de2d031c3231bf082a1447338271ab05bcc1c74f125e080b337df53938a0ddc0",
+    "unity-effects-skill/assets/FlowSky2D/FlowSky2D.shader.meta": "18742c8a247373c936b0ba9b6d020444cbe97ebc8320cfc86464df408ad0182a",
+    "unity-effects-skill/assets/FlowSky2D/FlowSky2DPlayer.cs": "45f61a1d49116f7531a41470245b49349b20e07781f0d3cee27439ee9bc45ca5",
+    "unity-effects-skill/assets/FlowSky2D/FlowSky2DPlayer.cs.meta": "84faeaf4709594e9eddf846447957feab948a1578357c019635bc6c5e10a9cb0",
+    "unity-effects-skill/assets/FlowSky2D/Qin.UnityEffects.FlowSky2D.asmdef": "975554af3de7c5937f720779775e934c4a43bd954e2df377fdee66aea137fd5e",
+    "unity-effects-skill/assets/FlowSky2D/Qin.UnityEffects.FlowSky2D.asmdef.meta": "8c7162faa81329c8d09d9cbcb76eb1d30b70911e98dd57d124082138669bea35",
+    "unity-ugui-skill/scripts/saved_controls.py": "77a2659700f9b8decb5633b15d6d3043acbb61f8b060bbca93b088605f0e303f",
+    "unity-ui-skill/assets/ResizableBacking.uss": "75bd9864f4c67e6b0ce2d0aed1e7718b91258e2dfe9191a1f757ef4fbc582cd3"
+  }
+}

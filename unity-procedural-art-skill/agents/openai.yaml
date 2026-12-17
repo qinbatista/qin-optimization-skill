@@ -1,0 +1,4 @@
+interface:
+  display_name: "Unity Procedural Art"
+  short_description: "Test flipbooks, VFX Graph, shaders and Blender key views"
+  default_prompt: "Use $unity-procedural-art-skill to trace the visible effect, test VFX Graph, shader math or fewer Blender views where appropriate, and compare its full Unity playback with the source before replacing any art."

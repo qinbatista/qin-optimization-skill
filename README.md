@@ -1,0 +1,24 @@
+# Qin Optimization for Unity
+
+[Interactive comparisons](https://qinbatista.github.io/qin-optimization-skill/) · [Skill menu](SKILL.md) · [Qin Unity](https://github.com/qinbatista/qin-unity-skills) · [Verification](skills/ai-index/verification.md)
+
+One repository owns Unity optimization procedures, executable tools, the private review galleries, public measurements and their regression tests.
+
+| Area | Examples |
+| --- | --- |
+| [Performance](unity-performance-skill/SKILL.md) | CPU, GC, object lifetimes, physics, rendering, mobile pacing, WebGL delivery and Data Saver |
+| [Game assets](unity-game-assets-list-skill/SKILL.md) | Trace consumers, inspect local and remote content, calculate texture budgets and inspect a build or live WebGL gallery |
+| [UI art](unity-ui-art-optimization-skill/SKILL.md) | Compare frames, color variants, icon layers, tiled backgrounds and compressed nine-slices in Unity |
+| [Procedural art](unity-procedural-art-skill/SKILL.md) | Review every image, trace effects, evaluate shader or animation substitutions and check motion |
+
+## Use through Qin Unity
+
+Install [Qin Unity](https://github.com/qinbatista/qin-unity-skills#install-the-global-skill-pack) and ask for the same operation as before. The first optimization request uses Git to clone the public repository into **`~/.agents/skills/qin-unity-skills/Cache/remote-qin-optimization-skill/`**. Use this checkout for edits and execution on every platform. A normal request reuses it, including local changes. No separate Skill installation is needed.
+
+Use the installed `unity-code-skill/scripts/optimization_link.py` with Python 3.11 or newer. The `setup` command resolves the repository, `site` opens its local comparisons, `path` checks the checkout without downloading, and `update` advances a clean main branch by fast-forward only. Legacy Python entries use the same checkout. Use `python -m pip install -r requirements.txt` inside an isolated interpreter for direct domain commands and tests. Use a project's own launcher for Unity work.
+
+## Review evidence
+
+Drag the divider in [the public viewer](https://qinbatista.github.io/qin-optimization-skill/) or open `index.html` offline. Check the [woodland captures and editable prefab](examples/image-optimization/README.md), [UI reuse and rejected candidates](unity-ui-art-optimization-skill/references/reuse.md), [frame comparisons](unity-procedural-art-skill/references/frame-animation.md) and [performance cases](examples/performance-cases/Verification.json). Each number describes that workload and metric. Remeasure any change in the receiving game.
+
+For a game's own review, follow [the private review workflow](unity-game-assets-list-skill/SKILL.md#open-asset-review-mode). Reports stay in the selected game's ignored Cache. The public site only displays checked-in examples and copies requests for Codex. It has no upload or remote build service.

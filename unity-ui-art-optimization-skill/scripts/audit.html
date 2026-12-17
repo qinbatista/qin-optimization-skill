@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>UI art review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f2;color:#192823;font:15px/1.6 system-ui,-apple-system,sans-serif}main{margin:auto;max-width:1200px;padding:32px 5vw 70px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(25px,4vw,40px);font-weight:720;line-height:1.24;letter-spacing:-.035em;margin:10px 0}h2{margin:0 0 6px;font-size:18px}
+small,.muted{color:#52635d}.metric{background:white;border-radius:12px;padding:14px 18px;border:1px solid #dfe5dc}
+strong{font-variant-numeric:tabular-nums}.metric strong{display:block;font-size:28px;line-height:1.3;color:#175a4e}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(144px,1fr));gap:10px;margin:22px 0}
+button,input,select{font:inherit;border:1px solid #ccd6ce;background:white;border-radius:8px;padding:7px 11px;color:inherit;max-width:100%}
+button,select,summary{cursor:pointer}button.active{background:#15594e;color:white;border-color:#15594e}button:hover,select:hover{border-color:#207868}
+nav,section{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0;align-items:center}input{min-width:140px;flex:1}
+article{background:white;border:1px solid #dfe5dc;border-radius:13px;margin:12px 0;padding:18px;overflow-wrap:anywhere}
+.badge{display:inline-block;background:#eaf2ef;color:#0d6651;font-weight:650;padding:3px 9px;border-radius:5px;font-size:13px}
+.stop{background:#fff0e7;color:#914621}.hold{background:#edf0f2;color:#40526a}
+.stats{display:flex;gap:6px 24px;flex-wrap:wrap;margin:11px 0;font-variant-numeric:tabular-nums}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}figure{margin:0;min-width:0}
+figure img{display:block;max-width:100%;max-height:290px;object-fit:contain;cursor:zoom-in}
+figure div{min-height:100px;background:#f1f3f2;display:grid;place-items:center;border-radius:7px;overflow:hidden}
+figcaption{font-size:13px;margin:4px 0 8px;color:#52635d}details{border-top:1px solid #e5eae7;padding:10px 0 0;margin-top:14px}
+summary{font-weight:620}code{font:12px/1.6 ui-monospace,monospace}p{margin:5px 0 10px}.row{border-bottom:1px solid #e5eae7;padding:8px 0}
+dialog{max-width:96vw;max-height:96vh;background:#f1f3f2;border:0;padding:14px;border-radius:12px}dialog img{display:block;max-width:100%;max-height:79vh;object-fit:contain;cursor:zoom-in}dialog img.zoom{max-width:none;max-height:none;cursor:zoom-out}dialog::backdrop{background:#071b19d9}
+@media(max-width:620px){main{padding:16px}.metrics{grid-template-columns:repeat(2,1fr)}article{padding:13px}.pair{gap:5px}}
+</style>
+<main>
+<header><div><small id="eyebrow"></small><h1 id="title"></h1></div><button id="language"></button></header>
+<div id="metrics" class="metrics"></div><p id="scope"></p><p id="caution" class="muted"></p>
+<nav id="tabs"></nav><section><input id="search" type="search"><select id="kind"></select><small id="count"></small></section>
+<div id="cards"></div><dialog id="lightbox"><button id="close">×</button><img id="zoom" alt=""></dialog>
+</main>
+<script type="application/json" id="data">__REPORT__</script>
+<script>
+const $=id=>document.getElementById(id), data=JSON.parse($('data').textContent), s=data.summary, inv=data.inventory
+let zh=document.documentElement.lang==='zh', tab=0
+const t=(en,cn)=>zh?cn:en, esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+const num=n=>n.toLocaleString('en-US'), short=name=>esc(name.split('/').pop()), size=v=>v.join('×')
+const kinds={repeat:['Repeat','Repeat 平铺'],strip:['Stretch strip','单轴拉伸'],identical:['Identical pixels','相同像素'],slice:['Nine-slice','九宫格'],tint:['Tint','共用底图换色'],similar:['Similar shape','相似图形'],fill:['Solid fill','纯色填充']}
+const why={'pixel-difference':['Changed pixels','渲染像素有差异'],'no-bundle-reduction':['No bundle reduction','单独打包没有变小'],'verify-runtime-use':['Check actual use','需确认实际使用场景'],'repack-atlas':['Repack atlas to measure','需重打图集才能确认收益'],'different-load-groups':['Check loading groups','需核对独立加载分组'],'diagnostic-only':['8-bit diagnostic only','16 位源图仅做 8 位对照'],'incomplete-proof':['Incomplete proof','验证材料不完整'],'no-known-consumer':['No traced use','未找到引用路径'],'incompatible-imports':['Different imports','导入参数不同'],'needs-matched-renderer':['Needs dedicated fixture','需匹配实际渲染方式'],'different-atlases':['Different atlases','图集不同'],'rescaled-import':['Scaled at import','已缩小导入'],'preview-only-format':['Preview format only','格式仅限预览']}
+Object.assign(why,{
+ 'resolve-layout':['Dynamic layout requires a mounted check','仍需实机布局复核'],
+ 'collapsed-slice':['Borders exceed available space','边距挤压导致九宫格变形'],
+ 'atlas-difference':['Repacked atlas changed pixels','图集重排导致像素变化'],
+ 'loading-regression':['A load group did not shrink','单组加载成本未降低']
+})
+const labels=items=>items.map(v=>why[v]?t(...why[v]):esc(v)).join(' · ')
+const refs=names=>inv.bindings.filter(b=>names.includes(b.asset))
+function sources(names){
+ const bindings=refs(names)
+ return '<details><summary>'+t('Sources and bindings','原图和组件引用')+' · '+bindings.length+'</summary>'+names.map(n=>{
+ const r=data.rows[n]
+ if(!r)return '<code>'+esc(n)+'</code>'
+ return '<div class="row"><code>'+esc(n)+'</code><br>'+[r.sourceSize?size(r.sourceSize):'?',size([r.width,r.height]),esc(r.format),esc(r.wrap),num(r.bytes)+' B'].join(' · ')+'<br><small>'+[...r.roots,...r.atlases].map(short).join(' / ')+'</small></div>'
+ }).join('')+bindings.map(b=>'<div class="row"><b>'+short(b.owner)+'</b> · '+esc(b.field)+' · '+esc(b.sprite)+'<br><code>'+esc(b.node)+'</code><br><small>'+esc(b.transition)+' '+esc(b.display)+' '+size([b.width,b.height].map(Math.round))+' #'+esc(b.tint)+'</small></div>').join('')+'</details>'
+}
+function trial(f){
+ const review=f.status==='review-only', views=f.views||[]
+ const badge=review?t('Review in game','待项目复核'):t('Keep original','保留原图')
+ let html='<header><h2>'+t(...kinds[f.kind])+' · '+f.paths.map(short).join(' / ')+'</h2><span class="badge '+(review?'':views.length?'stop':'hold')+'">'+badge+'</span></header>'
+ if(views.length)html+='<div class="stats"><strong>'+t('Pixel matches','画面一致')+' '+(f.comparisons.length-f.failed)+' / '+f.comparisons.length+'</strong><span>PNG '+f.sourceBytes.map(num).join(' → ')+' B</span><span>LZ4 '+f.bundleBytes.map(num).join(' → ')+' B</span><span>'+t('Vertices','顶点')+' '+f.vertices.join(' → ')+'</span></div>'
+ html+='<div class="muted">'+labels((f.reasons||f.hold).filter(k=>k!=='repack-atlas'||!f.packed))+' '+esc(f.problem)+'</div>'
+ if(f.packed){
+  html+='<section>'+f.packed.loads.map(g=>'<span class="badge '+(g.after>=g.before?'stop':'')+'">'+esc(g.label)+' · '+num(g.before)+' → '+num(g.after)+' B</span>').join('')+'</section>'
+  const v=f.packed.view
+  if(v){
+   html+='<details open><summary>'+t('Repacked atlas','重打图集')+' · '+f.packed.failed+' / '+f.packed.comparisons.length+' '+t('pairs changed','组有差异')+' · '+esc(v.label)+' · Δ '+v.maxDelta+'/255</summary><div class="pair">'+v.images.map((b,i)=>'<figure><div><img alt="'+(i?'B':'A')+'" loading="lazy" src="data:image/png;base64,'+b+'"></div><figcaption>'+(i?t('Repacked','重排后'):t('Original atlas','原图集'))+'</figcaption></figure>').join('')+'</div></details>'
+  }
+ }
+ for(const [i,v] of views.entries()){
+  const sample=f.samples[v.sample],part=sample.parts[0],key=v.prefix.split('-')
+  const note=short(v.source)+' · '+size([sample.width,sample.height])+' → '+size(sample.size)+' · '+size(sample.renderSize)+' @ '+key[1]+'% · '+(key[2]==='dark'?t('Dark','深底'):t('Light','浅底'))+' · '+num(v.differingPixels)+' '+t('changed pixels','个差异像素')+' · Δ '+v.maxDelta+'/255'
+  const figs=v.images.map((b,k)=>'<figure><div><img alt="'+(k?'B':'A')+'" loading="lazy" src="data:image/png;base64,'+b+'"></div><figcaption>'+(k?esc(part.type)+' '+esc(part.tint)+' '+(part.type==='Sliced'?part.border.join(' / '):''):t('Original import','Unity 导入原图'))+'</figcaption></figure>').join('')
+  html+='<details '+(i===views.findIndex(x=>x.maxDelta===Math.max(...views.map(z=>z.maxDelta)))?'open':'')+'><summary>'+note+'</summary><div class="pair">'+figs+'</div></details>'
+ }
+ return '<article>'+html+sources(f.paths)+'</article>'
+}
+function render(){
+ const query=$('search').value.trim().toLowerCase(), selected=$('kind').value
+ const names=new Set(inv.bindings.filter(r=>[r.node,r.owner,r.field,r.sprite].some(v=>v.toLowerCase().includes(query))).map(r=>r.asset))
+ const hit=n=>!query||n.toLowerCase().includes(query)||names.has(n)
+ $('kind').hidden=tab>1
+ let cards=[]
+ if(tab<2)cards=data.families.filter(f=>!!f.case===(tab===0)&&(!selected||f.kind===selected)&&f.paths.some(hit)).sort((a,b)=>Number(!!b.packed)-Number(!!a.packed)||(b.status==='review-only')-(a.status==='review-only')).map(trial)
+ else if(tab===2)cards=data.shared.filter(x=>hit(x.asset)).sort((a,b)=>b.buttons-a.buttons||b.graphics-a.graphics).map(x=>'<article><h2>'+short(x.asset)+'</h2>'+x.graphics+' '+t('graphics','图形引用')+' · '+x.buttons+' '+t('button targets','按钮目标')+' · '+x.sizes.length+' '+t('sizes','组尺寸')+' · '+x.tints.length+' '+t('colors','种颜色')+sources([x.asset])+'</article>')
+ else if(tab===3)cards=Object.keys(data.rows).filter(hit).map(n=>'<article><b>'+short(n)+'</b> · '+labels(data.rows[n].hold)+sources([n])+'</article>')
+ else cards=inv.owners.filter(o=>[o.path,...o.roots].some(r=>r.toLowerCase().includes(query))).map(o=>'<article><b>'+esc(o.path)+'</b><br>'+o.buttons+' Buttons · '+o.images+' Images · '+inv.issues.filter(i=>i.includes(o.path)).length+' '+t('warnings','条提示')+'<br><small>'+o.roots.map(short).join(' / ')+'</small></article>')
+ $('cards').innerHTML=cards.join('');$('count').textContent=cards.length+' '+t('results','项')
+}
+function init(){
+ document.documentElement.lang=zh?'zh':'en'
+ $('language').textContent=zh?'English':'中文'
+ $('eyebrow').textContent='UNITY '+inv.editor+'   /   '+inv.target+'   /   '+inv.colorSpace
+ document.title=$('title').textContent=t('UI artwork review','UI 素材复用审查')
+ $('metrics').innerHTML=[[s.textures,t('Textures','纹理数')],[s.buttons,t('Linked buttons','关联按钮记录')],[s.tested,t('Native trials','Unity 实测方案')],[s.comparisons+s.packed,t('Image pairs','画面对照')],[s.matched,t('Isolated matches','独立画面通过')],[s.review,t('Review in game','待项目复核')]].map(([n,k])=>'<div class="metric"><strong>'+num(n)+'</strong>'+k+'</div>').join('')
+ $('scope').textContent=s.scenes+' '+t('scenes','个场景')+' · '+s.prefabs+' Prefabs · '+s.groups+' Addressables '+t('groups','组')+' · '+s.reachable+' '+t('textures with dependency paths','张有依赖路径的图')+(data.player?' · '+data.player.textures+' '+t('local Player texture inputs','张本地 Player 输入纹理'):'')
+ $('caution').textContent=t('Counts include nested definitions. Static dependencies do not establish live use. Each comparison uses four scales and two backgrounds. The largest difference per source is shown. Isolated bundles can share atlas or language data. Never add their savings. No assets were replaced.','按钮数包含嵌套实例，依赖路径不代表运行时可见。每张图在四档缩放、两种底色下对比，展示差异最大的一对。独立素材包可能包含共用图集和语言资源，节省量不能相加。未替换游戏素材。')+' '+inv.issues.length+' '+t('scan warnings. See reuse.json.','条扫描提示，详见 reuse.json。')
+ $('tabs').innerHTML=[t('Unity trials','Unity 对照'),t('Held back','暂缓测试'),t('Already shared','已有复用'),t('All textures','全部纹理'),t('Scenes & Prefabs','场景与预制体')].map((v,i)=>'<button data-tab="'+i+'" class="'+(tab===i?'active':'')+'">'+v+'</button>').join('')
+ $('kind').innerHTML='<option value="">'+t('All techniques','全部方式')+'</option>'+Object.entries(kinds).map(([k,v])=>'<option value="'+k+'">'+t(...v)+'</option>').join('')
+ $('search').placeholder=t('Filter by name, field or control','搜索素材、组件字段或控件名')
+ render()
+}
+$('cards').onclick=e=>{if(e.target.tagName==='IMG'){$('zoom').src=e.target.src;$('zoom').className='';$('lightbox').showModal()}}
+$('zoom').onclick=()=>$('zoom').classList.toggle('zoom')
+$('close').onclick=()=>$('lightbox').close()
+$('tabs').onclick=e=>{if(e.target.dataset.tab!==undefined){tab=Number(e.target.dataset.tab);init()}}
+$('language').onclick=()=>{zh=!zh;init()}
+$('search').oninput=render;$('kind').onchange=render;init()
+</script>
+</html>

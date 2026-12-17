@@ -1,0 +1,86 @@
+"""Exercise the shipped WebGL measurement tool without a network or game project."""
+
+import gzip
+import io
+from contextlib import redirect_stdout, redirect_stderr
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+PROJECT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT / "unity-performance-skill/scripts"))
+import webgl_size
+
+
+class WebSizeTests(unittest.TestCase):
+    def setUp(self):
+        work = tempfile.TemporaryDirectory()
+        self.addCleanup(work.cleanup)
+        self.root = Path(work.name)
+
+    def listing(self, name, sizes):
+        path = self.root / name
+        lines = [f"build\tstep\t2026-01-01T12:00:00Z -rw-r--r-- 1 ci ci {size} Jan 1 12:00 Build/player.{part}\n"
+                 for part, size in zip(webgl_size.PARTS, sizes)]
+        path.write_text("".join(lines) + "-rw-r--r-- 1 ci ci 50 Jan 1 12:00 player.loader.js\n")
+        return path
+
+    def player(self, folder, level):
+        build = self.root / folder
+        build.mkdir()
+        for part in webgl_size.PARTS:
+            payload = (part + " abcde").encode() * 4096
+            (build / f"player.{part}").write_bytes(gzip.compress(payload, compresslevel=level, mtime=0))
+        (build / "locales.bundle.gz").write_bytes(b"unrelated")
+        return build
+
+    def invoke(self, *args):
+        output = io.StringIO()
+        with patch.object(sys, "argv", ["webgl_size.py", *map(str, args)]), redirect_stdout(output), redirect_stderr(output):
+            webgl_size.main()
+        return output.getvalue()
+
+    def test_listing_flags_one_larger_file_despite_net_saving(self):
+        a = self.listing("before", (500, 900, 100))
+        b = self.listing("after", (430, 910, 100))
+        output = self.invoke(a, b)
+        self.assertIn("total\t1500\t1440\t-60\t-4.00%", output)
+        self.assertIn("wasm.gz +10 bytes", output)
+        with self.assertRaises(SystemExit):
+            self.invoke(a, b, "--same-content")
+
+    def test_directory_repack_checks_every_decoded_payload(self):
+        a = self.player("before", 0)
+        b = self.player("after", 9)
+        rows = webgl_size.compare(a, b)
+        self.assertTrue(all(delta < 0 and state == "same" for _, _, _, delta, state in rows))
+        self.assertTrue(all(size == (a / f"player.{part}").stat().st_size for part, size, *_ in rows))
+        self.invoke(a, b, "--same-content")
+        path = b / "player.data.gz"
+        path.write_bytes(gzip.compress(b"changed"))
+        with self.assertRaises(SystemExit):
+            self.invoke(a, b, "--same-content")
+        path.write_bytes(path.read_bytes()[:-5])
+        with self.assertRaises(SystemExit):
+            self.invoke(a, b)
+
+    def test_incomplete_duplicate_or_ambiguous_inputs(self):
+        a = self.listing("before", (1, 2, 3))
+        contents = a.read_text()
+        b = self.listing("after", (1, 2))
+        with self.assertRaises(ValueError):
+            webgl_size.measure(b)
+        b.write_text(contents * 2)
+        with self.assertRaises(ValueError):
+            webgl_size.measure(b)
+        b.write_text(contents + contents.replace("player.", "demo."))
+        with self.assertRaises(ValueError):
+            webgl_size.measure(b)
+        self.assertEqual(webgl_size.measure(b, "player"), webgl_size.measure(a))
+        b.write_text(contents.replace("player.", "demo."))
+        with self.assertRaises(ValueError):
+            webgl_size.compare(a, b)
+        with self.assertRaises(ValueError):
+            webgl_size.compare(a, self.player("build", 1))

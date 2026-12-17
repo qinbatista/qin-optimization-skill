@@ -1,0 +1,236 @@
+{
+  "schema_version": 1,
+  "rules": {
+    "repository": "skills/ai-index/cache/README.md",
+    "structure": "skills/ai-index/structure.md",
+    "verification": "skills/ai-index/verification.md"
+  },
+  "modules": [
+    {
+      "id": "performance",
+      "summary": "WebGL download size, mobile pressure, adaptive FPS, runtime cost, content lifetime, simulation and matched performance verification",
+      "document": "skills/ai-index/structure.md",
+      "sources": [
+        "unity-performance-skill",
+        "examples/image-optimization",
+        "examples/performance-cases"
+      ],
+      "dependencies": [],
+      "code_targets": [
+        {
+          "id": "compare-webgl-size",
+          "file": "unity-performance-skill/scripts/webgl_size.py",
+          "symbol": "compare",
+          "anchor": "def compare(before, after, name=None):",
+          "summary": "Compare the three compressed Player files in paired build directories or CI listings."
+        },
+        {
+          "id": "install-mobile-frame-pacing",
+          "file": "unity-performance-skill/scripts/ensure_mobile_frame_pacing.py",
+          "symbol": "ensure",
+          "anchor": "def ensure(project, check, work_directory, inactive_adaptive_framerate=False):",
+          "summary": "Inspect and preserve an existing owner or install the complete embedded package into one Unity game."
+        },
+        {
+          "id": "read-mobile-device-pressure",
+          "file": "unity-performance-skill/assets/mobile-frame-pacing/Runtime/MobileFramePacing.cs",
+          "symbol": "DevicePerformanceMonitor.Sample",
+          "anchor": "public DevicePressure Sample(double now, float frameSeconds, double frameBudgetSeconds)",
+          "summary": "Poll mobile signals and combine recent memory warnings with bounded frame timing observations."
+        },
+        {
+          "id": "select-mobile-frame-rate",
+          "file": "unity-performance-skill/assets/mobile-frame-pacing/Runtime/MobileFramePacing.cs",
+          "symbol": "FrameRatePolicy.Select",
+          "anchor": "public static FrameRateTier Select(FrameRateTier current, DevicePressure pressure)",
+          "summary": "Select one of four frame rate tiers from the game's current pressure and tier."
+        },
+        {
+          "id": "begin-mobile-frame-mode",
+          "file": "unity-performance-skill/assets/mobile-frame-pacing/Runtime/MobileFramePacing.cs",
+          "symbol": "MobileFramePacing.BeginMode",
+          "anchor": "public static void BeginMode(FrameRateTier startingTier, bool adaptive = true,",
+          "summary": "Start a game-owned mode with its initial rate and optional pressure policy."
+        }
+      ]
+    },
+    {
+      "id": "game-assets-list",
+      "summary": "Image usage, replacement and reuse, WebGL local and remote columns, scene references, build inputs, Addressables and exact archive byte accounting",
+      "document": "skills/ai-index/structure.md",
+      "sources": [
+        "unity-game-assets-list-skill"
+      ],
+      "dependencies": [],
+      "code_targets": [
+        {
+          "id": "image-use",
+          "file": "unity-game-assets-list-skill/scripts/review_usage.py",
+          "symbol": "review",
+          "anchor": "def review(args):",
+          "summary": "Trace selected images through controls, dynamic routes, native imports and alternatives before considering any build or encoding."
+        },
+        {
+          "id": "review-project",
+          "file": "unity-game-assets-list-skill/scripts/review_project.py",
+          "symbol": "main",
+          "anchor": "def main(argv=None):",
+          "summary": "Reuse matching WebGL measurements and show images first in each column, ranking each group by descending packed bytes."
+        },
+        {
+          "id": "webgl-delivery",
+          "file": "unity-game-assets-list-skill/scripts/webgl_delivery.py",
+          "symbol": "attach",
+          "anchor": "def attach(inventory, project, release, packed_report, remote=None, layout=None):",
+          "summary": "Split local and remote WebGL files and join each source to its side-specific packed size and final output."
+        },
+        {
+          "id": "verify-native-pixels",
+          "file": "unity-game-assets-list-skill/scripts/optimize_textures.py",
+          "symbol": "verify_native",
+          "anchor": "def verify_native(project, report, probe, before=None):",
+          "summary": "Compare selected current PNG canvases to native RGBA32 imports and optionally to a pre-change probe."
+        },
+        {
+          "id": "review-player",
+          "file": "unity-game-assets-list-skill/scripts/review_project.py",
+          "symbol": "review_player",
+          "anchor": "def review_player(args, report, local=None):",
+          "summary": "Bind Player routes, scene references and final delivery evidence to the source inventory."
+        },
+        {
+          "id": "texture-review",
+          "file": "unity-game-assets-list-skill/scripts/texture_review.py",
+          "symbol": "analyze",
+          "anchor": "def analyze(report, evidence=None, *, graph_ready=False):",
+          "summary": "Group matching image sources, expose reference hints and bind game-reviewed zoom and replacement evidence to a current scan."
+        },
+        {
+          "id": "render-source-review",
+          "file": "unity-game-assets-list-skill/scripts/player_gallery.py",
+          "symbol": "write_review",
+          "anchor": "def write_review(report, output, *, title, language, player=None):",
+          "summary": "Render all platform inputs and keep full source findings in the separate audit files."
+        },
+        {
+          "id": "open-project-website",
+          "file": "unity-game-assets-list-skill/scripts/player_gallery.py",
+          "symbol": "write_site",
+          "anchor": "def write_site(report, output, *, project=None, title=None, language=\"en\", testflight=None, project_id=None,",
+          "summary": "Generate an offline website from a Unity inventory, matching source previews and an optional upload receipt."
+        },
+        {
+          "id": "build-and-review",
+          "file": "unity-game-assets-list-skill/scripts/review_package.py",
+          "symbol": "build_package",
+          "anchor": "def build_package(args, project, work, package):",
+          "summary": "Build to a fresh path and validate the requested artifact before inspecting its contents."
+        },
+        {
+          "id": "inspect-packed-objects",
+          "file": "unity-game-assets-list-skill/scripts/inventory.py",
+          "symbol": "scan",
+          "anchor": "def scan(package, out):",
+          "summary": "Enumerate the selected physical archive, read its serialized objects and reconcile package coverage."
+        }
+      ]
+    },
+    {
+      "id": "procedural-art",
+      "summary": "Procedural artwork, saved material and emitter ownership, generated texture-free surfaces and deterministic Unity motion fidelity",
+      "document": "skills/ai-index/structure.md",
+      "sources": [
+        "unity-procedural-art-skill"
+      ],
+      "dependencies": [],
+      "code_targets": [
+        {
+          "id": "image-review",
+          "file": "unity-procedural-art-skill/scripts/image_review.py",
+          "symbol": "prepare",
+          "anchor": "def prepare(project, output, audit=None, before=None):",
+          "summary": "Prepare numbered image sheets and include unmapped hosts, added and retired paths in the review."
+        },
+        {
+          "id": "review-coverage",
+          "file": "unity-procedural-art-skill/scripts/image_review.py",
+          "symbol": "check",
+          "anchor": "def check(project, directory):",
+          "summary": "Check decisions against the saved source revision and report unfinished or unsupported paths."
+        },
+        {
+          "id": "trace-effect",
+          "file": "unity-procedural-art-skill/scripts/trace_effect.py",
+          "symbol": "trace",
+          "anchor": "def trace(project, paths):",
+          "summary": "Trace saved material inputs, local includes, emitters and texture dependencies even without an image path."
+        },
+        {
+          "id": "generate-surfaces",
+          "file": "unity-procedural-art-skill/scripts/generate_surfaces.py",
+          "symbol": "generate",
+          "anchor": "def generate(recipe, output, shared=None):",
+          "summary": "Generate stable named material and Prefab pairs with a shared procedural runtime."
+        },
+        {
+          "id": "compare-motion",
+          "file": "unity-procedural-art-skill/scripts/compare_motion.py",
+          "symbol": "compare",
+          "anchor": "def compare(original, candidate):",
+          "summary": "Compare original and candidate Unity take contexts, every RGBA sample, steady motion, loop return and retirement."
+        }
+      ]
+    },
+    {
+      "id": "ui-art-optimization",
+      "summary": "Assess reuse in UI art families and verify native alternatives.",
+      "document": "skills/ai-index/structure.md",
+      "sources": [
+        "unity-ui-art-optimization-skill"
+      ],
+      "dependencies": [],
+      "code_targets": [
+        {
+          "id": "audit-ui-art",
+          "file": "unity-ui-art-optimization-skill/scripts/audit_ui.py",
+          "symbol": "discover",
+          "anchor": "def discover(project, inventory, extra=()):",
+          "summary": "Group saved Sprite bindings, similar buttons and repeated backgrounds before comparing imported artwork and packed neighbors in a copy."
+        },
+        {
+          "id": "extract-ui-art",
+          "file": "unity-ui-art-optimization-skill/scripts/compact_ui.py",
+          "symbol": "extract",
+          "anchor": "def extract(inputs, output, mode, side=0):",
+          "summary": "Verify exact stretch bands, repeat cells and centered icons before counting unique outputs."
+        },
+        {
+          "id": "replay-ui-art",
+          "file": "unity-ui-art-optimization-skill/scripts/UiArtProbe.cs",
+          "symbol": "UiArtProbe.Run",
+          "anchor": "public static void Run()",
+          "summary": "Resolve imported texture blocks and compare original and sliced Canvas renders across scales and backgrounds before considering replacement."
+        }
+      ]
+    },
+    {
+      "id": "viewer",
+      "summary": "Compare native captures and measured costs without exposing game data.",
+      "document": "skills/ai-index/verification.md",
+      "sources": [
+        "index.html",
+        "site"
+      ],
+      "dependencies": [],
+      "code_targets": [
+        {
+          "id": "show-case",
+          "file": "site/app.js",
+          "symbol": "showCase",
+          "anchor": "function showCase(index) {",
+          "summary": "Switch measured evidence, captures and matching request together."
+        }
+      ]
+    }
+  ]
+}

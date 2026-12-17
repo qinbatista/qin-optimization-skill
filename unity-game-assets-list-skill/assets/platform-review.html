@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Unity</title>
+  <style>/*__GALLERY_CSS__*/</style>
+</head>
+<body>
+  <header>
+    <select id="platform"></select>
+    <button id="total" class="pair" aria-haspopup="dialog"></button>
+  </header>
+  <main>
+    <section aria-labelledby="local-title">
+      <button class="heading" id="local-title" aria-haspopup="dialog"></button>
+      <div id="site" class="grid"></div>
+    </section>
+    <section aria-labelledby="remote-title">
+      <button class="heading" id="remote-title" aria-haspopup="dialog"></button>
+      <div id="remote" class="grid"></div>
+    </section>
+  </main>
+  <dialog id="details">
+    <div class="dialog-title"><h2></h2><button id="close">×</button></div>
+    <div id="body"></div>
+  </dialog>
+  <script type="application/json" id="data">__PLAYER_ASSET_JSON__</script>
+  <script>/*__PLAYER_ASSET_JS__*/</script>
+</body>
+</html>
