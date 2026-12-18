@@ -12,15 +12,29 @@
 For a loader waiting on the standard gzip triple, use [webgl_size.py](../scripts/webgl_size.py) on **two final Build directories** or **two isolated CI step logs** containing plain `ls -l` byte counts. It excludes the loader, config, catalogs and remote bundles. Use the game's own measurement for hashed names, other compression or a different file set.
 
 ```sh
-python3 -B "$skill/scripts/webgl_size.py" "$before/Build" "$after/Build"
-python3 -B "$skill/scripts/webgl_size.py" "$before_log" "$after_log" --name player
+python3 -B "$skill/scripts/webgl_size.py" "$before/Build" "$after/Build" --strict
+python3 -B "$skill/scripts/webgl_size.py" "$before_log" "$after_log" --name player --strict
 ```
 
 Set `skill` to the `unity-performance-skill` directory in this checkout. Use `--same-content` for lossless repacking. It requires two directories and compares the decoded SHA-256 of each pair. Logs only establish byte counts. Supply a single run per input. Missing, duplicate and mixed builds fail closed.
 
+Use `--strict` by default for verification. It rejects the same input twice, any unexplained increase in a single file and any excess over a supplied `--budget-bytes` value. Investigate a failure against the build inputs and decoded output. Preserve the original comparison. For a verified, accepted trade-off, add one `--explain 'wasm.gz:10=reason backed by the paired builds'` per affected file with the actual positive delta in bytes. Verify the reason in review. A stale, duplicate or empty explanation fails. Explanations cannot override a budget. Leave the option off for exploratory reports.
+
+Keep optimization commits separate from feature delivery. Compare the complete branch against its declared base, and each experiment against the last accepted result. Record both revisions, profile differences and job links. Report the sum of the three final files first. List configuration, bytes through readiness, remote bundles, the complete deployment and transfer across the same user actions separately. Avoid adding overlapping rows. A deferred request is still part of the download whenever it runs.
+
 Measure time to a visible game with a host signal and a frame check. Distinguish normal configuration from a readiness timeout. Report early-window transfer with explicit endpoints, then total transfer over matched interactions including retries. Count remote content moved past entry separately. A smaller initial download alone establishes neither faster startup nor lower memory use.
 
 For alternative texture payloads, [compare selected quality tiers](webgl-tiers.md#replay-texture-only-variants) at matched browser moments. Keep initial transfer, total hosted variants and decoded texture memory separate.
+
+## Verify first use
+
+Trace each affected control and event from its owner through serialized references, generated catalogs and the packed player. Turn the receiving project's decisions into tests before accepting a smaller build.
+
+- Preserve existing Canvas, uGUI and TextMeshPro controls in both orientations. Check history, details, settings, popups, loading feedback and language switching. Verify the dependency lock, native modules, font source and fallback chain. Inspect bundle dependencies for duplicate base fonts even when the asset has no explicit group entry. Exercise offline and maintenance messages with the supported scripts.
+- Keep critical win effects available before the first result. Direct local dependencies need no remote preload. For remote content, verify the target platform actually caches background downloads, retains no unnecessary live objects and reuses the download on first open. Exercise the first win on a slow connection. A timeout that silently drops an effect fails this check.
+- Keep settings and language selection responsive. Verify local availability or successful background caching, visible feedback for pending actions, recovery and reentry. Opening a selector should not block on every language pack.
+- Inspect effective group settings and the **built** request path. Test a temporary error, persistent failure and stalled reads in fresh browser sessions against a local host. Check actual attempts, timeout behavior, readiness, absence of duplicate loads and recovery. A passing configuration assertion alone does not demonstrate browser retries.
+- Run a negative case in a disposable copy by restoring the defective setting. Require a failure for the intended reason, restore the fix and rerun the same check. Preserve the regression in the receiving project's suite. Keep private build results and project-specific thresholds there.
 
 ## Trace the program and framework
 
@@ -57,5 +71,7 @@ printf 'RegisterModule_Core();\nRegisterModule_PhysicsBackendPhysX();\n' > befor
 printf 'RegisterModule_Core();\n' > after.cpp
 python3 -B "$skill/scripts/webgl_size.py" before.log after.log --budget-bytes 1200 --registrations before.cpp after.cpp
 ```
+
+Add `--strict` to the example. The command fails on the hidden Wasm increase and the missed budget. Repeat with `--budget-bytes 1440 --strict --explain 'wasm.gz:10=synthetic fixture changes 900 to 910'` in place of `--budget-bytes 1200` to replay the passing boundary. The original 1,200-byte budget still fails even with an explanation.
 
 The synthetic total falls from 1,500 to 1,440 bytes (−4%) while Wasm grows by 10. The code subtotal is 1,010 against a 770-byte allowance, leaving the download 240 bytes over budget. The absent PhysX registration illustrates why a module change needs a separate byte measurement. Repeat on the receiving build before claiming a saving.

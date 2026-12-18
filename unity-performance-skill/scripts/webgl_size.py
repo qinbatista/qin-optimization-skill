@@ -85,11 +85,33 @@ def registered_modules(path):
     return set(calls)
 
 
+def check_growth(rows, reasons, budget):
+    """A review covers the observed increase of one file in this pair."""
+    growth = {part: delta for part, _, _, delta, _ in rows if delta > 0}
+    for argument in reasons:
+        key, _, reason = argument.partition("=")
+        part, _, amount = key.partition(":")
+        if not reason.strip() or part not in growth or amount != str(growth[part]):
+            raise ValueError(f"Expected one explanation for an observed increase, got {argument!r}")
+        print(f"Reviewed growth: {part} +{growth.pop(part)} bytes: {reason.strip()}")
+    errors = [f"{part} +{delta} bytes" for part, delta in growth.items()]
+    if budget is not None:
+        over = sum(row[2] for row in rows) - budget
+        if over > 0:
+            errors.append(f"first package exceeds budget by {over} bytes")
+    if errors:
+        raise ValueError("Size check failed: " + ", ".join(errors))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("before", type=Path)
     parser.add_argument("after", type=Path)
     parser.add_argument("--name", help="Exact build prefix if a listing contains multiple players")
+    parser.add_argument("--strict", action="store_true",
+                        help="Fail on unreviewed file growth, a missed budget or a reused input")
+    parser.add_argument("--explain", action="append", default=[], metavar="FILE:BYTES=REASON",
+                        help="With --strict, document one verified increase for this comparison")
     parser.add_argument("--same-content", action="store_true", help="Require identical decompressed files")
     parser.add_argument("--budget-bytes", type=int, help="Report remaining headroom for the gzip triple")
     parser.add_argument("--registrations", type=Path, nargs=2, metavar=("BEFORE_CPP", "AFTER_CPP"),
@@ -97,7 +119,11 @@ def main():
     args = parser.parse_args()
     if args.budget_bytes is not None and args.budget_bytes <= 0:
         parser.error("Use a positive byte budget.")
+    if args.explain and not args.strict:
+        parser.error("--explain requires --strict.")
     try:
+        if args.strict and args.before.samefile(args.after):
+            raise ValueError("Strict comparison requires independent inputs.")
         rows = compare(args.before, args.after, args.name)
         if args.registrations:
             if args.registrations[0].samefile(args.registrations[1]):
@@ -119,9 +145,15 @@ def main():
     if args.registrations:
         print("native_removed\t" + (", ".join(sorted(old_modules - new_modules)) or "none"))
         print("native_added\t" + (", ".join(sorted(new_modules - old_modules)) or "none"))
-    for part, _, _, delta, _ in rows:
-        if delta > 0:
-            print(f"Explain growth: {part} +{delta} bytes")
+    if args.strict:
+        try:
+            check_growth(rows, args.explain, args.budget_bytes)
+        except ValueError as error:
+            parser.error(str(error))
+    else:
+        for part, _, _, delta, _ in rows:
+            if delta > 0:
+                print(f"Explain growth: {part} +{delta} bytes")
     if args.same_content and any(row[4] != "same" for row in rows):
         parser.error("Identical payloads require two build directories with matching decoded SHA-256.")
 

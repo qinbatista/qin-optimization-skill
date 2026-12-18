@@ -51,6 +51,32 @@ class WebSizeTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             self.invoke(a, b, "--same-content")
 
+    def test_strict_rejects_hidden_growth_and_stale_explanations(self):
+        a = self.listing("baseline", (500, 900, 100))
+        b = self.listing("candidate", (430, 910, 100))
+        reason = ("--explain", "wasm.gz:10=fixture adds ten bytes")
+        for flags in ((), ("--explain", "data.gz:10=wrong file"),
+                      ("--explain", "wasm.gz:9=stale"), ("--explain", "wasm.gz:10= "),
+                      reason * 2, (*reason, "--budget-bytes", 1439)):
+            with self.subTest(flags=flags), self.assertRaises(SystemExit):
+                self.invoke(a, b, "--strict", *flags)
+        out = self.invoke(a, b, "--strict", *reason, "--budget-bytes", 1440)
+        self.assertIn("Reviewed growth: wasm.gz +10 bytes: fixture adds ten bytes", out)
+        with self.assertRaises(SystemExit):
+            self.invoke(a, b, *reason)
+        with self.assertRaises(SystemExit):
+            self.invoke(a, a, "--strict")
+
+    def test_strict_checks_every_component_on_final_files(self):
+        a = self.player("baseline", 1)
+        b = self.player("candidate", 9)
+        self.invoke(a, b, "--strict", "--same-content")
+        with self.assertRaises(SystemExit):
+            self.invoke(b, a, "--strict")
+        with self.assertRaises(SystemExit):
+            self.invoke(b, a, "--strict", "--explain",
+                        f"data.gz:{webgl_size.compare(b, a)[0][3]}=compression level changed")
+
     def test_native_calls_and_fixed_data_budget(self):
         a = self.listing("before", (500, 900, 100))
         b = self.listing("after", (430, 910, 100))
