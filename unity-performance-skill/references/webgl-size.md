@@ -4,6 +4,8 @@
 
 **Use the receiving project's workflow first.** Read its build instructions, optimization record, accepted trade-offs and rejected experiments before editing. Follow its order, build targets, measurement boundary, CI job, device coverage and release gates. They override the defaults below. Revisit a rejected option only when its constraint or the evidence changes. Keep project-specific settings, access and results with the game.
 
+Run the [build checks](#check-the-build-inputs) before using a new runner or comparing a new baseline.
+
 1. Trace the loader through configuration, first visible frame and first use. List the files it actually waits for. Freeze a baseline revision and record the Editor, profile, scene, player settings, package lock, content build, locale, cache and host. Isolate generated imports and restore only changes made by this run.
 2. Change one cause. Rebuild the same target with the same content procedure and all postprocessors. Compare final compressed bytes per file and in total. For a required CI comparison use paired successful runs of the same job and step. Label local pairs separately. A local pair cannot certify a CI result. Follow the project's authorization for publication or deployment.
 3. Run the affected path in the built Player. Verify expected output as well as errors, fallback and reentry. Replay from a cold cache through the same final state, including deferred content. Repeat marginal results to establish build noise. Keep a verified improvement, or revert the experiment and record why. Use the last accepted build as the next baseline.
@@ -25,6 +27,14 @@ Keep optimization commits separate from feature delivery. Compare the complete b
 Measure time to a visible game with a host signal and a frame check. Distinguish normal configuration from a readiness timeout. Report early-window transfer with explicit endpoints, then total transfer over matched interactions including retries. Count remote content moved past entry separately. A smaller initial download alone establishes neither faster startup nor lower memory use.
 
 For alternative texture payloads, [compare selected quality tiers](webgl-tiers.md#replay-texture-only-variants) at matched browser moments. Keep initial transfer, total hosted variants and decoded texture memory separate.
+
+## Check the build inputs
+
+- Use a comparison job without deployment, version bumps or publishing. Record the actual checkout revisions. Resolve the chosen profile in both projects and review the individual settings that differ. A matching profile name alone is insufficient.
+- Check private package access on the actual runner before launching expensive builds. Resolve the manifest and lock together. Use only authorized dependency sources. If a project permits an offline copy, verify its locked commit and exact content in both temporary projects. Preserve the game's tracked manifest and lock. Keep private sources in the approved location.
+- Check both Unity's build result and error count. A player can be emitted with logged errors. Reject any candidate with errors. If the project permits a historical build with known diagnostics as a size reference, identify its exact revision, full messages, counts and steps. Report it separately. Verify that a changed message, a different revision or the same report submitted as a candidate fails. Never reuse a failed or incomplete build.
+- Trace an Addressables entry by its GUID and resolve the imported source path before writing an assertion. A legacy address can have a different extension. Check the runtime key separately. Test a wrong key, missing reference and a valid lookup in the same target.
+- For a small byte delta, check the decoded digest first. Gzip timestamps can change while the payload stays identical. If the data payload changed, compare its member sizes and hashes, follow changed serialized objects and inspect imported media. Verify differences in generated build IDs or resource references before attributing growth to art or code. Keep the original counts.
 
 ## Verify first use
 

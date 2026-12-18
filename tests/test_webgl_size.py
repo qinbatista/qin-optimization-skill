@@ -100,6 +100,23 @@ class WebSizeTests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 self.invoke(a, b, "--registrations", left, right)
 
+    def test_timestamp_change_is_distinct_from_a_changed_payload(self):
+        a = self.player("first", 9)
+        b = self.player("second", 9)
+        first = a / "player.wasm.gz"
+        second = b / first.name
+        # MTIME occupies four bytes at offset 4 in the gzip header.
+        encoded = bytearray(second.read_bytes())
+        encoded[4:8] = (42).to_bytes(4, "little")
+        second.write_bytes(encoded)
+        self.assertNotEqual(first.read_bytes(), second.read_bytes())
+        self.assertEqual(first.stat().st_size, second.stat().st_size)
+        self.invoke(a, b, "--strict", "--same-content")
+        self.assertEqual(webgl_size.compare(a, b)[1][3:], (0, "same"))
+        second.write_bytes(gzip.compress(b"different payload", mtime=42))
+        with self.assertRaises(SystemExit):
+            self.invoke(a, b, "--strict", "--same-content")
+
     def test_directory_repack_checks_every_decoded_payload(self):
         a = self.player("before", 0)
         b = self.player("after", 9)
