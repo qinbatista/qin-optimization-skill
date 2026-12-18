@@ -320,7 +320,8 @@
       "document": "skills/ai-index/structure.md",
       "sources": [
         "SKILL.md",
-        "README.md"
+        "README.md",
+        "VERSION"
       ],
       "dependencies": [],
       "code_targets": []

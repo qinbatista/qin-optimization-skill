@@ -1,5 +1,7 @@
 # Qin Optimization for Unity
 
+[Version 1.0.0](VERSION)
+
 [Interactive comparisons](https://qinbatista.github.io/qin-optimization-skill/) · [Skill menu](SKILL.md) · [Qin Unity](https://github.com/qinbatista/qin-unity-skills) · [Verification](skills/ai-index/verification.md)
 
 One repository owns Unity optimization procedures, executable tools, the private review galleries, public measurements and their regression tests.
