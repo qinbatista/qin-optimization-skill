@@ -250,10 +250,14 @@ class SweepTests(unittest.TestCase):
             (self.assets / f"{key}.atlas.txt").write_text(
                 f"{key}.png\nsize:8,8\nfilter:Linear,Linear\npma:{'false' if key == 'E' else 'true'}\n"
                 f"light_{key}\nbounds:{bounds}\noffsets:0,1,3,4\n{extra}")
+        (self.assets / "A.atlas.txt").rename(self.assets / "A.atlas-source.txt")
         matches = shared_spine_regions(self.root, [f"Assets/{key}.png" for key in "ABCDEFGH"])
         self.assertEqual(set(matches), {"Assets/A.png", "Assets/B.png"})
         entries = matches["Assets/A.png"][0]["entries"]
         self.assertEqual([x["region"] for x in entries], ["light_A", "light_B"])
+        self.assertEqual([x["authoringOnly"] for x in entries], [True, False])
+        self.assertEqual(entries[0]["descriptor"], "Assets/A.atlas-source.txt")
+        self.assertEqual(atlas_hints(self.root, {"Assets/A.json": [dict(kind="spine")]}), {})
         self.assertEqual(entries[0]["offsets"], "0,1,3,4")
         self.assertEqual(entries[0]["bounds"], [4, 4, 3, 3])
         report = sweep(self.root)

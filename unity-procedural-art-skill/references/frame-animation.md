@@ -43,6 +43,14 @@ For repeated additive frames, try reconstructing color from a compact key map an
 - Recheck every atlas consumer, aliases, extrusion, filtering, mip levels and compression blocks after repacking. A cleared area can improve download compression while leaving allocated texture memory unchanged. Confirm removed references, equivalent fallback and restore paths.
 - For a delivery decision measure matched builds separately with the current game, dependencies installed but unused, the first live graph, and the final candidate after old inputs are actually retired. Skip unsupported cases. Repeat the baseline to check drift. Keep target, profile, stripping, compression, scenes and grouping fixed. Track core download, remote groups, shared dependencies, code, variants and retained textures. Compare final released bytes with the starting game. Include first use, frame time, GPU memory, overdraw and overlapping instances in [the cost review](procedural-art.md#verify-appearance-and-motion). Never use Package Cache size as download cost.
 
+## Test Spine reimport
+
+Before sharing pages, inspect the installed Spine importer's filename and sibling rules. In some integrations, importing `effect.png` causes ingestion of `effect.atlas.txt` and overwrites a manually shared Atlas asset or material. A warm Editor session can hide this. Reproduce the actual import in a disposable receiving project.
+
+1. Record atlas text, normal and blend material GUIDs, textures, blend page names, offsets, dependent SkeletonData and player membership. Save representative poses, including intervals where only additive light is visible.
+2. If this importer would overwrite an intentional shared binding, isolate only verified offline regeneration inputs. For example, for an unreferenced `.atlas.txt` with no lookup by path, preserve the original descriptor and its metadata as `.atlas-source.txt` and update the owning generator. Keep live descriptors, GUIDs and the project's export convention intact. Check the actual integration before using this name. The sweep marks these archived region records `authoringOnly`. A serialized reference or dynamic path takes precedence.
+3. Force reimport of all contributing PNGs, descriptors and skeleton sources in one batch. Save, rebuild twice, reopen and re-read dependencies. Require the same page references and blend keys, no revived old page in the release, unchanged geometry and matched poses. Revert on failure. Keep this check in the receiving project's build verification.
+
 ## Replay the frame cases
 
 These original fixtures separate three questions. Can a formula replace all views, can fewer views preserve timing, and what does a live VFX Graph add on a supported target? Each needs its own evidence.

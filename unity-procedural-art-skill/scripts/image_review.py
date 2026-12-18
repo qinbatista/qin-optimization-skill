@@ -34,6 +34,7 @@ def inspection_hints(row):
         yield "trace motion, poses and masks"
     if row.get("sharedSpineRegions"):
         yield "compare repeated Spine regions, page residency, PMA, offsets, blend materials and motion"
+        yield "force source reimport in scratch and recheck every live atlas, material binding and shipped page"
     if info.get("gradient"):
         line = info["gradient"]
         mode = "exact" if line["exactRGBA"] else "dither trial"

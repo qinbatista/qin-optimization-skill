@@ -62,6 +62,10 @@ def shared_spine_regions(project, names):
             continue
         file = project / name
         page = file.with_suffix(".atlas.txt")
+        # A preserved authoring descriptor can be parked outside Spine's automatic import route.
+        source_only = file.with_suffix(".atlas-source.txt")
+        if not page.exists():
+            page = source_only
         if not page.is_file() or page.resolve() != page or file.resolve() != file:
             continue
         try:
@@ -107,7 +111,8 @@ def shared_spine_regions(project, names):
                 break
             pixels = image.crop((x, y, x + w, y + h)).tobytes()
             groups[w, h, contract, hashlib.sha256(pixels).hexdigest()].append(
-                dict(path=name, region=region, bounds=[x, y, w, h], offsets=fields.get("offsets")))
+                dict(path=name, region=region, bounds=[x, y, w, h], offsets=fields.get("offsets"),
+                     descriptor=page.relative_to(project).as_posix(), authoringOnly=page == source_only))
     matches = defaultdict(list)
     for (_, _, _, sha), entries in groups.items():
         paths = {item["path"] for item in entries}
