@@ -1,6 +1,8 @@
 'use strict';
 
 const tools = [
+  ['全游戏素材优化', '先看全库，再逐图检查八种方法。验证画面、动画和交付体积，保留有效改动。', '用 Qin Unity 做全游戏素材极限优化。先看完所有缩略图，再逐图检查 Repeat、压缩、九宫格、复用、拆分、Shader、帧动画和实际交付。按目标平台验证画面与开销，回退失败尝试，继续复审新增和修改的素材，直到当前框架内没有可验证的收益。不要修改代码框架。', 'unity-procedural-art-skill/references/image-review.md#work-through-the-whole-game',
+    'M3 4h18v16H3ZM3 10h18M9 10v10m4-5 2 2 4-5'],
   ['纹理尺寸优化', '按游戏中最大的显示尺寸核对导入分辨率，识别可以安全缩小的贴图。', cases[0].prompt, 'unity-game-assets-list-skill/references/texture-optimization.md',
     'M6 3h12M21 6v12M18 21H6M3 18V6M1 1h4v4H1ZM19 1h4v4h-4ZM19 19h4v4h-4ZM1 19h4v4H1Z'],
   ['UI 九宫格优化', '查找同类按钮、边框和图标，检查复用后的边角、拼接和实际包体。', cases[1].prompt, 'unity-ui-art-optimization-skill/references/game-audit.md',

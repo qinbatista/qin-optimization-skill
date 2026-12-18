@@ -94,7 +94,7 @@ public static partial class UiArtProbe
             foreach (Sample sample in group.samples)
             {
                 string path = Path.Combine(directory, sample.original.file);
-                if (inspect && !string.IsNullOrEmpty(sample.fixtureFormat)) ImportExample(path, sample.fixtureFormat);
+                if (inspect && !string.IsNullOrEmpty(sample.fixtureFormat)) ImportExample(path, sample.fixtureFormat, sample.original);
                 Load(directory, sample.original, sprites, group.keepImports);
                 if (group.gradients)
                 {
@@ -157,12 +157,13 @@ public static partial class UiArtProbe
         }
     }
 
-    private static void ImportExample(string path, string format)
+    private static void ImportExample(string path, string format, Layer original)
     {
         TextureImporter importer = (TextureImporter)AssetImporter.GetAtPath(path);
         importer.textureType = TextureImporterType.Sprite;
         importer.spriteImportMode = SpriteImportMode.Single;
         importer.spritePixelsPerUnit = 100;
+        importer.spriteBorder = Border(original);
         importer.npotScale = TextureImporterNPOTScale.None;
         importer.mipmapEnabled = false;
         importer.alphaIsTransparency = true;
@@ -177,6 +178,8 @@ public static partial class UiArtProbe
     private static void InspectFrame(Sample sample, Sprite sprite, string path, bool inspect)
     {
         Texture2D texture = sprite.texture;
+        if (sample.original.type == "Sliced" && sprite.border != Border(sample.original))
+            throw new InvalidDataException($"Expected the original Sprite border on {path}");
         if (texture.width != sample.width || texture.height != sample.height || sprite.pixelsPerUnit != 100) throw new InvalidDataException($"Keep original. Replay needs 1:1 pixels and 100 PPU for {path}");
         TextureImporter importer = (TextureImporter)AssetImporter.GetAtPath(path);
         TextureImporterPlatformSettings platform = importer.GetPlatformTextureSettings(Platform());
@@ -283,7 +286,7 @@ public static partial class UiArtProbe
         Texture2D texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
         if (!texture.LoadImage(File.ReadAllBytes(Path.Combine(directory, sample.original.file)))) throw new InvalidDataException(sample.original.file);
         texture.wrapMode = TextureWrapMode.Clamp;
-        Sprite sprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), Vector2.one / 2, 100, 0, SpriteMeshType.FullRect);
+        Sprite sprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), Vector2.one / 2, 100, 0, SpriteMeshType.FullRect, Border(sample.original));
         Capture(name, sample, new[] { sample.original }, new Dictionary<string, Sprite> { [sample.original.file] = sprite }, zoom, light);
         Object.DestroyImmediate(sprite);
         Object.DestroyImmediate(texture);
@@ -337,7 +340,14 @@ public static partial class UiArtProbe
             {
                 Mesh mesh = image.canvasRenderer.GetMesh();
                 if (!mesh || mesh.vertexCount == 0 || image.material.shader.name != "UI/Default") throw new InvalidOperationException(image.name);
-                if (!surround && image.type == Image.Type.Sliced && mesh.vertexCount != 36) throw new InvalidDataException("Expected nine sliced quads");
+                if (!surround && image.type == Image.Type.Sliced)
+                {
+                    Vector4 cuts = image.sprite.border;
+                    int columns = 1 + (cuts.x > 0 ? 1 : 0) + (cuts.z > 0 ? 1 : 0);
+                    int rows = 1 + (cuts.y > 0 ? 1 : 0) + (cuts.w > 0 ? 1 : 0);
+                    if (mesh.vertexCount != 4 * columns * rows)
+                        throw new InvalidDataException($"Expected {columns} by {rows} sliced quads");
+                }
                 if (!string.IsNullOrEmpty(layers.First(l => l.file == image.name).repeatAxis) && mesh.vertexCount != 4)
                     throw new InvalidDataException("Gradient generated extra geometry");
                 vertices += mesh.vertexCount;

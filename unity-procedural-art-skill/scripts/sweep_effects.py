@@ -2,8 +2,11 @@
 
 import argparse
 from collections import defaultdict
+import hashlib
 import json
 from pathlib import Path
+
+from PIL import Image
 
 from review_frames import review as review_frames
 from trace_effect import IMAGE_INPUTS, trace
@@ -51,6 +54,69 @@ def atlas_hints(project, owners):
     return hints
 
 
+def shared_spine_regions(project, names):
+    """Compare unrotated RGBA regions inside authored single-page Spine exports."""
+    groups = defaultdict(list)
+    for name in sorted(names):
+        if not name.startswith("Assets/") or not name.lower().endswith(".png"):
+            continue
+        file = project / name
+        page = file.with_suffix(".atlas.txt")
+        if not page.is_file() or page.resolve() != page or file.resolve() != file:
+            continue
+        try:
+            if page.stat().st_size > 4_000_000:
+                continue
+            text = page.read_text("utf-8-sig").strip()
+            lines = [line.strip() for line in text.splitlines()]
+            if not lines or lines[0] != file.name or "" in lines:
+                continue
+            with Image.open(file) as opened, file.open("rb") as data:
+                if (opened.format != "PNG" or opened.mode not in ("RGB", "RGBA") or opened.n_frames != 1
+                        or opened.width * opened.height > 16_000_000 or data.read(25)[24:25] != b"\x08"):
+                    continue
+                image = opened.convert("RGBA")
+        except (ValueError, OSError, SyntaxError, Image.DecompressionBombError):
+            continue
+        if len(lines) < 3 or lines[1].replace(" ", "") != f"size:{image.width},{image.height}":
+            continue
+        header, regions, current = [], [], None
+        for line in lines[1:]:
+            if ":" not in line:
+                current = {}
+                regions.append((line, current))
+            elif current is None:
+                header.append(line.replace(" ", ""))
+            else:
+                key, value = line.split(":", 1)
+                current[key.strip()] = value.strip()
+        # Bound work on invalid, overlapping and repeated regions in hand-edited exports.
+        remaining = image.width * image.height * 2
+        contract = tuple(item for item in header if not item.startswith("size:"))
+        for region, fields in regions:
+            if fields.get("rotate", "false") not in ("false", "0") or "bounds" not in fields:
+                continue
+            try:
+                x, y, w, h = map(int, fields["bounds"].split(","))
+            except ValueError:
+                continue
+            if x < 0 or y < 0 or min(w, h) < 1 or x + w > image.width or y + h > image.height:
+                continue
+            remaining -= w * h
+            if remaining < 0:
+                break
+            pixels = image.crop((x, y, x + w, y + h)).tobytes()
+            groups[w, h, contract, hashlib.sha256(pixels).hexdigest()].append(
+                dict(path=name, region=region, bounds=[x, y, w, h], offsets=fields.get("offsets")))
+    matches = defaultdict(list)
+    for (_, _, _, sha), entries in groups.items():
+        paths = {item["path"] for item in entries}
+        if len(paths) > 1:
+            for path in paths:
+                matches[path].append(dict(sha256=sha, entries=entries))
+    return matches
+
+
 def sweep(project, audit=None):
     project = project.resolve(strict=True)
     stamp = source_fingerprint(project, direct=True)
@@ -74,7 +140,9 @@ def sweep(project, audit=None):
     for path in images.union(hosts):
         rows.setdefault(path, dict(path=path, manual=True))
     hints = atlas_hints(project, frames["owners"])
+    regions = shared_spine_regions(project, images)
     for path, row in rows.items():
+        row["sharedSpineRegions"] = regions.get(path, [])
         row["spinePageHints"] = sorted(set(hints.get(path, [])))
         row["effectHosts"] = sorted(hosts.get(path, []))
         row["frameHosts"] = sorted(set(row["effectHosts"] + row.get("incoming", [])) & frames["owners"].keys())

@@ -9,7 +9,7 @@ import shutil
 
 from PIL import Image, ImageChops, ImageColor
 
-from compact_ui import compact, gradient_strip, read_png
+from compact_ui import compact, gradient_strip, read_png, shrink_sliced_band
 
 HERE = Path(__file__).resolve().parent
 ART = HERE.parent / "assets"
@@ -77,7 +77,7 @@ def from_plan(folder, plan, halves):
     """Use copies of full, single-sprite PNGs and their own importer metadata."""
     report = json.loads(plan.read_text(encoding="utf-8"))
     mode = report["mode"]
-    if mode not in {"slice", "icon", "tile", "gradient"}:
+    if mode not in {"slice", "caps", "icon", "tile", "gradient"}:
         raise ValueError("unknown plan mode")
     if halves and mode != "icon":
         raise ValueError("only fixed-aspect icons support this half-size comparison")
@@ -89,9 +89,10 @@ def from_plan(folder, plan, halves):
         name = f"original-{index}.png"
         shutil.copyfile(source, folder / name)
         shutil.copyfile(str(source) + ".meta", folder / (name + ".meta"))
-        if mode == "slice":
+        if mode in ("slice", "caps"):
             width, height = item["original"]
-            samples.append(dict(width=width, height=height, original=layer(name), parts=[],
+            original = layer(name, "Sliced", border=item["border"]) if mode == "caps" else layer(name)
+            samples.append(dict(width=width, height=height, original=original, parts=[],
                                 source=str(source), sourceHash=item["sha256"],
                                 metaHash=digest(folder / (name + ".meta"))))
             continue
@@ -125,14 +126,15 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-EXAMPLES = {"rounded": "DXT5", "asymmetric": "ASTC_6x6"}
+EXAMPLES = {"rounded": "DXT5", "asymmetric": "ASTC_6x6", "rounded-caps": "ASTC_4x4"}
 
 
 def frame_example(folder, example):
-    file = example + ".png"
+    file = example.removesuffix("-caps") + ".png"
     shutil.copyfile(ART / file, folder / file)
     source = read_png(folder / file)
-    return [dict(width=source.width, height=source.height, original=layer(file),
+    original = layer(file, "Sliced", border=(16, 0, 16, 0)) if example == "rounded-caps" else layer(file)
+    return [dict(width=source.width, height=source.height, original=original,
                  fixtureFormat=EXAMPLES[example], parts=[])]
 
 
@@ -154,7 +156,12 @@ def align(folder, results):
         block = (profile["blockWidth"], profile["blockHeight"])
         if source.size != (sample["width"], sample["height"]):
             raise ValueError("wrong source dimensions")
-        part, border = compact(source, "slice", block)
+        if sample["original"]["type"] == "Sliced":
+            border = sample["original"]["border"]
+            axis = 0 if border[0] or border[2] else 1
+            part = shrink_sliced_band(source, border, block[axis])
+        else:
+            part, border = compact(source, "slice", block)
         key = (profile["format"], profile["settings"], tuple(border), part.size,
                hashlib.sha256(part.tobytes()).digest())
         if key not in outputs:
@@ -280,7 +287,7 @@ def main():
     if not args.plan and (args.half or args.astc):
         parser.error("supply a local plan for non-demo options")
     gradients = bool(args.gradient_example or (args.plan and json.loads(args.plan.read_text())["mode"] == "gradient"))
-    frames = bool(args.frame_example) or bool(args.plan and json.loads(args.plan.read_text())["mode"] == "slice")
+    frames = bool(args.frame_example) or bool(args.plan and json.loads(args.plan.read_text())["mode"] in ("slice", "caps"))
     if frames and (args.half or args.astc):
         parser.error("slices use their original target format and the complete scale matrix")
     folder.mkdir(parents=True, exist_ok=False)

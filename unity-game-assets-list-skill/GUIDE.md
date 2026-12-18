@@ -22,6 +22,8 @@ See [the measurement contract](references/evidence.md#measure-asset-sizes) for s
 
 ## Choose an operation
 
+For game art optimization and continuations, [open every sheet before reviewing individual images](../unity-procedural-art-skill/references/image-review.md#work-through-the-whole-game). Automatically repeat this on texture or importer additions and edits with `--asset` or `--changed`. Verify all eight methods and check the final review with `--check`. Keep the current framework and respect explicit read-only scope.
+
 - For a visual with no named image, an animated layer or a whole-game optimization audit, include [Unity Procedural Art](../unity-procedural-art-skill/GUIDE.md#choose-an-operation). Include materials, frame players, VFX Graph and existing emitters alongside image files.
 - **Can this artwork be optimized?** [Review and optimize textures](#review-and-optimize-textures) using the [read-only image trace](references/image-use.md#trace-an-image-through-the-game). Start here even when a smaller game is the goal.
 - For a whole-game optimization review or similar buttons, colors, sizes and repeating fills, run [Unity UI Art Optimization](../unity-ui-art-optimization-skill/GUIDE.md#choose-an-operation) alongside the source and consumer check.
@@ -41,11 +43,13 @@ See [the measurement contract](references/evidence.md#measure-asset-sizes) for s
 
 ## Review and optimize textures
 
+For game art optimization and continuations, [open every sheet before reviewing individual images](../unity-procedural-art-skill/references/image-review.md#work-through-the-whole-game). Automatically repeat this on texture or importer additions and edits with `--asset` or `--changed`. Verify all eight methods and check the final review with `--check`. Keep the current framework and respect explicit read-only scope.
+
 For a game-wide optimization, [inspect every image](../unity-procedural-art-skill/GUIDE.md#choose-an-operation). Treat screenshots as examples unless explicitly scoped. Perform the review, trials and verification yourself, including unassigned inputs, titles, locale variants and shared data textures.
 
 Identify what produces the visible result first. For moving light, procedural backgrounds, particles, baked motion or a game-wide art audit, use [Unity Procedural Art](../unity-procedural-art-skill/GUIDE.md#choose-an-operation). Trace the actual renderer even without an image. Include the saved frame inventory for game-wide reviews. Check VFX Graph, shader math and Blender key views before thinning a sequence. Require matched Unity motion and appearance before substitution.
 
-Start with [the image and its game consumers](references/image-use.md#trace-an-image-through-the-game). Run [review_usage.py](scripts/review_usage.py) with the selected `--path` or explicit `--all-images`. Inspect the picture, trace the live control or renderer and its fallback, and compare the imported format and dimensions with peak sampling. Use the [targeted Unity probe](references/asset-audit.md#open-selected-assets-in-unity) as needed. Keep feasibility questions read-only. Skip websites, package searches, builds, packing plans and compression trials by default.
+Start with [the image and its game consumers](references/image-use.md#trace-an-image-through-the-game). Run [review_usage.py](scripts/review_usage.py) with the selected `--path` or explicit `--all-images`. Inspect the picture, trace the live control or renderer and its fallback, and compare the imported format and dimensions with peak sampling. Use the [targeted Unity probe](references/asset-audit.md#open-selected-assets-in-unity) as needed. For a purely informational request, keep this read-only and skip websites, package searches, builds, packing plans and compression trials. For an active optimization continue to trials and verification.
 
 [Choose what must remain](references/image-use.md#choose-the-smallest-set-that-still-works). Check retirement, replacement, sharing and splitting before reducing the surviving images. For UI families and game-wide reviews, include [UI reuse discovery](../unity-ui-art-optimization-skill/GUIDE.md#choose-an-operation) for size and color variants, state graphics, Repeat and sliced borders. Keep existing renderers and hierarchy.
 

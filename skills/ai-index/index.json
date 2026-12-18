@@ -59,7 +59,8 @@
       "summary": "Image usage, replacement and reuse, WebGL local and remote columns, scene references, build inputs, Addressables and exact archive byte accounting",
       "document": "skills/ai-index/structure.md",
       "sources": [
-        "unity-game-assets-list-skill"
+        "unity-game-assets-list-skill",
+        "tests/test_image_use.py"
       ],
       "dependencies": [],
       "code_targets": [
@@ -140,7 +141,8 @@
       "summary": "Procedural artwork, saved material and emitter ownership, generated texture-free surfaces and deterministic Unity motion fidelity",
       "document": "skills/ai-index/structure.md",
       "sources": [
-        "unity-procedural-art-skill"
+        "unity-procedural-art-skill",
+        "tests/test_effect_sweep.py"
       ],
       "dependencies": [],
       "code_targets": [
@@ -148,8 +150,22 @@
           "id": "image-review",
           "file": "unity-procedural-art-skill/scripts/image_review.py",
           "symbol": "prepare",
-          "anchor": "def prepare(project, output, audit=None, before=None):",
+          "anchor": "def prepare(project, output, audit=None, before=None, *, assets=()):",
           "summary": "Prepare numbered image sheets and include unmapped hosts, added and retired paths in the review."
+        },
+        {
+          "id": "review-methods",
+          "file": "unity-procedural-art-skill/scripts/review_methods.py",
+          "symbol": "method_issues",
+          "anchor": "def method_issues(item, counts):",
+          "summary": "Validate each of the eight per-image decisions and the result of the final recheck."
+        },
+        {
+          "id": "spine-region-reuse",
+          "file": "unity-procedural-art-skill/scripts/sweep_effects.py",
+          "symbol": "shared_spine_regions",
+          "anchor": "def shared_spine_regions(project, names):",
+          "summary": "Compare bounded RGBA regions in single-page Spine exports and expose offsets for native trials."
         },
         {
           "id": "review-coverage",
@@ -203,8 +219,15 @@
           "id": "extract-ui-art",
           "file": "unity-ui-art-optimization-skill/scripts/compact_ui.py",
           "symbol": "extract",
-          "anchor": "def extract(inputs, output, mode, side=0, *, max_error=0):",
+          "anchor": "def extract(inputs, output, mode, side=0, *, max_error=0, caps=None):",
           "summary": "Verify exact stretch bands, repeat cells and centered icons before counting unique outputs."
+        },
+        {
+          "id": "sliced-caps",
+          "file": "unity-ui-art-optimization-skill/scripts/compact_ui.py",
+          "symbol": "shrink_sliced_band",
+          "anchor": "def shrink_sliced_band(image, border, block=1):",
+          "summary": "Test the whole saved one-axis Sprite center and retain both end caps on the target block grid."
         },
         {
           "id": "gradient-strip",

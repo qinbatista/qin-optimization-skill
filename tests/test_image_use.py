@@ -142,6 +142,22 @@ MonoBehaviour:
         self.assertEqual(rows["Assets/Resources/Loose.png"]["retention"], "check-owner-and-loader")
         self.assertEqual(rows["Assets/Unbound.png"]["retention"], "unresolved-no-reference")
 
+    def test_sliced_center_and_indexed_fill_are_checked_independently(self):
+        self.asset("Assets/Caps.png", settings="TextureImporter:\n  spriteMode: 1\n  spriteBorder: {x: 4, y: 0, z: 4, w: 0}\n")
+        bar = Image.new("RGBA", (88, 12), "red")
+        bar.putpixel((3, 1), (0, 0, 0, 0))
+        bar.putpixel((85, 9), (1, 0, 0, 0))
+        bar.save(self.game / "Assets/Caps.png")
+        self.asset("Assets/Fill.png")
+        fill = Image.new("P", (16, 16))
+        fill.putpalette([12, 34, 56, 0, 0, 0])
+        fill.save(self.game / "Assets/Fill.png", bits=1)
+        report = self.trace("--path", "Assets/Caps.png", "--path", "Assets/Fill.png")
+        frame, solid = report["rows"]
+        self.assertEqual(frame["image"]["slicedBand"], {"border": [4, 0, 4, 0], "provisionalSize": [11, 12]})
+        self.assertEqual(solid["image"]["solid"], [12, 34, 56, 255])
+        self.assertIn("Assets/Fill.png", report["limitedComparisons"])
+
     def test_similarity_period_and_channels_only_nominate_candidates(self):
         self.image("Assets/Blue.png", color="blue")
         self.image("Assets/Large.png", size=128)

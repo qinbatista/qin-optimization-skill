@@ -17,7 +17,7 @@ from texture_review import settings
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "unity-ui-art-optimization-skill/scripts"))
 from audit_ui import fingerprint, near_pairs, signature
-from compact_ui import compact
+from compact_ui import compact, gradient_strip, shrink_sliced_band
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "unity-ugui-skill/scripts"))
 from saved_controls import annotate_controls
 
@@ -61,6 +61,8 @@ def inspect_image(file, selected, samples, thumbs, groups, name):
             with file.open("rb") as stream:
                 info["depth"] = stream.read(25)[24]
             if info["depth"] != 8:
+                if opened.mode == "P" and info["depth"] in (1, 2, 4) and opened.getcolors(1):
+                    info["solid"] = list(opened.convert("RGBA").getpixel((0, 0)))
                 return dict(info, limitation="Byte comparison only. Preserve original precision.")
             image = opened.convert("RGBA")
         alpha = image.getchannel("A")
@@ -81,6 +83,27 @@ def inspect_image(file, selected, samples, thumbs, groups, name):
                              pixels=pixels, mask=mask, transparent=lo < 255)
         thumbs[name] = signature(image)
         if selected:
+            if image.width == 1 or image.height == 1:
+                info["line"] = dict(axis="U" if image.width == 1 else "V", size=list(image.size))
+            elif info["mode"] in ("RGB", "RGBA"):
+                try:
+                    line, detail = gradient_strip(image, 3)
+                except ValueError:
+                    pass
+                else:
+                    info["gradient"] = dict(size=list(line.size), **detail)
+            # Existing horizontal or vertical sliced controls can retain their exact border.
+            if info["mode"] in ("RGB", "RGBA"):
+                saved = importer(file)
+                border = re.fullmatch(r"\{x: (\d+), y: (\d+), z: (\d+), w: (\d+)\}", saved.get("spriteBorder", ""))
+                if saved.get("spriteMode") == "1" and border:
+                    caps = list(map(int, border.groups()))
+                    try:
+                        part = shrink_sliced_band(image, caps)
+                    except ValueError:
+                        pass
+                    else:
+                        info["slicedBand"] = dict(border=caps, provisionalSize=list(part.size))
             try:
                 cell, _ = compact(image, "tile")
                 info["period"] = list(cell.size)

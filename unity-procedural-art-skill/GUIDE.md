@@ -2,9 +2,11 @@
 
 **Project rules come first.** Follow the game's current renderer and launch policy. Use the [standalone CLI gate](https://github.com/qinbatista/qin-unity-skills/blob/master/unity-code-skill/references/unity-cli.md#standalone-cli) when permitted and no project or registered shared owner governs Unity CLI.
 
-Start from what the player sees. A reference can describe motion, shading and composition even when the project contains no corresponding picture. For a feasibility question, inspect the live owner and give a read-only decision. Do not start a build, search archives, generate a replacement image or compress files by default.
+Start from what the player sees. A reference can describe motion, shading and composition even when the project contains no corresponding picture. For a purely informational question, inspect the live owner and give a read-only decision. Continue active optimization work through trials, builds and verification as needed.
 
 ## Choose an operation
+
+For game art optimization and continuations, [open every sheet before reviewing individual images](references/image-review.md#work-through-the-whole-game). Automatically repeat this on texture or importer additions and edits with `--asset` or `--changed`. Verify all eight methods and check the final review with `--check`. Keep the current framework and respect explicit read-only scope.
 
 | Request | Procedure |
 | --- | --- |

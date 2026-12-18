@@ -1,6 +1,6 @@
 ---
 name: qin-optimization-skill
-description: Review Unity runtime costs, game artwork and package size. Open the Unity optimization examples or a private game review. Route texture, UI reuse, effects, frame animation, mobile, CPU, GPU, WebGL, asset lifetime and Data Saver work to verified procedures.
+description: Optimize Unity art by default for 极限优化, 素材优化, 再优化 and single-image imports or edits. Review runtime costs and package size. Open the Unity optimization examples or a private game review. Route texture, UI reuse, effects, frame animation, mobile, CPU, GPU, WebGL, asset lifetime and Data Saver work to verified procedures.
 ---
 
 # Qin Optimization
@@ -8,6 +8,8 @@ description: Review Unity runtime costs, game artwork and package size. Open the
 Follow the receiving game's rules, launch policy and test workflow. Use this checkout as the root of the four domains below. In each guide, `<skill>` means its own folder here. For a grouped installation this repository is always `~/.agents/skills/qin-unity-skills/Cache/remote-qin-optimization-skill/`. Run and maintain the code there. Use shared Unity authoring guides from the installed Qin Unity pack.
 
 ## Choose an operation
+
+For art optimization and follow-ups, [review all sheets, then every image](unity-procedural-art-skill/references/image-review.md#work-through-the-whole-game). After adding or changing even one texture or importer, automatically run the same overview and a focused `--asset` or `--changed` recheck. Complete every method and repeat safe trials through verification before handoff. Respect an explicit smaller scope and preserve the code framework.
 
 | Request | Start here |
 | --- | --- |
@@ -19,4 +21,4 @@ Follow the receiving game's rules, launch policy and test workflow. Use this che
 | Moving light, shaders, procedural replacements, Spine, flipbooks and native comparisons | [Procedural art](unity-procedural-art-skill/GUIDE.md#choose-an-operation). |
 | CPU, allocations, memory, loading, physics, rendering, mobile pacing, asset delivery, Data Saver and WebGL | [Performance](unity-performance-skill/GUIDE.md#choose-an-operation) and [casebook](unity-performance-skill/references/performance-cases.md). |
 
-Start questions with a read-only assessment. Keep each game's outputs under its own ignored `Cache/temp-*/review/` or declared owner. Never upload a game, report, receipt, capture or path to the public comparison site. Compare the same workload on the same target. For visual changes use real Unity captures, state and motion checks as well as the intended cost. Finish with the [runtime review](unity-performance-skill/GUIDE.md#review-every-unity-task).
+Keep pure technical questions and explicit analysis-only requests read-only. Keep each game's outputs under its own ignored `Cache/temp-*/review/` or declared owner. Never upload a game, report, receipt, capture or path to the public comparison site. Compare the same workload on the same target. For visual changes use real Unity captures, state and motion checks as well as the intended cost. Finish with the [runtime review](unity-performance-skill/GUIDE.md#review-every-unity-task).

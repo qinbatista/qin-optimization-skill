@@ -27,7 +27,7 @@ python3 -B "$skill/scripts/compact_ui.py" tile "$art/pattern.png" --output "$UNI
 python3 -B "$skill/scripts/compact_ui.py" icon --side 94 "$art/first.png" "$art/second.png" --output "$UNITY_TASK_RUN/icons"
 ```
 
-- `slice` requires full identical rows and columns crossing the center, with room for guards on both axes. Its output is provisional until [Unity checks the compressed frame](#compare-compressed-frames-in-unity). It records borders in Unity order, left, bottom, right, top. Full-size reconstruction must match every decoded RGBA byte. A one-axis design, off-center strip or decorative divider needs separate review at other sizes.
+- `slice` requires full identical rows and columns crossing the center, with room for guards on both axes. Its output is provisional until [Unity checks the compressed frame](#compare-compressed-frames-in-unity). It records borders in Unity order, left, bottom, right, top. Full-size reconstruction must match every decoded RGBA byte. For a single stretch axis [check the existing caps](#keep-an-existing-pair-of-caps). Review decorative dividers and off-center strips separately.
 - `tile` finds the smallest exact whole period in each direction, retaining the other dimension when only one repeats. Keep that dimension fixed. A cropped final cell belongs in the rendered test. An incomplete input pattern, a seam hidden by a mask or a lossy approximation cannot establish a seamless tile.
 - `icon` accepts a centered, fully opaque square patch inside a uniform-color silhouette. Include a pixel of the matte around the subject and align the crop with target compression blocks when possible. The output is a white alpha mask, its tint and the center patch. **This patch retains its original matte.** Swap it only on the same color. For independent recoloring use a clean transparent foreground. Reject gradient plates, mismatched alpha and artwork crossing the guard. A baked bitmap cannot reliably reveal pixels hidden beneath its subject.
 - Check every rejection in `plan.json`. The totals include accepted distinct sources and unique output textures once. Equal samples with different cuts stay separate. Recheck the source hash before replay. Keep paths, copied metadata and reports local. A valid reconstruction may still cost more in the build.
@@ -58,6 +58,23 @@ Use the same tagged setup as [the UI replay](#replay-the-unity-example) with `pr
 | --- | --- |
 | ![Full gradient](../assets/captures/gradient-before.png) | ![Repeated column](../assets/captures/gradient-after.png) |
 
+## Keep an existing pair of caps
+
+An existing Sliced Sprite may only have left and right borders or top and bottom borders. Check the entire band between those cuts even when two-axis extraction fails. The game-wide scan reports `slicedBand` for eligible saved single Sprites. Confirm the consumer uses Sliced and the same PPU, border and sampling. Keep the corners, alpha falloff and untouched axis. Drop only complete blocks from a byte-identical middle, preserve block placement on the far cap and retain a guard on each side. A multi-sprite sheet, layout driven by native size or different UV contract needs its own test.
+
+~~~sh
+python3 -B "$skill/scripts/compact_ui.py" caps "$art/Status.png" --border 20 0 20 0 --output "$UNITY_TASK_RUN/caps"
+python3 -B "$skill/scripts/replay.py" prepare --plan "$UNITY_TASK_RUN/caps/plan.json"
+~~~
+
+Use the original border in Unity order. Follow [Inspect, align, Run and verify](#compare-compressed-frames-in-unity) under the actual build profile. Check the minimum width where the middle disappears, intermediate fractional widths, the largest control and the mounted states. Check the resulting bundle before replacing anything.
+
+To replay the public case in a fresh tagged run, use `replay.py prepare --frame-example rounded-caps` and the same steps in WebGL. The [160 × 88 source](../assets/rounded.png) has 16-pixel left and right caps in this fixture. ASTC 4×4 retained a 4-pixel center in the [36 × 88 sample](../assets/rounded-caps.png). Level zero changed from 14,080 to 3,168 bytes. The separate art bundle changed from 4,513 to 4,431 bytes on Unity 6000.3.6f1. All eight comparisons matched and both surfaces used 12 vertices.
+
+| Native original | Native compact |
+| --- | --- |
+| ![Original](../assets/captures/rounded-caps-before.png) | ![Compact](../assets/captures/rounded-caps-after.png) |
+
 ## Compare compressed frames in Unity
 
 **Keep the original until the native comparison passes.** A smaller PNG or a lossless source reconstruction alone cannot establish that the imported control still looks the same. Preserve the receiving hierarchy. The probe writes candidates and captures only in a fresh tagged scratch project. It never replaces a game file.
@@ -76,7 +93,7 @@ Use the [tagged Unity setup](#replay-the-unity-example) and [driver](../scripts/
 1. Run [offline extraction](#extract-exact-candidates) in `slice` mode. Check the rejected inputs separately. Run `python3 -B "$skill/scripts/replay.py" prepare --plan "$UNITY_TASK_RUN/frames/plan.json"`. This stages the original PNGs and their adjacent .meta files. Each needs one full unrotated Sprite, native dimensions, 100 PPU and no mips. Other layouts require a matched project fixture.
 2. Through the project's Unity CLI, open `$UNITY_TASK_RUN/Project` with the chosen build target and `-executeMethod UiArtProbe.Inspect`. The [probe](../scripts/UiArtProbe.cs) records the effective block footprint and import settings. A raw plan cannot skip inspection.
 3. Run `python3 -B "$skill/scripts/replay.py" align`. Read the candidate filenames, dimensions and cuts in the log and staged `probe.json`. Use these candidates for testing. Leave the preliminary offline samples out of the build.
-4. Run the same Unity project and target with `-executeMethod UiArtProbe.Run`. This draws the original imported Sprite, the sliced candidate and the decoded PNG at 50%, 75%, 100% and 125% on both light and dark backgrounds. It checks the nine quads and builds matched art bundles.
+4. Run the same Unity project and target with `-executeMethod UiArtProbe.Run`. This draws the original imported Sprite, the sliced candidate and the decoded PNG at 50%, 75%, 100% and 125% on both light and dark backgrounds. It checks the expected grid from the active borders and builds matched art bundles.
 5. Run `python3 -B "$skill/scripts/replay.py" verify`. Require a successful exit and `matched` in `results/art/comparison.json`. Every captured RGBA pixel must match the original **imported** render. Even one changed pixel blocks the group. The report gives affected bounds, differing pixels and peak channel error. Differences from the decoded source are separate diagnostics for pre-existing import losses.
 6. Failures, missing evidence, stale inputs, an unsupported profile or a visible seam, halo, distorted corner or tint shift mean **keep the original**. Isolate failed assets before retesting. Never reuse an old pass. A match permits review on the mounted control only. Recheck atlas neighbors, project shaders, responsive sizes, input, all shipping targets and [the actual cost](#measure-the-tradeoff) before any authorized replacement.
 

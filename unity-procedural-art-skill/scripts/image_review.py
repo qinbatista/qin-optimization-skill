@@ -10,6 +10,7 @@ from PIL import Image, ImageDraw
 
 from sweep_effects import source_fingerprint, sweep
 from audit_assets import digest, physical, unique
+from review_methods import METHODS, git_images, importer_hash, method_issues, overview_issues, page_records, review_scope
 
 COLUMNS, ROWS = 5, 4
 WIDTH, HEIGHT = 224, 196
@@ -31,6 +32,16 @@ def inspection_hints(row):
         yield "check data channels and sampler"
     if row["spinePageHints"] or row["frameHosts"] or row["effectHosts"]:
         yield "trace motion, poses and masks"
+    if row.get("sharedSpineRegions"):
+        yield "compare repeated Spine regions, page residency, PMA, offsets, blend materials and motion"
+    if info.get("gradient"):
+        line = info["gradient"]
+        mode = "exact" if line["exactRGBA"] else "dither trial"
+        yield f"test {mode} {line['size']} gradient with U {line['wrapU']} and V {line['wrapV']}"
+    if info.get("slicedBand"):
+        yield "test an existing Sliced control with unchanged caps and block-aligned center"
+    if info.get("line"):
+        yield "verify existing one-pixel line, wrap axes, peak size and seam"
     if row.get("alternatives") or info.get("period") or info.get("stretchBands") or info.get("solid"):
         yield "test sharing, tint, tiling or slicing"
     if info.get("alphaRange", [255])[0] == 0:
@@ -91,7 +102,7 @@ def load_review(directory):
     return json.loads(file.read_text("utf-8")), decisions
 
 
-def prepare(project, output, audit=None, before=None):
+def prepare(project, output, audit=None, before=None, *, assets=()):
     project = project.resolve(strict=True)
     run = Path(os.environ["UNITY_TASK_RUN"]).resolve(strict=True)
     if output.absolute().parent != run or output.name in ("", ".", ".."):
@@ -99,11 +110,13 @@ def prepare(project, output, audit=None, before=None):
     report = sweep(project, audit)
     report["project"] = str(project)
     images, independent = review_paths(report)
-    previous = {}
+    previous, initial = {}, None
     if before:
         initial, _ = load_review(before)
         if initial["project"] != str(project):
             raise ValueError("Baseline belongs to a different project")
+        if "baseline" in initial:
+            raise ValueError("Retain the original --before directory across all passes")
         previous, prior_hosts = review_paths(initial)
         report["baseline"] = dict(fingerprint=initial["sourceInputsFingerprint"], delivery=initial["delivery"])
         report["removed"] = sorted((set(previous) | set(prior_hosts)) - images.keys() - set(independent))
@@ -115,25 +128,33 @@ def prepare(project, output, audit=None, before=None):
         for slot, row in enumerate(rows[start:start + PER_PAGE]):
             row.update(number=start + slot + 1, sheet=name)
             thumbnail(project, row, page, slot)
+            row["metaSHA256"] = importer_hash(project, row["path"])
             row["inspect"] = list(inspection_hints(row))
             if before:
                 old = previous.get(row["path"])
                 if not old:
                     row["change"] = "added"
-                elif row.get("sourceSHA256") != old.get("sourceSHA256") or row.get("importer") != old.get("importer"):
+                elif (row.get("sourceSHA256") != old.get("sourceSHA256") or row.get("importer") != old.get("importer")
+                      or ("metaSHA256" in old and row["metaSHA256"] != old["metaSHA256"])):
                     row["change"] = "modified"
         page.save(output / name)
     if source_fingerprint(project, direct=True) != report["sourceInputsFingerprint"]:
         raise ValueError("Saved inputs changed during preview. Discard this directory and repeat.")
+    report["focus"], queue = review_scope(images, independent, report, assets, initial)
+    report["pages"] = page_records(output, images)
     save(output / "sweep.json", report)
     entries = []
-    for path in [*images, *independent, *report.get("removed", [])]:
+    for path in queue:
         row = images.get(path, {})
         kind = row.get("change", "image") if row else ("host" if path in independent else "removed")
         entries.append(dict(path=path, number=row.get("number"), kind=kind, decision="pending",
                             consumer="", finding="", evidence="", before="", after="", cost=""))
-    save(output / "decisions.json", dict(sweepSHA256=digest(output / "sweep.json"), rows=entries))
+        if row:
+            entries[-1].update(methods=dict.fromkeys(METHODS, ""), recheck="")
+    save(output / "decisions.json", dict(sweepSHA256=digest(output / "sweep.json"),
+                                          overview=dict.fromkeys(report["pages"], ""), rows=entries))
     return dict(images=len(images), independentHosts=len(independent), removed=len(report.get("removed", [])),
+                sheets=list(report["pages"]), focus=report["focus"], methods=METHODS,
                 previewNotes=sum("previewNote" in row for row in rows), pending=len(entries),
                 delivery=report["delivery"], directory=str(output))
 
@@ -161,7 +182,9 @@ def check(project, directory):
     if report["project"] != str(project) or source_fingerprint(project, direct=True) != report["sourceInputsFingerprint"]:
         raise ValueError("Stale review. Repeat against current inputs and retain the baseline.")
     images, independent = review_paths(report)
-    expected = set(images) | set(independent) | set(report.get("removed", []))
+    missing_pages = overview_issues(directory, images, report, decisions)
+    expected = set(report.get("focus") or [*images, *independent, *report.get("removed", [])])
+    methods = {}
     actual = unique(decisions["rows"])
     if expected != actual.keys():
         missing, extra = sorted(expected - actual.keys()), sorted(actual.keys() - expected)
@@ -170,11 +193,16 @@ def check(project, directory):
     for path, item in actual.items():
         if item["number"] != images.get(path, {}).get("number"):
             raise ValueError(f"Wrong preview number for {path}")
+        kind = images[path].get("change", "image") if path in images else ("host" if path in independent else "removed")
+        if item.get("kind") != kind:
+            raise ValueError(f"Wrong review kind for {path}")
         status = item["decision"]
         if status not in ("pending", "candidate", "kept", "optimized", "reverted", "blocked"):
             raise ValueError(f"Unknown decision for {path}")
         counts[status] += 1
         reasons = [key for key in ("consumer", "finding", "evidence") if not filled(item, key)]
+        if path in images:
+            reasons.extend(method_issues(item, methods))
         if status in ("pending", "candidate", "blocked"):
             reasons.append(status)
         if status in ("optimized", "reverted"):
@@ -187,7 +215,10 @@ def check(project, directory):
             reasons.append("explain the changed input with A/B evidence")
         if reasons:
             outstanding[path] = reasons
-    return dict(reviewed=len(expected) - len(outstanding), total=len(expected), decisions=counts,
+    return dict(scope="focused" if report.get("focus") else "whole", images=len(images),
+                sheets=len(report["pages"]), reviewed=len(expected) - len(outstanding),
+                total=len(expected), decisions=counts,
+                overviewMissing=missing_pages, methods=methods, complete=not missing_pages and not outstanding,
                 outstanding=outstanding, scanLimitations=report["images"]["coverageGaps"])
 
 
@@ -197,15 +228,20 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--out", type=Path, help="New review folder under the tagged run")
     mode.add_argument("--check", type=Path, help="Check an existing review and list all outstanding paths")
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--asset", action="append", help="Recheck this exact image and its consumers. Repeat for a set.")
+    selection.add_argument("--changed", action="store_true", help="Recheck changed Git art, including new files and .meta edits")
     parser.add_argument("--before", type=Path, help="Include changed and retired inputs from a baseline directory")
     parser.add_argument("--audit", type=Path, help="Matching WebGL audit.json for packed size and routes")
     args = parser.parse_args()
-    if args.check and (args.before or args.audit):
+    if args.check and (args.before or args.audit or args.changed or args.asset):
         parser.error("Supply the baseline and audit when preparing the review")
     try:
-        data = check(args.project, args.check) if args.check else prepare(args.project, args.out, args.audit, args.before)
+        assets = git_images(args.project.resolve(strict=True)) if args.changed else args.asset or ()
+        data = (check(args.project, args.check) if args.check else
+                prepare(args.project, args.out, args.audit, args.before, assets=assets))
         print(json.dumps(data, ensure_ascii=False, indent=2))
-        if data.get("outstanding"):
+        if data.get("complete") is False:
             parser.exit(1)
     except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError) as error:
         parser.exit(2, f"Image review stopped: {error}\n")

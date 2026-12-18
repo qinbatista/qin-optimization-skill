@@ -11,6 +11,8 @@ One repository owns Unity optimization procedures, executable tools, the private
 | [UI art](unity-ui-art-optimization-skill/GUIDE.md) | Compare frames, color variants, icon layers, [one-line gradients](unity-ui-art-optimization-skill/references/reuse.md#reduce-a-gradient-to-one-line), tiled backgrounds and compressed nine-slices in Unity |
 | [Procedural art](unity-procedural-art-skill/GUIDE.md) | Review every image, trace effects, evaluate shader or animation substitutions and check motion |
 
+[Artwork optimization](unity-procedural-art-skill/references/image-review.md#work-through-the-whole-game) starts with all numbered sheets, then checks each image for repeat, compression, nine-slice, reuse, splitting, shaders, motion and delivery. During asset intake the same scan compares a changed image against the whole library and rechecks its consumers. The coverage check reports omitted methods, stale evidence and unfinished trials.
+
 ## Use through Qin Unity
 
 Install [Qin Unity](https://github.com/qinbatista/qin-unity-skills#install-the-global-skill-pack) and ask for the same operation as before. The first optimization request uses Git to clone the public repository into **`~/.agents/skills/qin-unity-skills/Cache/remote-qin-optimization-skill/`**. Use this checkout for edits and execution on every platform. A normal request reuses it, including local changes. No separate Skill installation is needed.

@@ -8,6 +8,8 @@ Use [Unity Tech Explain](https://github.com/qinbatista/qin-unity-skills/blob/mas
 
 ## Choose an operation
 
+For game art optimization and continuations, [open every sheet before reviewing individual images](../unity-procedural-art-skill/references/image-review.md#work-through-the-whole-game). Automatically repeat this on texture or importer additions and edits with `--asset` or `--changed`. Verify all eight methods and check the final review with `--check`. Keep the current framework and respect explicit read-only scope.
+
 | Request | Procedure |
 | --- | --- |
 | Split a UI screenshot or work with a reference art style | [Open Qin Artstation via Unity Assets](https://github.com/qinbatista/qin-unity-skills/blob/master/unity-assets-skill/SKILL.md#admit-artwork-and-textures) for "UI拆分" or "画风". |
@@ -18,6 +20,7 @@ Use [Unity Tech Explain](https://github.com/qinbatista/qin-unity-skills/blob/mas
 | Generate icons in several colors, ranks, sizes or portraits | [Design the reusable pieces](references/reuse.md#design-the-reusable-pieces). |
 | Optimize an existing frame, background or baked icon family | [Extract exact candidates](references/reuse.md#extract-exact-candidates) with the [offline tool](scripts/compact_ui.py). |
 | Optimize a compressed border or check its four corners | [Compare compressed frames in Unity](references/reuse.md#compare-compressed-frames-in-unity). Retain the original on any mismatch or incomplete comparison. |
+| Existing sliced bars, pills or buttons with only horizontal or vertical borders | [Shorten the constant center and preserve both caps](references/reuse.md#keep-an-existing-pair-of-caps). |
 | A gradient or fade appears constant along one axis, including a screenshot of a tab, glow or mask | [Test a one-pixel line](references/reuse.md#reduce-a-gradient-to-one-line) with per-axis Repeat and Clamp, including the bounded dither trial. |
 | Choose between stretching, Repeat and shader tint | [Bind to the existing renderer](references/reuse.md#bind-to-the-existing-renderer). |
 | Show real savings or reject a change | [Measure the tradeoff](references/reuse.md#measure-the-tradeoff) and [replay the Unity example](references/reuse.md#replay-the-unity-example). |

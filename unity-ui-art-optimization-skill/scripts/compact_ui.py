@@ -49,6 +49,29 @@ def transpose(image):
     return image.transpose(Image.Transpose.TRANSPOSE)
 
 
+def shrink_sliced_band(image, border, block=1):
+    """Shorten a constant center in an existing three-part Sprite without moving either cap."""
+    if image.mode != "RGBA" or type(block) is not int or block < 1:
+        raise ValueError("expected RGBA and a positive block extent")
+    if len(border) != 4 or any(type(n) is not int or n < 0 for n in border):
+        raise ValueError("expected four nonnegative integer Sprite borders")
+    left, bottom, right, top = border
+    vertical = not (left or right)
+    if bool(left or right) == bool(bottom or top):
+        raise ValueError("expected borders on exactly one axis")
+    src = transpose(image) if vertical else image
+    start, end = (top, bottom) if vertical else (left, right)
+    middle = src.width - start - end
+    # Retain a guard on both sides and the block phase of both caps.
+    remove = (middle - max(block, 3)) // block * block
+    if remove <= 0:
+        raise ValueError("no complete center block to remove")
+    part = resize_middle(src, start, end, src.width - remove)
+    if resize_middle(part, start, end, src.width).tobytes() != src.tobytes():
+        raise ValueError("nonuniform center between saved borders")
+    return transpose(part) if vertical else part
+
+
 def period(image):
     for step in range(1, image.width // 2 + 1):
         if image.width % step:
@@ -186,7 +209,7 @@ def gradient_strip(image, max_error=0):
     return candidates[0]
 
 
-def extract(inputs, output, mode, side=0, *, max_error=0):
+def extract(inputs, output, mode, side=0, *, max_error=0, caps=None):
     """Keep game files read-only and count each resulting texture just once."""
     inputs = list(dict.fromkeys(Path(path).resolve(strict=True) for path in inputs))
     output.mkdir(parents=True, exist_ok=False)
@@ -207,6 +230,11 @@ def extract(inputs, output, mode, side=0, *, max_error=0):
             if mode == "gradient":
                 part, extra = gradient_strip(source, max_error)
                 border = [0] * 4
+            elif mode == "caps":
+                if not caps:
+                    raise ValueError("supply the saved Sprite border")
+                border = list(caps)
+                part = shrink_sliced_band(source, border)
             elif mode == "icon":
                 mask, part, tint = split_icon(source, side)
                 border = [0] * 4
@@ -229,18 +257,22 @@ def extract(inputs, output, mode, side=0, *, max_error=0):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("slice", "tile", "icon", "gradient"))
+    parser.add_argument("mode", choices=("slice", "caps", "tile", "icon", "gradient"))
     parser.add_argument("png", type=Path, nargs="+")
     parser.add_argument("--output", required=True, type=Path, help="New scratch directory")
     parser.add_argument("--side", type=int, help="Centered opaque icon patch, including the matte guard")
     parser.add_argument("--max-error", type=int, default=0, choices=range(7),
                         help="Allow a bounded gradient trial in 8-bit levels. Default requires exact RGBA.")
+    parser.add_argument("--border", type=int, nargs=4, metavar=("LEFT", "BOTTOM", "RIGHT", "TOP"),
+                        help="Existing one-axis Sliced Sprite borders in source pixels")
     args = parser.parse_args()
+    if (args.mode == "caps") != (args.border is not None):
+        parser.error("--border is required only for caps")
     if (args.mode == "icon") != (args.side is not None):
         parser.error("--side is required only for icon")
     if args.max_error and args.mode != "gradient":
         parser.error("--max-error is only valid for gradient")
-    plan = extract(args.png, args.output, args.mode, args.side, max_error=args.max_error)
+    plan = extract(args.png, args.output, args.mode, args.side, max_error=args.max_error, caps=args.border)
     print(json.dumps(plan, indent=2))
     if not plan["items"]:
         raise SystemExit(1)

@@ -44,5 +44,14 @@ const cases = [
     "captures":["unity-ui-art-optimization-skill/assets/captures/gradient-before.png","unity-ui-art-optimization-skill/assets/captures/gradient-after.png"],
     "source":"unity-ui-art-optimization-skill/references/reuse.md#replay-the-gradient-example",
     "prompt":"用 Qin Unity 检查页签、悬停态、遮罩和高光的单轴渐变。读取原图 RGBA，试提取一列或一行，只在恒定方向使用 Repeat。逐项检查透明边缘、接缝、顶点数和打包收益，区分无损与抖色近似方案，先给出实际对比。"
+  },
+  {
+    "id":"caps", "tab":"单轴切片", "title":"只缩短按钮中间的纯色段",
+    "text":"左右各保留 16 像素，按 ASTC 4×4 的压缩块对齐，只留下 4 像素的中段。按钮宽度不变，仍用 12 个顶点。独立包实际减少 82 字节。",
+    "metric":"纹理首层数据量", "values":[14080,3168],
+    "rows":[["导入分辨率","160 × 88  →  36 × 88"],["逐像素一致","8 / 8 组画面"]],
+    "captures":["unity-ui-art-optimization-skill/assets/captures/rounded-caps-before.png","unity-ui-art-optimization-skill/assets/captures/rounded-caps-after.png"],
+    "source":"unity-ui-art-optimization-skill/references/reuse.md#keep-an-existing-pair-of-caps",
+    "prompt":"用 Qin Unity 优化已有左右或上下边框的 Sliced 按钮和状态条。先总览全库，再逐图检查单轴切片、Repeat 和复用。保持边框和代码框架不变，在实际目标格式下验证最小宽度、缩放、顶点数和包体，只保留验证通过的改动。"
   }
 ];

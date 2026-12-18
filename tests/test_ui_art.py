@@ -15,11 +15,28 @@ OWNER = "unity-ui-art-optimization-skill"
 PACK = ROOT / OWNER
 sys.path.insert(0, str(PACK / "scripts"))
 
-from compact_ui import compact, extract, gradient_strip, read_png, split_icon
+from compact_ui import compact, extract, gradient_strip, read_png, shrink_sliced_band, split_icon
 from replay import ART, align, compare, demo, digest, frame_example, from_plan, verify
 
 
 class UiArtTests(unittest.TestCase):
+    def test_existing_caps_keep_their_block_phase_on_both_axes(self):
+        base = Image.new("RGBA", (160, 40), (61, 100, 46, 230))
+        base.putpixel((19, 0), (0, 1, 0, 0))
+        base.putpixel((140, 39), (42, 17, 91, 244))
+        part = shrink_sliced_band(base, (20, 0, 20, 0), 4)
+        self.assertEqual(part.size, (44, 40))
+        self.assertEqual(part.getpixel((24, 39)), base.getpixel((140, 39)))
+        flip = Image.Transpose.TRANSPOSE
+        other = shrink_sliced_band(base.transpose(flip), (0, 20, 0, 20), 4)
+        self.assertEqual(other.tobytes(), part.transpose(flip).tobytes())
+        for caps in [(0, 0, 0, 0), (1, 1, 1, 1), (100, 0, 90, 0), (0, 0, -2, 0), (20.5, 0, 20, 0)]:
+            with self.assertRaises(ValueError):
+                shrink_sliced_band(base, caps)
+        base.putpixel((77, 0), (61, 100, 46, 229))
+        with self.assertRaisesRegex(ValueError, "nonuniform"):
+            shrink_sliced_band(base, (20, 0, 20, 0), 4)
+
     def setUp(self):
         scratch = tempfile.TemporaryDirectory()
         self.addCleanup(scratch.cleanup)
@@ -149,6 +166,25 @@ class UiArtTests(unittest.TestCase):
         self.assertEqual(cases[0]["parts"], cases[1]["parts"])
         with self.assertRaisesRegex(ValueError, "fresh Unity"):
             align(self.root, self.root)
+
+    def test_published_caps_preserve_the_existing_border_through_alignment(self):
+        source = ART / "rounded.png"
+        out = self.root / "offline"
+        plan = extract([source], out, "caps", caps=(16, 0, 16, 0))
+        self.assertEqual(plan["items"][0]["size"], (35, 88))
+        sample = frame_example(self.root, "rounded-caps")[0]
+        self.assertEqual(sample["original"]["type"], "Sliced")
+        probe = self.root / "probe.json"
+        probe.write_text(json.dumps(dict(samples=[sample], frames=True)))
+        profile = dict(original=sample["original"], sourceHash=digest(source), format="ASTC4",
+                       blockWidth=4, blockHeight=4, settings="WebGL")
+        (self.root / "imports.json").write_text(json.dumps(dict(planHash=digest(probe), samples=[profile])))
+        with redirect_stdout(io.StringIO()):
+            align(self.root, self.root)
+        aligned = json.loads(probe.read_text())["samples"][0]
+        self.assertEqual(aligned["size"], [36, 88])
+        self.assertEqual(aligned["parts"][0]["border"], [16, 0, 16, 0])
+        self.assertEqual(digest(self.root / "frame-1.png"), digest(ART / "rounded-caps.png"))
 
     def test_published_frame_captures_show_the_match_and_the_rejection(self):
         for name, block, differences in (("rounded", 4, 0), ("asymmetric", 6, 134)):

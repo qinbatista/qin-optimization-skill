@@ -18,6 +18,8 @@ Before building a game, tell the requester that Data Saver is the default, what 
 
 ## Review every Unity task
 
+For game art optimization and continuations, [open every sheet before reviewing individual images](../unity-procedural-art-skill/references/image-review.md#work-through-the-whole-game). Automatically repeat this on texture or importer additions and edits with `--asset` or `--changed`. Verify all eight methods and check the final review with `--check`. Keep the current framework and respect explicit read-only scope.
+
 For a player build, start with [default game delivery](#default-game-delivery) before changing imports or launching the builder.
 
 For a game-wide art reduction, [review every image and test the artwork](../unity-procedural-art-skill/references/image-review.md#work-through-the-whole-game) before tuning encoding. Recheck rendering and download size after encoding.
@@ -35,6 +37,8 @@ For every new or replaced image that also appears in a catalog, save or shared g
 5. Record each case with its workload, decision, result and evidence. Use a [matched comparison](references/measure-and-verify.md#compare-the-same-workload) for a speed or memory claim. The [installed replay](references/performance-cases.md#run-the-installed-casebook) exercises portable examples. Apply the same method to the receiving game's implementation before claiming its behavior or performance. Before publishing an optimization, run a representative example and ship the inputs, measured result and a way to replay it. For a visual change, show the source art and native output together, as in the [woodland examples](https://github.com/qinbatista/qin-optimization-skill/tree/main/examples/image-optimization). Follow [Unity CLI and recording output locations](https://github.com/qinbatista/qin-unity-skills/blob/master/unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations): write all profiler traces, replay folders, screenshots, and videos into `<project>/Cache/temp-<task>/` unless another destination is explicitly declared—never into `Delivery/` or `Deliver/`—and clean them up immediately on delivery.
 
 ## Choose an operation
+
+For game art optimization and continuations, [open every sheet before reviewing individual images](../unity-procedural-art-skill/references/image-review.md#work-through-the-whole-game). Automatically repeat this on texture or importer additions and edits with `--asset` or `--changed`. Verify all eight methods and check the final review with `--check`. Keep the current framework and respect explicit read-only scope.
 
 For the optimization website or optimization examples, open [the interactive comparisons](https://qinbatista.github.io/qin-optimization-skill/). For game-specific websites, keep using the [local game review](../unity-game-assets-list-skill/GUIDE.md#open-asset-review-mode).
 
