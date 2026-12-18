@@ -2,7 +2,7 @@
 
 ## Audit a whole game
 
-For an implementation request, use the whole-game operation in [the task menu](../GUIDE.md#choose-an-operation). Evaluate UI families within that review. Use the discovery-only steps below for a feasibility question.
+For an implementation request, use the whole-game operation in [the task menu](../GUIDE.md#choose-an-operation). Evaluate UI families within that review. Reserve discovery-only work for purely informational questions and explicit read-only requests. Continue active optimization follow-ups through native trials. Recheck added or modified controls and their textures automatically.
 
 Start here when asked to review a game for optimization, discover similar controls, compare button states or find reuse and Repeat opportunities without a list of files. Run Game Assets List and this Skill together. Use the existing production entry, screen and asset owners. Ask for a game only if its identity is ambiguous. Keep the original renderer, Prefabs, groups, input, transitions and GUIDs intact. Do not publish game data.
 

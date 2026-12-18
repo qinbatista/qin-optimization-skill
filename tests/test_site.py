@@ -24,6 +24,9 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual([c["id"] for c in cases], ["texture", "slice", "ripple", "atlas", "gradient", "caps"])
         for case in cases:
             with self.subTest(case=case["id"]):
+                self.assertNotIn("只读", case["prompt"])
+                self.assertIn("优化", case["prompt"])
+                self.assertIn("复审", case["prompt"])
                 doc = (ROOT / case["source"].split("#")[0]).read_text(encoding="utf-8")
                 frames = []
                 for file in case["captures"]:

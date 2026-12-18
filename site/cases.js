@@ -7,7 +7,7 @@ const cases = [
     "rows":[["导入分辨率","768 × 576  →  256 × 192"],["轮廓重合率","99.965%"]],
     "captures":["examples/image-optimization/Captures/Import-Before.png","examples/image-optimization/Captures/Import-After.png"],
     "source":"examples/image-optimization/README.md#import-size-at-the-game-camera",
-    "prompt":"用 Qin Unity 核对当前游戏的纹理尺寸。追踪实际用途、屏幕适配和最大缩放，逐图列出可安全调整的导入上限、PPU、内存预算和 Unity 同机位验证方案，先只读检查。"
+    "prompt":"用 Qin Unity 优化当前游戏的纹理尺寸。先总览全库，再逐图核对用途、适配、最大缩放、PPU 和内存。按目标格式实测导入上限，保留画面达标并有实际收益的改动，复审修改项。"
   },
   {
     "id":"slice", "tab":"UI 九宫格", "title":"把圆角边框缩成九宫格",
@@ -16,7 +16,7 @@ const cases = [
     "rows":[["独立包大小","4,550 B  →  4,445 B"],["逐像素一致","8 / 8 组画面"]],
     "captures":["unity-ui-art-optimization-skill/assets/captures/rounded-before.png","unity-ui-art-optimization-skill/assets/captures/rounded-after.png"],
     "source":"unity-ui-art-optimization-skill/references/reuse.md#reproduce-the-two-frame-cases",
-    "prompt":"用 Qin Unity 只读审查相似 UI 边框和按钮，保留现有 uGUI 或 UI Toolkit 结构。列出可九宫格复用的区域，说明如何验证压缩后接缝、各缩放档位、顶点数和打包净收益。"
+    "prompt":"用 Qin Unity 优化 UI 边框和按钮。先总览全库，再逐图测试九宫格、单轴切片、Repeat 和复用。保持控件结构，验证目标格式下的接缝、缩放、顶点和包体，应用有效改动并复审。"
   },
   {
     "id":"ripple", "tab":"水波特效", "title":"用着色器计算水波",
@@ -25,7 +25,7 @@ const cases = [
     "rows":[["序列图","512 × 512  →  无贴图"],["像素变化帧","0 / 130 帧"]],
     "captures":["unity-procedural-art-skill/assets/flipbook/sheet.png","unity-procedural-art-skill/assets/flipbook/math.png"],
     "source":"unity-procedural-art-skill/references/frame-animation.md#shader-and-blender",
-    "prompt":"用 Qin Unity 追踪当前游戏中的序列帧和水波效果，评估可用 Shader 公式替代的素材。先只读列出候选，并给出逐帧、循环接缝、包体和真机 GPU 开销的对照方案。"
+    "prompt":"用 Qin Unity 优化当前游戏的序列帧和水波效果。先总览全库，检查 Shader 复用与替代方案。保留原框架，逐帧检查循环和画面，对照包体和 GPU 开销，复审验证通过的改动。"
   },
   {
     "id":"atlas", "tab":"动画图集", "title":"复用水晶旋转的对称视角",
@@ -34,7 +34,7 @@ const cases = [
     "rows":[["图集分辨率","512 × 512  →  512 × 256"],["像素变化帧","0 / 130 帧"]],
     "captures":["unity-procedural-art-skill/assets/flipbook/full-capture.png","unity-procedural-art-skill/assets/flipbook/keys-capture.png"],
     "source":"unity-procedural-art-skill/references/frame-animation.md#shader-and-blender",
-    "prompt":"用 Qin Unity 只读核对当前游戏的动画图集，追踪播放代码，找出重复帧与可复用的对称视角，提供原时序、循环过渡、逐帧差异和压缩后包体的验证方案。"
+    "prompt":"用 Qin Unity 优化当前游戏的动画图集。先总览全库，追踪播放方式并检查重复帧、共享区域和对称视角。保留时序、材质和框架，验证循环、逐帧差异和包体后复审改动。"
   },
   {
     "id":"gradient", "tab":"单线渐变", "title":"一列像素铺满渐变背景",
@@ -43,7 +43,7 @@ const cases = [
     "rows":[["独立包大小","5,313 B  →  4,607 B"],["逐像素一致","8 / 8 组画面"]],
     "captures":["unity-ui-art-optimization-skill/assets/captures/gradient-before.png","unity-ui-art-optimization-skill/assets/captures/gradient-after.png"],
     "source":"unity-ui-art-optimization-skill/references/reuse.md#replay-the-gradient-example",
-    "prompt":"用 Qin Unity 检查页签、悬停态、遮罩和高光的单轴渐变。读取原图 RGBA，试提取一列或一行，只在恒定方向使用 Repeat。逐项检查透明边缘、接缝、顶点数和打包收益，区分无损与抖色近似方案，先给出实际对比。"
+    "prompt":"用 Qin Unity 优化页签、悬停态、遮罩和高光的渐变。先总览全库，再读取原图 RGBA，试提取一列或一行，只在恒定方向用 Repeat。验证透明边缘、接缝、顶点和包体，区分无损与抖色近似，应用有效改动并复审。"
   },
   {
     "id":"caps", "tab":"单轴切片", "title":"只缩短按钮中间的纯色段",
@@ -52,6 +52,6 @@ const cases = [
     "rows":[["导入分辨率","160 × 88  →  36 × 88"],["逐像素一致","8 / 8 组画面"]],
     "captures":["unity-ui-art-optimization-skill/assets/captures/rounded-caps-before.png","unity-ui-art-optimization-skill/assets/captures/rounded-caps-after.png"],
     "source":"unity-ui-art-optimization-skill/references/reuse.md#keep-an-existing-pair-of-caps",
-    "prompt":"用 Qin Unity 优化已有左右或上下边框的 Sliced 按钮和状态条。先总览全库，再逐图检查单轴切片、Repeat 和复用。保持边框和代码框架不变，在实际目标格式下验证最小宽度、缩放、顶点数和包体，只保留验证通过的改动。"
+    "prompt":"用 Qin Unity 优化已有左右或上下边框的 Sliced 按钮和状态条。先总览全库，逐图检查单轴切片、Repeat 和复用。保持边框和代码框架不变，在目标格式下验证最小宽度、缩放、顶点和包体，应用有效改动并复审。"
   }
 ];
