@@ -17,6 +17,7 @@
         "tests/test_webgl_size.py",
         "tests/test_web_content.py",
         "tests/test_web_player.py",
+        "tests/test_local_bundles.py",
         "tests/test_player_imports.py"
       ],
       "dependencies": [],
@@ -27,6 +28,13 @@
           "symbol": "compare",
           "anchor": "def compare(before, after):",
           "summary": "Check one mixed-codec WebGL build against its approved content and replay first use."
+        },
+        {
+          "id": "local-webgl-bundles",
+          "file": "unity-performance-skill/scripts/local_bundles.py",
+          "symbol": "package",
+          "anchor": "def package(source, site, *, required=False):",
+          "summary": "Version and verify Local Addressables, preserving the relative WebGL catalog paths through archive delivery."
         },
         {
           "id": "compare-webgl-size",

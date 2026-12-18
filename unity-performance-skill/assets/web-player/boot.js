@@ -197,6 +197,7 @@ function bootPlayer(version, entered) {
    last=performance.now()
    try{
     const instance=await createUnityInstance(canvas,{
+     streamingAssetsUrl:version.addressables?.root || 'StreamingAssets',
      dataUrl:version.urls['data.gz'],frameworkUrl:version.urls['framework.js.gz'],codeUrl:version.urls['wasm.gz'],
      companyName:'Local',productName:meta.title,productVersion:'1',devicePixelRatio:1,matchWebGLToCanvasSize:false,
      // Only the content-addressed Unity data file can skip cache revalidation.
