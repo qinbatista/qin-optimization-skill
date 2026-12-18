@@ -8,7 +8,7 @@
   "modules": [
     {
       "id": "performance",
-      "summary": "WebGL download size, mobile pressure, adaptive FPS, runtime cost, content lifetime, simulation and matched performance verification",
+      "summary": "Platform packaging, WebGL network and CPU checks, download size, mobile pressure, adaptive FPS, runtime cost, content lifetime, simulation and matched performance verification",
       "document": "skills/ai-index/structure.md",
       "sources": [
         "unity-performance-skill",
@@ -18,10 +18,19 @@
         "tests/test_web_content.py",
         "tests/test_web_player.py",
         "tests/test_local_bundles.py",
-        "tests/test_player_imports.py"
+        "tests/test_player_imports.py",
+        "examples/webgl-delivery",
+        "tests/test_webgl_checks.py"
       ],
       "dependencies": [],
       "code_targets": [
+        {
+          "id": "webgl-network-cpu",
+          "file": "unity-performance-skill/scripts/webgl_checks.py",
+          "symbol": "summarize",
+          "anchor": "def summarize(package, folder, cases):",
+          "summary": "Bind measured network, CPU, browser and first-use results to the delivered WebGL archive."
+        },
         {
           "id": "preserve-webgl-content",
           "file": "unity-performance-skill/scripts/web_content.py",

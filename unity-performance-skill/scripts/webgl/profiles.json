@@ -1,0 +1,40 @@
+{
+  "platform": "WebGL",
+  "target": "WebGL Release",
+  "build": {
+    "builder": "assets/web-player/WebRelease.cs",
+    "compressionFormat": "Gzip",
+    "dataCaching": true,
+    "decompressionFallback": false,
+    "stripEngineCode": true,
+    "managedStripping": "High",
+    "il2cpp": "OptimizeSize",
+    "report": "DetailedBuildReport"
+  },
+  "tiers": ["lite"],
+  "roles": ["loader.js", "framework.js.gz", "data.gz", "wasm.gz"],
+  "matrix": [["wifi", "wifiSlowCpu"], ["threeGNative", "threeG"]],
+  "stress": {
+    "wifi": {"mbps": 20, "rtt": 40, "cpu": 1, "reopen": true},
+    "wifiSlowCpu": {"mbps": 20, "rtt": 40, "cpu": 4, "reopen": true},
+    "threeGNative": {"mbps": 1.2, "rtt": 400, "cpu": 1, "reopen": true},
+    "threeG": {"mbps": 1.2, "rtt": 400, "cpu": 4, "reopen": true},
+    "normal": {"warm": true},
+    "fourG": {"mbps": 4, "rtt": 150},
+    "edge": {"mbps": 0.4, "rtt": 650, "cores": 2, "reopen": true},
+    "congested": {"mbps": 2, "rtt": 1100, "cores": 2, "cpu": 4},
+    "cpu": {"cpu": 6, "cores": 2, "seconds": 7},
+    "limited": {"delay": 83, "seconds": 10},
+    "severe": {"delay": 320, "seconds": 12},
+    "archive": {"mbps": 4, "rtt": 150, "cores": 2, "cpu": 4, "reopen": true},
+    "save": {"saveData": true},
+    "offlinePlay": {"disconnect": true},
+    "jitter": {"jitter": true, "seconds": 10}
+  },
+  "rounds": {"network": "threeG", "cores": 2},
+  "download": ["loader", "wasm", "framework", "data", "transient", "stalled", "offline", "truncated"],
+  "partial": ["data", "wasm"],
+  "links": ["shared", "handoff", "drop"],
+  "tapDelays": [0, 83, 320],
+  "warmBodyLimit": 4096
+}

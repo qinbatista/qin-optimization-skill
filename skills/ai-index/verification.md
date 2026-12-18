@@ -1,5 +1,7 @@
 # Verification
 
+For [WebGL network and CPU checks](../../unity-performance-skill/references/webgl-validation.md), run [test_webgl_checks](../../tests/test_webgl_checks.py) and the receiver's full browser replay. Verify the release digest, four combinations, separate fault groups and actual settlement. See the [measured example](../../examples/webgl-delivery/README.md).
+
 Use Python 3.11 or newer with [the reader dependencies](../../requirements.txt) and Node.js. From the receiving project's tagged run, invoke `python -B -m unittest discover -s "<checkout>/tests"`. For a single suite append `-p test_image_use.py` or another matching file name.
 
 - Asset use, package and private gallery changes use `test_asset_audit`, `test_game_assets_list` and `test_image_use`. Replay the top and right decorated edges and the one-alpha-value counterexample in `test_decorated_edges_are_trial_only_and_require_an_exact_flat_center`. The proposed 48×5 and 5×48 source samples only establish exact reconstruction. Follow the [native trial checks](../../unity-procedural-art-skill/references/image-review.md#choose-a-trial-for-each-image) before editing a receiver.

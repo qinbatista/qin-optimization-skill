@@ -1,5 +1,7 @@
 # Isolated WebGL player adapter
 
+Select the [platform](platform-delivery.md) and the [WebGL network and CPU checks](webgl-validation.md) before packaging.
+
 Use [web_player.py](../scripts/web_player.py) with a disposable Unity 6 receiver. It adapts a uGUI game that has already declared its release profile, texture inventory, target, supported compression formats, permitted splash settings and test host. Leave the source PlayerSettings, artwork and SDK untouched. Consult [Data Saver](game-saver.md) for other targets.
 
 1. Inspect the complete content inventory and transitive dependencies. Select the requested tier with `select_tiers`. Have the existing WebGL saver assign imports by use. Only opt into uGUI-only stripping for reviewed projects. Reject unexpected UI Toolkit inputs. Apply settings in the copy and verify the linker DAG, managed output, registration, splash payload and each imported texture after the real build.

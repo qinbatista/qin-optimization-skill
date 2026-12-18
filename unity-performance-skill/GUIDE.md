@@ -8,6 +8,10 @@ Use the [completion review](#review-every-unity-task) for every Unity request. F
 
 Choose a reproducible scene and a cost that would change if the diagnosis were correct. Compare the same workload on the same target, keeping warm-up, frame limits and capture settings comparable.
 
+## Select a platform
+
+Choose [the target's package and acceptance procedure](references/platform-delivery.md) first. For WebGL package size, weak or strong networks, CPU throttling, browser cache, short responses and retry, run the [matched release checks](references/webgl-validation.md).
+
 For small Unity WebGL releases, boot recovery, transfer selection, stripping and actual payload checks, use the [isolated player adapter](references/web-player.md). The receiving game owns events, content and release authorization.
 
 For extreme WebGL compression with the same game, [preserve the shipped content](references/webgl-size.md#preserve-game-content). Replay both the transfer and game behavior before replacing a build.
@@ -41,6 +45,8 @@ For every new or replaced image that also appears in a catalog, save or shared g
 5. Record each case with its workload, decision, result and evidence. Use a [matched comparison](references/measure-and-verify.md#compare-the-same-workload) for a speed or memory claim. The [installed replay](references/performance-cases.md#run-the-installed-casebook) exercises portable examples. Apply the same method to the receiving game's implementation before claiming its behavior or performance. Before publishing an optimization, run a representative example and ship the inputs, measured result and a way to replay it. For a visual change, show the source art and native output together, as in the [woodland examples](https://github.com/qinbatista/qin-optimization-skill/tree/main/examples/image-optimization). Follow [Unity CLI and recording output locations](https://github.com/qinbatista/qin-unity-skills/blob/master/unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations): write all profiler traces, replay folders, screenshots, and videos into `<project>/Cache/temp-<task>/` unless another destination is explicitly declared—never into `Delivery/` or `Deliver/`—and clean them up immediately on delivery.
 
 ## Choose an operation
+
+For platform packaging, WebGL download, network or CPU verification, [select a platform](#select-a-platform) first.
 
 For game art optimization and continuations, [open every sheet before reviewing individual images](../unity-procedural-art-skill/references/image-review.md#work-through-the-whole-game). Automatically repeat this on texture or importer additions and edits with `--asset` or `--changed`. Verify all eight methods and check the final review with `--check`. Keep the current framework and respect explicit read-only scope.
 

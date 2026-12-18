@@ -7,6 +7,8 @@ description: Optimize Unity art by default for 极限优化, 素材优化, 再�
 
 Follow the receiving game's rules, launch policy and test workflow. Use this checkout as the root of the four domains below. In each guide, `<skill>` means its own folder here. For a grouped installation this repository is always `~/.agents/skills/qin-unity-skills/Cache/remote-qin-optimization-skill/`. Run and maintain the code there. Use shared Unity authoring guides from the installed Qin Unity pack.
 
+Choose [the target's package and acceptance procedure](unity-performance-skill/references/platform-delivery.md) first. For WebGL package size, weak or strong networks, CPU throttling, browser cache, short responses and retry, run the [matched release checks](unity-performance-skill/references/webgl-validation.md).
+
 For small Unity WebGL releases, boot recovery, transfer selection, stripping and actual payload checks, use the [isolated player adapter](unity-performance-skill/references/web-player.md). The receiving game owns events, content and release authorization.
 
 For the smallest content-preserving WebGL player, use [the lossless delivery checks](unity-performance-skill/references/webgl-size.md#preserve-game-content) before changing artwork or tier settings.
