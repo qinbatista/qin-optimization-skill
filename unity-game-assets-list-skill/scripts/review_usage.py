@@ -17,7 +17,7 @@ from texture_review import settings
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "unity-ui-art-optimization-skill/scripts"))
 from audit_ui import fingerprint, near_pairs, signature
-from compact_ui import compact, gradient_strip, shrink_sliced_band
+from compact_ui import compact, cuts, gradient_strip, shrink_sliced_band, transpose
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "unity-ugui-skill/scripts"))
 from saved_controls import annotate_controls
 
@@ -47,6 +47,22 @@ def importer(file):
             fields[name] = {k: platform[k] for k in ("textureFormat", "textureCompression", "compressionQuality",
                                                      "crunchedCompression", "resizeAlgorithm") if k in platform}
     return fields
+
+
+def single_axis_trial(image):
+    """Nominate a flat band when detail across the other axis rules out a full nine-slice."""
+    for vertical in (False, True):
+        try:
+            start, end = cuts(transpose(image) if vertical else image)
+            # A lone guard on an undecorated edge needs no separate quad.
+            start = 0 if start == 1 else start
+            end = 0 if end == 1 else end
+            border = [0, end, 0, start] if vertical else [start, 0, end, 0]
+            part = shrink_sliced_band(image, border)
+        except ValueError:
+            continue
+        return dict(border=border, provisionalSize=list(part.size))
+    return None
 
 
 def inspect_image(file, selected, samples, thumbs, groups, name):
@@ -92,6 +108,7 @@ def inspect_image(file, selected, samples, thumbs, groups, name):
                     pass
                 else:
                     info["gradient"] = dict(size=list(line.size), **detail)
+            caps = None
             # Existing horizontal or vertical sliced controls can retain their exact border.
             if info["mode"] in ("RGB", "RGBA"):
                 saved = importer(file)
@@ -113,7 +130,10 @@ def inspect_image(file, selected, samples, thumbs, groups, name):
                 compact(image, "slice")
                 info["stretchBands"] = True
             except ValueError:
-                pass
+                if caps == [0, 0, 0, 0] and not any(k in info for k in ("line", "gradient", "period")):
+                    trial = single_axis_trial(image)
+                    if trial:
+                        info["singleAxisTrial"] = trial
     except (ValueError, OSError, SyntaxError, Image.DecompressionBombError) as error:
         info["limitation"] = str(error)
     return info

@@ -158,6 +158,24 @@ MonoBehaviour:
         self.assertEqual(solid["image"]["solid"], [12, 34, 56, 255])
         self.assertIn("Assets/Fill.png", report["limitedComparisons"])
 
+    def test_decorated_edges_are_trial_only_and_require_an_exact_flat_center(self):
+        def check(name, image):
+            path = f"Assets/{name}.png"
+            self.asset(path, settings="TextureImporter:\n  spriteMode: 1\n  spriteBorder: {x: 0, y: 0, z: 0, w: 0}\n")
+            image.save(self.game / path)
+            return self.trace("--path", path)["rows"][0]["image"]
+
+        strip = Image.new("RGBA", (48, 32), (8, 9, 10, 120))
+        for x in range(strip.width):
+            strip.putpixel((x, 0), (5 * x, 80, 200, 255))
+        top = check("Top", strip)
+        self.assertNotIn("slicedBand", top)
+        self.assertEqual(top["singleAxisTrial"], {"border": [0, 0, 0, 2], "provisionalSize": [48, 5]})
+        right = check("Right", strip.transpose(Image.Transpose.ROTATE_270))
+        self.assertEqual(right["singleAxisTrial"], {"border": [0, 0, 2, 0], "provisionalSize": [5, 48]})
+        strip.putpixel((7, 16), (8, 9, 10, 121))
+        self.assertNotIn("singleAxisTrial", check("Broken", strip))
+
     def test_similarity_period_and_channels_only_nominate_candidates(self):
         self.image("Assets/Blue.png", color="blue")
         self.image("Assets/Large.png", size=128)

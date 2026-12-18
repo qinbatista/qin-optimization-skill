@@ -39,6 +39,8 @@ def inspection_hints(row):
         line = info["gradient"]
         mode = "exact" if line["exactRGBA"] else "dither trial"
         yield f"test {mode} {line['size']} gradient with U {line['wrapU']} and V {line['wrapV']}"
+    if info.get("singleAxisTrial"):
+        yield "trial a one-axis slice in isolation. Check fixed edge placement, repeated row vertices and clipping"
     if info.get("slicedBand"):
         yield "test an existing Sliced control with unchanged caps and block-aligned center"
     if info.get("line"):
