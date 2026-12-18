@@ -15,7 +15,8 @@
         "examples/image-optimization",
         "examples/performance-cases",
         "tests/test_webgl_size.py",
-        "tests/test_web_player.py"
+        "tests/test_web_player.py",
+        "tests/test_player_imports.py"
       ],
       "dependencies": [],
       "code_targets": [
@@ -53,6 +54,27 @@
           "symbol": "MobileFramePacing.BeginMode",
           "anchor": "public static void BeginMode(FrameRateTier startingTier, bool adaptive = true,",
           "summary": "Start a game-owned mode with its initial rate and optional pressure policy."
+        },
+        {
+          "id": "canvas-trim",
+          "file": "unity-performance-skill/scripts/canvas_trim.py",
+          "symbol": "stage",
+          "anchor": "def stage(root, plan, spec, optional_passes, log=print):",
+          "summary": "Strip only a reviewed canvas in a marked Unity receiver."
+        },
+        {
+          "id": "player-imports",
+          "file": "unity-performance-skill/scripts/player_imports.py",
+          "symbol": "candidates",
+          "anchor": "def candidates(game, review, folder, allowed, has_filter, can_trim, strip_tag, alpha_tag):",
+          "summary": "Review reversible import changes without writing to original artwork."
+        },
+        {
+          "id": "subset-fonts",
+          "file": "unity-performance-skill/scripts/subset_fonts.py",
+          "symbol": "subset_fonts",
+          "anchor": "def subset_fonts(sources, target, corpus, notices):",
+          "summary": "Validate a finite set of player strings against a licensed font subset."
         }
       ]
     },
