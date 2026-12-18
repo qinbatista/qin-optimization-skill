@@ -13,7 +13,7 @@ The [shared procedure](../../unity-performance-skill/references/webgl-validation
 | threeGNative | 1.2 | 400 | 1× | 32327 | 907 | 213 | 60.0 | 19.1 | 0 |
 | threeG | 1.2 | 400 | 4× | 33327 | 1390 | 291 | 56.7 | 21.7 | 0 |
 
-The three compressed runtime files transferred zero bytes on each revisit. Requests for the page and other files still need accounting. Both slow-link cases used resident particles. The other two used enhanced effects and requested one event bundle each after input. These are individual observations. They cannot establish repeatability, a performance improvement, a native pass or a physical device class.
+The three compressed runtime files transferred zero bytes on each revisit. Both slow-link cases used resident particles on cold entry. On re-entry the cached runtime allowed enhanced effects. The browser then fetched a 269-byte profile and recorded 569 transfer bytes including overhead. Both fast-link cases had the profile cached. The other two used enhanced effects and requested one event bundle each after input. These are individual observations. They cannot establish repeatability, a performance improvement, a native pass or a physical device class.
 
 ## Reproduce
 

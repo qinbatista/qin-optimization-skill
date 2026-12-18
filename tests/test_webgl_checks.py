@@ -119,7 +119,8 @@ class WebGLChecks(unittest.TestCase):
                           browser='fixture', viewport=dict(width=900,height=600), errors=[],
                           profile=checks.PROFILE['stress'][name], beforeAction=0, acceptMs=12, settleMs=85,
                           cold=dict(visibleMs=103,readyMs=88,cores=8,files=files), fxRequests=0,
-                          warm=dict(visibleMs=82,files=files,binaryTransfer=0),
+                          warm=dict(visibleMs=82,files=files,binaryTransfer=0,cores=8,mode='particle',
+                                    hint='device',reason='capability'),
                           idle=dict(frames=120,fps=60,p95=17,mode='particle',reason='test'),
                           spin=dict(frames=40,fps=42,p95=26,stalls=0),
                           transfer=dict(local=0,ambient=0,bundleRequests=0))
@@ -138,6 +139,22 @@ class WebGLChecks(unittest.TestCase):
         path.unlink()
         with self.assertRaises(ValueError):
             verify()
+
+    def test_revisit_may_transfer_ambient_data_even_with_cached_binaries(self):
+        package = dict(ambientFile="fx-test.json",ambientBytes=269)
+        cold = dict(cores=8,hint="network")
+        fx = dict(file="fx-test.json",bytes=269,transfer=569)
+        files = [dict(file="main.wasm.br",transfer=0),fx]
+        warm = dict(visibleMs=987,cores=8,mode="vfx",reason="profile",hint="eligible",
+                    binaryTransfer=0,files=files)
+        result = checks.revisit(package,cold,warm)
+        self.assertEqual([result[k] for k in ("binaryTransfer","ambientBody","ambientTransfer")],
+                         [0,269,569])
+        self.assertEqual(checks.revisit(package,cold,dict(warm,files=[dict(fx,transfer=0)]))["ambientBody"],0)
+        for override in [dict(cores=2),dict(hint="network"),dict(files=files+[fx]),
+                         dict(files=[dict(fx,file="fx-other.json")]),dict(files=[dict(fx,bytes=300)])]:
+            with self.subTest(change=override), self.assertRaises(ValueError):
+                checks.revisit(package,cold,dict(warm,**override))
 
     def test_cpu_capability_and_frame_delay_are_separate(self):
         sample = dict(ok=True,cold=dict(mode='vfx'),idle=dict(frames=180,mode='particle',reason='frame-budget'),

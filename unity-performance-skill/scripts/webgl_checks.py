@@ -156,6 +156,7 @@ def inventory(archive, expected=None):
         return dict(platform=PROFILE["platform"], unity=manifest["unity"], profile=manifest["profile"],
                     tier=tier["id"], server=manifest["server"], lighting=manifest["lighting"],
                     indexSha256=digest(page), htmlBytes=len(page), runtime=files, initialBytes=initial,
+                    ambientFile=(manifest.get("effects") or {}).get("url"),
                     coreBytes=initial - len(page) - files["loader.js"]["bytes"], **costs)
 
 
@@ -180,6 +181,27 @@ def partial(build, manifest, output, sha256, player, run):
     runner(build, manifest, output, sha256, player, run, PROFILE["partial"])
 
 
+def revisit(package, cold, warm):
+    """Account for effects independently when cached binaries change the startup decision."""
+    if not warm:
+        return None
+    require(warm["visibleMs"] > 0 and warm["files"] and warm["cores"] == cold["cores"],
+            "Missing re-entry data or changed CPU hint")
+    files = warm["files"]
+    binary = sum(f["transfer"] for f in files if f["file"].endswith((".gz", ".br")))
+    require(binary >= 0 and warm.get("binaryTransfer", binary) == binary, "Invalid cache transfer total")
+    optional = [f for f in files if f["file"].startswith("fx-")]
+    require(len(optional) <= 1 and all(f["file"] == package["ambientFile"]
+            and f["bytes"] == package["ambientBytes"] and f["transfer"] >= 0 for f in optional),
+            "Unlisted, repeated or changed ambient content on re-entry")
+    if warm["cores"] <= 2 or warm["hint"] in ("network", "save-data", "device"):
+        require(not optional and warm["mode"] == "particle", "Constrained revisit loaded effects")
+    return dict(effects=warm["mode"], reason=warm["reason"], hint=warm["hint"],
+                observedLink=warm.get("actualLink"), binaryTransfer=binary,
+                ambientTransfer=sum(f["transfer"] for f in optional),
+                ambientBody=sum(f["bytes"] for f in optional if f["transfer"] > 0))
+
+
 def summarize(package, folder, cases):
     """Reconcile each actual browser result with its named profile and tested archive."""
     folder = Path(folder)
@@ -200,19 +222,19 @@ def summarize(package, folder, cases):
         require(s["transfer"]["ambient"] <= package["ambientBytes"]
                 and s["transfer"]["local"] <= package["localGroupBytes"],
                 "Unaccounted optional payload")
+        returned = revisit(package, cold, warm)
         if name in MATRIX:
             identities.add((s["browser"], s["viewport"]["width"], s["viewport"]["height"], cold["cores"]))
-            require(warm["visibleMs"] > 0 and len(warm["files"]) > 0, "Missing re-entry data")
+            require(returned is not None, "Missing matrix revisit")
             for item in package["runtime"].values():
                 found = [f for f in cold["files"] if f["file"] == Path(item["file"]).name]
                 require(len(found) == 1 and found[0]["bytes"] == item["bytes"], "Cold request mismatch")
-            require(warm["binaryTransfer"] == sum(f["transfer"] for f in warm["files"]
-                                                  if f["file"].endswith((".gz", ".br"))),
-                    "Invalid cache transfer total")
         rows[name] = dict(networkMbps=s["profile"].get("mbps"), latencyMs=s["profile"].get("rtt"),
                           cpuSlowdown=s["profile"].get("cpu", 1), cores=cold["cores"],
                           readyMs=cold["readyMs"], visibleMs=cold["visibleMs"], revisitMs=warm.get("visibleMs"),
-                          warmTransfer=warm.get("binaryTransfer"), acceptMs=s["acceptMs"], settledMs=s["settleMs"],
+                          warmTransfer=returned["binaryTransfer"] if returned else None, revisit=returned,
+                          coldHint=cold.get("hint"), observedLink=cold.get("actualLink"),
+                          acceptMs=s["acceptMs"], settledMs=s["settleMs"],
                           idleFps=idle["fps"], idleP95Ms=idle["p95"], actionFps=action["fps"],
                           actionP95Ms=action["p95"], stalls=action["stalls"], effects=idle["mode"],
                           reason=idle["reason"], firstUse=s["transfer"])
