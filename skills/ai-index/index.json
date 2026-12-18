@@ -321,10 +321,19 @@
       "sources": [
         "SKILL.md",
         "README.md",
-        "VERSION"
+        "VERSION",
+        "scripts/companion_update.py"
       ],
       "dependencies": [],
-      "code_targets": []
+      "code_targets": [
+        {
+          "id": "daily-update",
+          "file": "scripts/companion_update.py",
+          "symbol": "check_daily",
+          "anchor": "def check_daily(root, name, *, cloned=False):",
+          "summary": "Share one check per local day with Qin Unity and preserve local edits."
+        }
+      ]
     }
   ]
 }

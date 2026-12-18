@@ -5,6 +5,8 @@ description: Optimize Unity art by default for 极限优化, 素材优化, 再�
 
 # Qin Optimization
 
+On first use in a Git installation, run `python3 -IB "scripts/companion_update.py" qin-optimization-skill` relative to this Skill folder. Skip offline, read-only or no-update tasks. Reopen this file on `updated`. Continue locally if unavailable.
+
 Follow the receiving game's rules, launch policy and test workflow. Use this checkout as the root of the four domains below. In each guide, `<skill>` means its own folder here. For a grouped installation this repository is always `~/.agents/skills/qin-unity-skills/Cache/remote-qin-optimization-skill/`. Run and maintain the code there. Use shared Unity authoring guides from the installed Qin Unity pack.
 
 Choose [the target's package and acceptance procedure](unity-performance-skill/references/platform-delivery.md) first. For WebGL package size, weak or strong networks, CPU throttling, browser cache, short responses and retry, run the [matched release checks](unity-performance-skill/references/webgl-validation.md).
