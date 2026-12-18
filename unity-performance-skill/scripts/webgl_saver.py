@@ -49,7 +49,7 @@ def verify(release, inventory):
     files = net["assets"]
     expected = {Path(path).name for path in chosen["urls"].values()}
     if (len(files) != len(expected) or {row[0] for row in files} != expected
-            or sum(row[0].endswith(".data.gz") for row in files) != 1
+            or sum(row[0].endswith((".data.gz", ".data.br")) for row in files) != 1
             or any(row[1] <= 0 for row in files) or net["html"] <= 0):
         raise ValueError("Cold trace must contain only the selected payload and its dependencies")
     cold = net["html"] + sum(row[1] for row in files)

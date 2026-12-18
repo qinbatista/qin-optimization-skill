@@ -36,8 +36,8 @@ def brotli(blob, *, decode=False):
 
 
 def choose_transport(role, payload, compressed, *, encoder=brotli, gzip_only=False):
-    # Retain the single data.gz identity used by the Unity cache and texture verifier.
-    if role not in ("wasm.gz", "framework.js.gz") or gzip_only:
+    # Keep the logical Unity role stable and publish only the smaller reversible representation.
+    if role not in ("data.gz", "wasm.gz", "framework.js.gz") or gzip_only:
         return role, compressed
     try:
         candidate = encoder(payload)

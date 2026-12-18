@@ -22,6 +22,15 @@ class SaverTests(unittest.TestCase):
                          urls={"data.gz": "Build/a.data.gz", "wasm.gz": "Build/code.wasm.gz"})
         self.release = dict(defaultTier="lite", versions=[self.reference, self.lite])
 
+    def test_single_brotli_data_response(self):
+        self.lite["urls"]["data.gz"] = "Build/a.data.br"
+        self.trace["assets"][0][0] = "a.data.br"
+        self.assertEqual(saver.verify(self.release, self.roles)["coldBytes"], 900)
+        self.lite["urls"]["extra"] = "Build/a.data.gz"
+        self.trace["assets"].append(["a.data.gz", 1, 2])
+        with self.assertRaises(ValueError):
+            saver.verify(self.release, self.roles)
+
     def test_migrate_without_mutating_source(self):
         result = saver.prepare(self.plan, self.roles)
         self.assertEqual(self.plan["defaultTier"], "high")
