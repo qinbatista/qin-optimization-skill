@@ -1,5 +1,29 @@
 # WebGL download size
 
+## Preserve game content
+
+For maximum compression, keep the approved game's content and quality fixed. Reuse the same import settings, resolution, texture blocks, mip chain, color space, audio, languages, animation, effects, frame policy and controls. Treat an explicit quality change as a separate comparison. Do not silently select a lower tier, disable an effect, replace skeletal motion with stills or defer mandatory assets to meet a target.
+
+1. Freeze the working artifact and its settings. Match game, version inputs, server profile, lighting, locale, scene, device and test data. Preserve every selectable path. When no same-content baseline exists, report an inventory only. Work on an isolated copy.
+2. Separate code, data and compression. Compare the final Wasm, data and JS framework individually. Inspect uncompressed Wasm and IL2CPP metadata too. A broad serializer, reflection root, generic instantiation or preserve rule can retain both executable code and type metadata. Check the linker output and registrations before attributing a change. For a narrow wire reader preserve exact IDs, decimal precision, null and failure behavior, duplicate handling and depth constraints. Test actual protocol fixtures and malformed input. Never remove a library by name alone.
+3. Prove non-use before stripping. Inspect scene and graphics bindings, all quality settings, always-included shaders, keyword combinations, runtime loads, Resources, material preload lists and external bundles. Use the reviewed [canvas adapter](web-player.md) only on a matching solid-clear receiver. Trace skybox, baked lighting, reflections, shadow, depth and motion passes separately from custom effects. Keep real users and uncertain dependencies. Only omit a normal bake or lighting shader for a fixed profile with no reachable consumer, including transitions, recovery and optional modes.
+4. For each host-supported transport compare Gzip and Brotli on identical input. Keep the smaller verified representation per role after decoding and comparing every byte. Preserve a gzip-only host constraint. Test MIME, Content-Encoding, cold boot, first use, cache re-entry and interrupted transfers. A smaller ZIP, a smaller three-file download and a faster first frame are separate results.
+5. Audit the shipped files, then replay the game. In the installed Performance Skill use the following command on a single Unity 6 Build directory or its ZIP. The independent checkout needs the requirements environment and Node. Omit `--before` for a first inventory.
+
+~~~sh
+python3 -B "$skill/scripts/web_content.py" "$candidate" --before "$current"
+~~~
+
+Read `currentThenNew` left to right. The three-file total counts each actual encoded response once. Count HTML, loader, profiles, streaming bundles and deferred bytes separately, including all requests through first use. Shader objects and serialized cubemap and metadata sizes are diagnostics inside the decoded data. Never add them to the compressed download or infer individual savings from them. Isolate one setting at a time when claiming causality.
+
+The reader targets one complete UnityWebData1.0 player with embedded data.unity3d and IL2CPP metadata. It rejects duplicate or missing core files and exits unsuccessfully when compared embedded textures, clips, audio, text assets or font content differs. It resolves clip script references by class identity. Dependency names are investigation leads. For external content, multiple tiers or a different layout, use the project's own manifest and check each reachable payload. An unreadable object or missing coverage leaves that content unverified.
+
+Reconcile removed shaders against actual use. Check meshes, rig and control bindings, fonts and glyphs, sound, particle fallback, lighting, visible motion over time, error paths, representative interactions and game results. Compare deterministic full frames at matched times and sample moving regions during live play. Keep the previous artifact if validation fails. A matching inventory alone cannot certify behavior. Accept an improvement only for a smaller measured target with the same complete experience.
+
+### Reproduce the checks
+
+Run `python3 -B -m unittest discover -s "$root/tests" -p test_web_content.py` with `root` set to the optimization checkout. The synthetic 900 to 800 byte comparison retains the same content signatures. The smaller 700 byte alternative changes both a 128-pixel texture and a clip key and fails the content check. The mixed-codec fixture decodes a real Brotli program and rejects a second copy of its data file. These fixtures test decisions. Use the receiving game's build for size or performance claims.
+
 ## Measure each change
 
 **Use the receiving project's workflow first.** Read its build instructions, optimization record, accepted trade-offs and rejected experiments before editing. Follow its order, build targets, measurement boundary, CI job, device coverage and release gates. They override the defaults below. Revisit a rejected option only when its constraint or the evidence changes. Keep project-specific settings, access and results with the game.

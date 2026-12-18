@@ -10,6 +10,8 @@ Use [web_player.py](../scripts/web_player.py) with a disposable Unity 6 receiver
 
 Run `python -B -m unittest discover -s tests -p test_web_player.py` with Node available. The fixture compares alternate encodings for the same bytes, checks decoded offsets and blocks unsafe stripping. The receiver owns real captures, browser requests, archive digests and product checks.
 
+Apply the [content-preserving comparison](webgl-size.md#preserve-game-content) to each independently shipped player. An existing art budget is the baseline for this pass.
+
 ## Prepare a receiver
 
 - Call [canvas_trim.stage](../scripts/canvas_trim.py) only for a marked isolated build. Pass a single scene path, an allowlist of its exact hashes, matching graphics and quality hashes and the reviewed shader folder. The host supplies the optional material names after inspecting every dynamic lookup. Unknown settings, render APIs, additional scenes and unsupported asset types retain their dependencies. Call `evidence` against the packed object lists. Verify live shaders, absence of redundant cubemaps, reduced motion, and both cold and cached play.

@@ -15,11 +15,19 @@
         "examples/image-optimization",
         "examples/performance-cases",
         "tests/test_webgl_size.py",
+        "tests/test_web_content.py",
         "tests/test_web_player.py",
         "tests/test_player_imports.py"
       ],
       "dependencies": [],
       "code_targets": [
+        {
+          "id": "preserve-webgl-content",
+          "file": "unity-performance-skill/scripts/web_content.py",
+          "symbol": "compare",
+          "anchor": "def compare(before, after):",
+          "summary": "Check one mixed-codec WebGL build against its approved content and replay first use."
+        },
         {
           "id": "compare-webgl-size",
           "file": "unity-performance-skill/scripts/webgl_size.py",
