@@ -14,7 +14,8 @@
         "unity-performance-skill",
         "examples/image-optimization",
         "examples/performance-cases",
-        "tests/test_webgl_size.py"
+        "tests/test_webgl_size.py",
+        "tests/test_web_player.py"
       ],
       "dependencies": [],
       "code_targets": [

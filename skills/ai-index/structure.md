@@ -5,3 +5,5 @@ The four [domains](../../SKILL.md) own their scripts, assets and guides together
 The shared Unity launcher, uGUI control reader, world sprite and UI templates and FlowSky2D are pinned public replay inputs. They have no Skill entries here. Their upstream source is Qin Unity. See [the input manifest](../../host-inputs.json). To refresh one, review the corresponding upstream commit, import that exact tracked file, record its SHA-256 and revision and rerun dependent cases. Keep Unity authoring policy in the host.
 
 The four `GUIDE.md` menus are read by the host’s installed `SKILL.md` entries. Only the top-level Qin Optimization Skill is a new user-facing name. This avoids duplicate domain identities when Codex scans the installation Cache.
+
+For small Unity WebGL releases, boot recovery, transfer selection, stripping and actual payload checks, use the [isolated player adapter](../../unity-performance-skill/references/web-player.md). The receiving game owns events, content and release authorization.
