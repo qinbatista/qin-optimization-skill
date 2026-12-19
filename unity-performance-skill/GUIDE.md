@@ -14,6 +14,8 @@ Choose [the target's package and acceptance procedure](references/platform-deliv
 
 For small Unity WebGL releases, boot recovery, transfer selection, stripping and actual payload checks, use the [isolated player adapter](references/web-player.md). The receiving game owns events, content and release authorization.
 
+For an empty WebGL build or a Built-in versus URP comparison, [measure the player floor](references/webgl-size.md#measure-a-webgl-player-floor) before estimating savings for a real receiver.
+
 For extreme WebGL compression with the same game, [preserve the shipped content](references/webgl-size.md#preserve-game-content). Replay both the transfer and game behavior before replacing a build.
 
 ## Integrate mobile frame pacing

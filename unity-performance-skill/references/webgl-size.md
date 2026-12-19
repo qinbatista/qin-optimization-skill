@@ -1,5 +1,13 @@
 # WebGL download size
 
+## Measure a WebGL player floor
+
+Use the [Unity 6.3 and 6.7 replay](../../examples/webgl-floor/README.md) for a requested lower bound. Start with an empty camera, then require a visible quad using the [single-pass shader](../../examples/webgl-floor/Flat.shader). For Canvas games include an actual uGUI Image. Compare like scenes, browser features, compiler settings, exception policy and response roles. Record any differences. Check the resolved package graph before attributing a reduction to the editor. Match a production game's UI, masking, effects and dynamic loads before considering a migration.
+
+- In URP check both the active Quality override and Graphics pipeline, all renderer assets and the live global stripping settings. A camera with post-processing disabled can still pull Film Grain textures. With no runtime use, compare `stripUnusedPostProcessingVariants` on and off, keep 2D stripping fixed and recount the packed textures. Never remove package assets in place.
+- Verify the actual Bee compile and link actions. On 6000.7.0f1 `DiskSizeLTO` selected `-Os`, while `DiskSizeMaxLTO` selected `-Oz`. On 6000.3.6f1 the ordinary LTO compile and link flags differed. Keep WebAssembly 2023 and exception support explicit. Reject any smaller player that only clears the camera, throws after startup or loses a required pass.
+- Only the isolated probes can assume empty shader lists, no reflection, stripped optional variants and no dynamic content. The [game comparison](#preserve-game-content) still requires the same functionality, motion, first use and error paths.
+
 ## Preserve game content
 
 For maximum compression, keep the approved game's content and quality fixed. Reuse the same import settings, resolution, texture blocks, mip chain, color space, audio, languages, animation, effects, frame policy and controls. Treat an explicit quality change as a separate comparison. Do not silently select a lower tier, disable an effect, replace skeletal motion with stills or defer mandatory assets to meet a target.

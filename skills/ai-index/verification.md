@@ -1,5 +1,7 @@
 # Verification
 
+For a [WebGL size floor](../../examples/webgl-floor/README.md), run `test_webgl_floor`, `test_web_player`, `test_web_content` and `test_site`. Build disposable probes with each pinned editor. Inspect the active render pipeline, compiler flags and packed assets. Validate all five HTTP responses from each ZIP and the 1280 × 720 clear, mesh or Canvas pixels. Keep these measurements separate from playable acceptance.
+
 For [WebGL network and CPU checks](../../unity-performance-skill/references/webgl-validation.md), run [test_webgl_checks](../../tests/test_webgl_checks.py) and the receiver's full browser replay. Verify the release digest, four combinations, separate fault groups and actual settlement. See the [measured example](../../examples/webgl-delivery/README.md).
 
 Use Python 3.11 or newer with [the reader dependencies](../../requirements.txt) and Node.js. From the receiving project's tagged run, invoke `python -B -m unittest discover -s "<checkout>/tests"`. For a single suite append `-p test_image_use.py` or another matching file name.

@@ -20,6 +20,8 @@
         "tests/test_local_bundles.py",
         "tests/test_player_imports.py",
         "examples/webgl-delivery",
+        "examples/webgl-floor",
+        "tests/test_webgl_floor.py",
         "tests/test_webgl_checks.py"
       ],
       "dependencies": [],

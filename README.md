@@ -1,12 +1,14 @@
 # Qin Optimization for Unity
 
-[Version 1.1.0](VERSION)
+[Version 1.2.0](VERSION)
 
 Git installations [check for updates](scripts/companion_update.py) on first Skill use each local day. Qin Unity and direct Skill use share one check. A new commit on the official `main` advances a clean checkout by fast-forward only. Unchanged or offline installations keep working locally. Set `QIN_SKILLS_OFFLINE=1` to skip checks.
 
 [Interactive comparisons](https://qinbatista.github.io/qin-optimization-skill/) · [Skill menu](SKILL.md) · [Qin Unity](https://github.com/qinbatista/qin-unity-skills) · [Verification](skills/ai-index/verification.md)
 
 One repository owns Unity optimization procedures, executable tools, the private review galleries, public measurements and their regression tests.
+
+[Compare empty, single-pass and Canvas WebGL players](examples/webgl-floor/README.md) across Unity 6.3 and 6.7, Built-in and URP. The example measures cold responses and replays the actual ZIP.
 
 | Area | Examples |
 | --- | --- |
