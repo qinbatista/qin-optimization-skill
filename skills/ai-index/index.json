@@ -348,6 +348,76 @@
           "symbol": "SheetProbe.webView:didFinishNavigation:",
           "anchor": "- (void)webView:(WKWebView *)view didFinishNavigation:(WKNavigation *)navigation {",
           "summary": "Check every card contains the complete image strip and caption without needing an external browser."
+        },
+        {
+          "id": "preview-template",
+          "file": "unity-game-assets-list-skill/scripts/player_gallery.py",
+          "symbol": "page_template",
+          "anchor": "def page_template(view):",
+          "summary": "Assemble the private preview with only package grids and all images as preview scopes."
+        },
+        {
+          "id": "size-header",
+          "file": "unity-game-assets-list-skill/assets/platform-review.html",
+          "symbol": "#total",
+          "anchor": "<button id=\"total\" aria-haspopup=\"dialog\">",
+          "summary": "Expose one button with a folder, right arrow and package."
+        },
+        {
+          "id": "preview-sizes",
+          "file": "unity-game-assets-list-skill/assets/platform-review.js",
+          "symbol": "sourceBytes",
+          "anchor": "const sourceBytes = sum(data.assets);",
+          "summary": "Count each admitted input once and sum final local plus remote files separately."
+        },
+        {
+          "id": "delivery-breakdown",
+          "file": "unity-game-assets-list-skill/assets/platform-review.js",
+          "symbol": "showFiles",
+          "anchor": "function showFiles(side) {",
+          "summary": "Display exact byte counts in the same order and preserve side-specific totals."
+        },
+        {
+          "id": "size-icons",
+          "file": "unity-game-assets-list-skill/assets/platform-review.css",
+          "symbol": "#total svg",
+          "anchor": "#total svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }",
+          "summary": "Keep source and output visually distinct on either side of the arrow."
+        },
+        {
+          "id": "preview-compact",
+          "file": "unity-game-assets-list-skill/assets/visual-review.css",
+          "symbol": "#total",
+          "anchor": "@media (max-width: 500px) {",
+          "summary": "Wrap the platform and both values below the tab buttons on narrow displays."
+        },
+        {
+          "id": "verify-card-sizes",
+          "file": "tests/test_asset_audit.py",
+          "symbol": "AssetAuditTests.test_platform_card_opens_native_pixels_with_a_collapsed_inspector",
+          "anchor": "def test_platform_card_opens_native_pixels_with_a_collapsed_inspector(self):",
+          "summary": "Verify one source with two different packed records shows the correct value in each card and on inspection."
+        },
+        {
+          "id": "private-review-guide",
+          "file": "unity-game-assets-list-skill/GUIDE.md",
+          "symbol": "Open asset review mode",
+          "anchor": "## Open asset review mode",
+          "summary": "Open the measured preview with both totals visible at every width."
+        },
+        {
+          "id": "read-preview-sizes",
+          "file": "unity-game-assets-list-skill/references/asset-audit.md",
+          "symbol": "Open asset review mode",
+          "anchor": "## Open asset review mode",
+          "summary": "Distinguish unique inputs, physical output files and per-asset records."
+        },
+        {
+          "id": "trace-placements",
+          "file": "unity-game-assets-list-skill/references/image-use.md",
+          "symbol": "Report UI sharing",
+          "anchor": "## Report UI sharing",
+          "summary": "Keep saved controls in trace data and use them as comparison evidence."
         }
       ],
       "features": [
@@ -394,6 +464,39 @@
               "cause": "Grid rows could shrink below the strip height in a bounded scroll pane.",
               "guard": "Size rows and cards to their maximum content and wrap the action text.",
               "check": "Measure the caption bottom against the card bottom for every row."
+            }
+          ]
+        },
+        {
+          "id": "preview-package-sizes",
+          "action": "Open Assets and read the Unity source and platform build sizes.",
+          "steps": [
+            "private-review-guide",
+            "read-preview-sizes",
+            "review-project",
+            "render-source-review",
+            "preview-template",
+            "asset-tabs",
+            "webgl-delivery",
+            "size-header",
+            "preview-sizes",
+            "size-icons",
+            "preview-compact",
+            "delivery-breakdown",
+            "exercise-visual-labels",
+            "test-grid",
+            "measure-cards",
+            "trace-placements",
+            "verify-card-sizes"
+          ],
+          "result": "Only packages and all images appear in the selector. Source bytes lead into the platform total and the file dialog preserves that order.",
+          "verify": "Run test_visual_review and test_asset_audit. Check both languages, legacy binding links, an unmeasured build and the two delivery columns.",
+          "pitfalls": [
+            {
+              "symptom": "Bindings appear as a third asset set and the unlabeled totals reverse or lose a value on phones.",
+              "cause": "The page registered saved control evidence as a scope and reused the packed-first card layout with the source hidden on phones.",
+              "guard": "Restrict preview modes to library and images. Keep bindings in comparison details and show folder, input, arrow, package and build in order.",
+              "check": "Exercise a snapshot with bindings and assert both scope values and the distinct source and delivery totals. Measure all three icons and both numbers at 320, 390 and 950 pixels."
             }
           ]
         }

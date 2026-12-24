@@ -471,9 +471,10 @@ for (const [side, size] of [["site", "487 KB"], ["remote", "211 KB"]]) {
   assert.deepEqual([image.src, image.width, image.height], ["native", 1988, 1524]);
   assert.equal(details.hidden, true);
   const [,stats,actions] = footer.children;
-  const [platform,packed,source,dimensions] = stats.children;
-  assert.deepEqual([platform.textContent, packed.children.at(-1), source.children.at(-1), dimensions.textContent],
-                   ["WebGL", size, "4.19 MB", "1988×1524 px"]);
+  const [source,arrow,platform,packed,dimensions] = stats.children;
+  assert.deepEqual([source.children.at(-1), arrow.textContent, platform.textContent, packed.children.at(-1),
+                    dimensions.textContent], ["4.19 MB", "→", "WebGL", size, "1988×1524 px"]);
+  assert.deepEqual(card.children[0].children.map(el => el.textContent), ["4.19MB", "→", size.replace(" ", "")]);
   actions.children.at(-2).onclick();
   assert.equal(details.hidden, false);
   assert.equal(picture.hidden, true);
@@ -572,13 +573,14 @@ for (const id of ["site", "remote"])
         _, view = read_review(review, self.project, expected=expected)
         self.assertEqual(len(view["assets"]), 3)
         html = (review / "index.html").read_text(encoding="utf-8")
-        for marker in ('id="platform"', 'id="site"', 'id="remote"', '｜'):
+        for marker in ('id="platform"', 'id="site"', 'id="remote"', 'id="source-size"', 'id="build-size"'):
             self.assertIn(marker, html)
         self.assertEqual(html.count('role="tab"'), 2)
         self.assertEqual(html.count('role="tabpanel"'), 2)
         self.assertIn('id="preview-scope"', html)
         self.assertNotIn('type="search"', html.split('<main id="library">')[1].split('</main>')[0])
-        self.assertIn('id="sharing-query"', html.split('</main>')[1])
+        self.assertNotIn('id="sharing"', html)
+        self.assertNotIn('id="sharing-query"', html)
         self.assertEqual(view["uiSharing"]["schema"], "unity-ui-sharing/1")
         for obsolete in ('id="asset-categories"', "createTransferControls"):
             self.assertNotIn(obsolete, html)

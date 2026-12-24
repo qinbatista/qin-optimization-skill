@@ -165,8 +165,11 @@ class VisualReviewTests(unittest.TestCase):
         art = dict(schema=visual_review.SCHEMA, counts=dict(images=4), sources=members, proposals=[group] * 36)
         for locale, width, height in (("zh", 950, 968), ("zh", 390, 844), ("en", 320, 568)):
             with self.subTest(locale=locale, width=width):
-                view = dict(platformReview=True, assets=[], scenes=[], visualReview=art, title="Fixture",
-                            target="WebGL", locale=locale)
+                asset = dict(members[0], bytes=70_770_000, includedBy=["resources"])
+                build = dict(files=[dict(name="local", location="site", bytes=10_340_000),
+                                    dict(name="remote", location="remote", bytes=12_290_000)])
+                view = dict(platformReview=True, assets=[asset], scenes=[], visualReview=art, title="Fixture",
+                            target="WebGL", locale=locale, webgl=build)
                 html = page_template(view).replace("<script>", '<script>location.hash="plan";', 1)
                 page = self.root / "fixture.html"
                 page.write_text(html, encoding="utf-8")

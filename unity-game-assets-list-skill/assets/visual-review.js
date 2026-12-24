@@ -423,5 +423,5 @@ if (hasVisual) {
     render(plan);
   };
 }
-// Both optional readers have now registered. Missing or invalid data falls back to the package pane.
+// Missing visual review data falls back to the package pane.
 showPage();

@@ -32,7 +32,14 @@ button:focus-visible, select:focus-visible { outline: 2px solid #8fb9ff; outline
 .pair { justify-content: center; gap: 3px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .pair b, .heading strong { color: var(--green); font-weight: 700; }
 .pair i { font-style: normal; color: #95a6bcb0; font-weight: 400; }
-#total { font-weight: 550; font-size: 16px; gap: 6px; padding: 4px 0; }
+#total, #total > span { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+#total { font-size: 16px; font-variant-numeric: tabular-nums; gap: 11px; padding: 5px 0; border-radius: 6px; }
+#total svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+#total .size-arrow { color: var(--muted); stroke-width: 2.2; }
+#total > span > span { font-size: .81em; font-weight: 600; }
+.size-source { color: #acd1ff; }
+.size-source strong { color: var(--ink); }
+.size-build { color: var(--green); }
 main { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); min-height: 0; flex: 1; }
 section { display: flex; flex-direction: column; min-height: 0; }
 section + section { border-left: 1px solid #ffffff24; }
@@ -103,9 +110,8 @@ dialog.asset {
   font-size: 13px;
 }
 .filename { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.stats { color: var(--muted); font-variant-numeric: tabular-nums; overflow-x: auto; }
+.stats { color: var(--muted); font-variant-numeric: tabular-nums; overflow-x: auto; gap: 8px; }
 .stats b { color: var(--green); font-weight: 600; }
-.stats > * + * { margin-left: 10px; padding-left: 10px; border-left: 1px solid #ffffff30; }
 .asset-actions { margin-left: auto; gap: 3px; }
 .asset-actions button {
   height: 34px;
@@ -119,12 +125,12 @@ dialog.asset {
 @container (max-width: 825px) {
   .filename { display: none; }
   .asset-bar { padding-inline: 8px; gap: 6px; }
-  .stats > * + * { margin-left: 6px; padding-left: 6px; }
+  .stats { gap: 6px; }
 }
 @container (max-width: 480px) {
   .asset-bar { font-size: 12px; }
   .stats .prefix { display: none; }
-  .stats > * + * { margin-left: 4px; padding-left: 4px; }
+  .stats { gap: 4px; }
   .asset-actions { gap: 1px; }
 }
 dl { display: grid; grid-template-columns: minmax(76px,auto) minmax(0,1fr); gap: 11px 15px; margin: 0; }
@@ -136,5 +142,6 @@ dd button { color: var(--green); padding: 1px 8px 3px 0; max-width: 100%; overfl
   .heading { padding: 8px 6px; gap: 5px; font-size: 13px; }
   header { padding: 7px; gap: 8px; }
   #platform { min-width: 88px; padding-inline: 7px; }
-  #total { font-size: 14px; gap: 3px; }
+  #total { font-size: 14px; gap: 7px; }
+  #total > span { gap: 4px; }
 }

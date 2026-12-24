@@ -9,8 +9,7 @@ const scenes = [...data.scenes, ...(data.addressableScenes ?? [])];
 const assets = new Map(data.assets.map(a => [a.path, a]));
 const dialog = el("details");
 const hasVisual = data.visualReview?.schema === "unity-visual-review/1";
-const hasBindings = data.uiSharing?.schema === "unity-ui-sharing/1";
-let previewSize, sharingAction, suggestionAction, showBindings, showVisual, searchImages;
+let previewSize, suggestionAction, showVisual, searchImages;
 const sourceName = a => a.path.split("/").at(-1);
 const sum = rows => rows.reduce((n, a) => n + a.bytes, 0);
 const size = (n, compact = false) => {
@@ -45,9 +44,6 @@ function node(tag, cls, text) {
   if (cls) e.className = cls;
   if (text != null) e.textContent = text;
   return e;
-}
-function pair(parent, packed, source, compact = false) {
-  parent.append(node("b", "", size(packed, compact)), node("i", "", "｜"), node("span", "", size(source, compact)));
 }
 function open(title) {
   previewSize?.disconnect();
@@ -93,7 +89,7 @@ function assetView(a, side) {
   const sourceLabel = node("span");
   sourceLabel.append(node("span", "prefix", tr("Source ", "原文件 ")), size(a.bytes));
   sourceLabel.title = exact(a.bytes);
-  stats.append(node("span", "", data.target), amountLabel, sourceLabel);
+  stats.append(sourceLabel, node("span", "", "→"), node("span", "", data.target), amountLabel);
   if (w && h) stats.append(node("span", "", w + "×" + h + " px"));
 
   if (a.fullImage || a.preview) {
@@ -133,10 +129,8 @@ function assetView(a, side) {
     info.setAttribute("aria-expanded", String(!fields.hidden));
   });
   info.setAttribute("aria-expanded", "false");
-  const sharing = sharingAction?.(a.path);
   const suggestions = suggestionAction?.(a.path);
   if (suggestions) actions.append(suggestions);
-  if (sharing) actions.append(sharing);
   actions.append(info, tool("×", tr("Close", "关闭"), () => dialog.close()));
   bar.append(filename, stats, actions);
   fields.before(picture);
@@ -146,16 +140,17 @@ function assetView(a, side) {
 function showFiles(side) {
   const list = files.filter(f => !side || f.location === side);
   const line = open(side ? sideName(side) : data.target);
-  line(tr("Build files", "发布文件"), delivery ? exact(sum(list)) : tr("Unmeasured", "未测量"));
-  if (!side) line(tr("Unity sources", "Unity 原文件"), exact(sum(data.assets)));
+  if (!side) line(tr("Unity source assets", "工程源素材"), exact(sourceBytes));
+  line(side ? tr("Build files", "发布文件") : tr("Build files (local + remote)", "平台发布文件（本地 + 远程）"),
+    delivery ? exact(sum(list)) : tr("Unmeasured", "未测量"));
   for (const f of list.sort((a, b) => b.bytes - a.bytes)) line(size(f.bytes), f.name);
 }
 function inspect(a, side) {
   const line = open(sourceName(a));
   line(tr("Delivery", "交付位置"), sideName(side));
   line(tr("Source", "素材来源"), route(a));
-  line(tr("Packed", "平台包内"), exact(amount(a, side)));
   line(tr("Unity source", "Unity 原文件"), exact(a.bytes));
+  line(tr("Packed", "平台包内"), exact(amount(a, side)));
   if (a.dimensions) line(tr("Dimensions", "原图尺寸"), a.dimensions.join(" × ") + " px");
   line(tr("Path", "文件路径"), a.path);
   if (a.sceneIndices?.length) line(tr("Scenes", "场景"), a.sceneIndices.map(i => scenes[i]).join("\n"));
@@ -179,7 +174,7 @@ function inspect(a, side) {
 function card(a, side) {
   const button = node("button", "card");
   const cost = node("span", "pair");
-  pair(cost, amount(a, side), a.bytes, true);
+  cost.append(node("span", "", size(a.bytes, true)), node("i", "", "→"), node("b", "", size(amount(a, side), true)));
   const art = node("span", "art");
   if (a.preview) {
     const img = node("img");
@@ -192,8 +187,8 @@ function card(a, side) {
     art.append(node("span", "file", (sourceName(a).split(".").at(-1) || a.type).slice(0, 10).toUpperCase()));
   }
   button.append(cost, art, node("span", "name", sourceName(a)));
-  const title = [sourceName(a), sideName(side), route(a), tr("Packed", "包内") + " " + size(amount(a, side)),
-    tr("Unity source", "Unity 原文件") + " " + size(a.bytes)];
+  const title = [sourceName(a), sideName(side), route(a), tr("Unity source", "Unity 原文件") + " " + size(a.bytes),
+    tr("Packed", "包内") + " " + size(amount(a, side))];
   button.title = title.join(" · ") + "\n" + a.path;
   button.setAttribute("aria-label", title.join(" · "));
   button.onclick = () => inspect(a, side);
@@ -204,9 +199,18 @@ document.documentElement.lang = zh ? "zh-CN" : "en";
 document.title = data.title + " · " + data.target;
 el("platform").setAttribute("aria-label", tr("Platform", "平台"));
 el("platform").add(new Option(data.target, data.target));
-pair(el("total"), delivery ? sum(files) : null, sum(data.assets));
-el("total").title = tr("Build output ｜ Unity source files", "实际发布大小 ｜ Unity 原文件总大小");
-el("total").onclick = () => showFiles();
+const sourceBytes = sum(data.assets);
+const buildBytes = delivery ? sum(files) : null;
+const total = el("total");
+el("source-label").textContent = tr("Project", "工程素材");
+el("build-label").textContent = tr("Build", "平台包");
+el("source-size").textContent = size(sourceBytes);
+el("build-size").textContent = size(buildBytes);
+total.title = tr("Unity sources in this build", "参与构建的工程源素材") + " " + exact(sourceBytes)
+  + " → " + data.target + tr(" build files (local + remote)", " 发布文件（本地 + 远程）") + " "
+  + (delivery ? exact(buildBytes) : tr("Unmeasured", "未测量"));
+total.setAttribute("aria-label", total.title);
+total.onclick = () => showFiles();
 el("close").setAttribute("aria-label", tr("Close", "关闭"));
 el("close").onclick = () => dialog.close();
 dialog.onclose = () => {
@@ -253,12 +257,11 @@ for (const side of ["site", "remote"]) {
   searchPackages.push(search);
 }
 
-// Keep package membership, source images and saved bindings under one preview tab.
+// Keep package membership and all source images under one preview tab.
 const menu = el("review-modes"), scope = el("preview-scope");
 const previewQuery = el("preview-query");
 const previews = new Map([["library", tr("Local / Remote", "本地 / 远程")]]);
 if (hasVisual) previews.set("images", tr("All images", "全部图片") + "  " + data.visualReview.counts.images);
-if (hasBindings) previews.set("ui", tr("UI bindings", "UI 引用"));
 for (const [value, name] of previews) scope.add(new Option(name, value));
 scope.hidden = previews.size === 1;
 scope.setAttribute("aria-label", tr("Preview scope", "预览范围"));
@@ -293,10 +296,7 @@ function showPage() {
   scope.value = previewMode;
   el("library").hidden = previewMode !== "library";
   el("images").hidden = el("image-filters").hidden = previewMode !== "images";
-  el("sharing").hidden = previewMode !== "ui";
-  previewQuery.hidden = previewMode === "ui";
   previewQuery.value = previewTerms[previewMode] || "";
-  if (previewMode === "ui") showBindings();
   if (previewMode === "images") showVisual(previewMode);
 }
 el("library-mode").onclick = () => navigate(previewMode);

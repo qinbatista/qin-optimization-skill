@@ -8,7 +8,7 @@ function exercise(input, directory, initialHash = "") {
   const fields = {}, listeners = [];
   function make(tag) {
     return {tag, children: [], value: "", classList: {add() {}, toggle() {}},
-      style: {setProperty() {}}, add() {}, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, focus() {},
+      style: {setProperty() {}}, add(option) { this.children.push(option); }, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, focus() {},
       append(...items) { this.children.push(...items); },
       prepend(child) { this.children.unshift(child); },
       replaceChildren(...items) { this.children = items; },
@@ -23,10 +23,10 @@ function exercise(input, directory, initialHash = "") {
   const doc = {documentElement: {}, createElement: make, getElementById: id => fields[id]};
   const location = {hash: initialHash};
   const window = {addEventListener(event, fn) { if (event === "hashchange") listeners.push(fn); }};
-  const scripts = ["platform-review", "ui-sharing", "visual-review"]
+  const scripts = ["platform-review", "visual-review"]
     .map(name => fs.readFileSync(path.join(directory, name + ".js"), "utf8")).join("\n");
   doc.getElementById("data").textContent = JSON.stringify(input);
-  vm.runInNewContext(scripts, {document: doc, Option: class {}, window, location});
+  vm.runInNewContext(scripts, {document: doc, Option: class { constructor(text, value) { this.value = value; } }, window, location});
   const change = action => {
     action();
     location.hash = "#" + location.hash.replace(/^#/, "");
@@ -43,6 +43,11 @@ function exercise(input, directory, initialHash = "") {
   const type = (field, text) => { field.value = text; field.oninput(); };
   const selected = mode => fields[mode + "-mode"].attrs["aria-selected"] === "true";
   const active = key => fields["preview-scope"].value === key && selected("library");
+  const options = fields["preview-scope"].children.map(option => option.value);
+  assert.deepEqual(options, input.visualReview ? ["library", "images"] : ["library"]);
+  assert.equal(fields.sharing, undefined);
+  assert.match(fields.total.attrs["aria-label"], / → /);
+  if (!input.webgl) assert.equal(fields["build-size"].textContent, "—");
   if (!input.visualReview) {
     assert.ok(active("library"));
     assert.equal(fields["review-modes"].hidden, true);
@@ -134,14 +139,14 @@ function exercise(input, directory, initialHash = "") {
   assert.equal(location.hash, "#plan");
   assert.equal(search.value, first.members[0].path);
   go("library");
-  if (input.uiSharing) {
-    preview("ui");
-    assert.equal(fields.sharing.hidden, false);
-    assert.ok(active("ui"));
-  }
-  preview("library");
+  change(() => { location.hash = "#ui"; });
+  assert.ok(active("library"));
   assert.equal(fields.library.hidden, false);
   assert.equal(previewQuery.value, "");
+  fields.total.onclick();
+  assert.equal(fields.details.open, true);
+  fields.details.close();
+  return fields;
 }
 
 if (require.main === module) {
@@ -162,7 +167,16 @@ if (require.main === module) {
           {kind: "particles", method: "vfx", members: [parts[3]], frames: []}
         ]}
     };
-    exercise(input, process.argv[2]);
+    const webgl = {files: [
+      {name: "app", location: "site", bytes: 41}, {name: "bundle", location: "remote", bytes: 32}
+    ]};
+    const rendered = exercise({...input, webgl}, process.argv[2]);
+    assert.equal(rendered["source-size"].textContent, "400 B");
+    assert.equal(rendered["build-size"].textContent, "73 B");
+    const summary = rendered.body.children[0].children;
+    assert.match(summary[1].children[0], /^400 B/);
+    assert.match(summary[3].children[0], /^73 B/);
+    exercise(input, process.argv[2], "#ui");
     exercise({...input, uiSharing: null}, process.argv[2], "#clusters");
     exercise({...input, visualReview: null}, process.argv[2], "#plan");
   }

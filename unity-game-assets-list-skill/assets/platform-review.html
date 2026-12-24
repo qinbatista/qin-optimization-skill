@@ -21,7 +21,17 @@
       </button>
     </nav>
     <select id="platform"></select>
-    <button id="total" class="pair" aria-haspopup="dialog"></button>
+    <button id="total" aria-haspopup="dialog">
+      <span class="size-source">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 7V5a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 9h20"/></svg>
+        <span id="source-label"></span><strong id="source-size"></strong>
+      </span>
+      <svg class="size-arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg>
+      <span class="size-build">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></svg>
+        <span id="build-label"></span><strong id="build-size"></strong>
+      </span>
+    </button>
   </header>
   <div id="preview-panel" role="tabpanel" aria-labelledby="library-mode" class="review-panel">
     <div class="gallery-toolbar">
@@ -40,17 +50,6 @@
       </section>
     </main>
     <div id="images" class="review-grid" tabindex="0" hidden></div>
-    <div id="sharing" hidden>
-      <div class="sharing-tools">
-        <div id="sharing-tabs"></div>
-        <select id="sharing-owner"></select>
-        <input type="search" id="sharing-query" autocomplete="off">
-      </div>
-      <div class="sharing-work">
-        <div id="sharing-list"></div>
-        <div id="sharing-info"></div>
-      </div>
-    </div>
   </div>
   <div id="plan-panel" role="tabpanel" aria-labelledby="plan-mode" class="review-panel" hidden>
     <div class="gallery-toolbar">

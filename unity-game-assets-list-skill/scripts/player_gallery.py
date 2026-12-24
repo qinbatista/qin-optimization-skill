@@ -244,14 +244,14 @@ def page_template(view):
         return (ART / name).read_text(encoding="utf-8")
 
     platform = view.get("platformReview")
-    scripts = ["platform-review.js", "ui-sharing.js", "visual-review.js"] if platform else ["player-assets.js", "scene-toolbar.js"]
+    scripts = ["platform-review.js", "visual-review.js"] if platform else ["player-assets.js", "scene-toolbar.js"]
     if not (view.get("sceneOnly") or view.get("platformReview")):
         scripts.extend(["package-members.js", "project-browser.js"])
     # Only complete scene reviews are eligible for a read-only link from a game folder.
     ready = view.get("platformReview") and view.get("assets") and (view.get("scenes") or view.get("addressableScenes"))
     marker = '<meta name="qin-unity-scene-review" content="1">' if ready else ""
     slots = {
-        "/*__GALLERY_CSS__*/": read("platform-review.css") + "\n" + read("ui-sharing.css") + "\n" + read("visual-review.css") if platform else read("gallery.css") + "\n" + read("project-browser.css"),
+        "/*__GALLERY_CSS__*/": read("platform-review.css") + "\n" + read("visual-review.css") if platform else read("gallery.css") + "\n" + read("project-browser.css"),
         "/*__PLAYER_ASSET_JS__*/": "\n".join(read(name) for name in scripts),
         "__PLAYER_ASSET_JSON__": json_script(view),
         "<head>": "<head>" + marker + """
