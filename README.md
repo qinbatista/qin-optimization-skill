@@ -1,6 +1,8 @@
 # Qin Optimization for Unity
 
-[Version 1.10.0](VERSION)
+[Version 1.11.0](VERSION)
+
+[Open the UnityCar lighting lab](https://qinbatista.github.io/qin-optimization-skill/examples/car-lighting/) to compare 46 captured presets. Scrub the same camera pose, check the inputs and reasoning for each pair and open the calculations behind the measured costs. The [local entry](examples/car-lighting/index.html) uses the same public clips over the network.
 
 [Automatic sprite atlas trials](unity-performance-skill/references/draw-calls.md#optimize-sprite-atlases) cover even a single icon or a plain player build. Replay the [WebGL badge board](examples/draw-calls/sprites/README.md) with its generated inputs.
 

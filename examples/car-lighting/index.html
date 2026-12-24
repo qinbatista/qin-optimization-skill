@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="拖动同机位的 UnityCar 实录，逐项拆解光源、阴影、烘焙、渲染路径和反射，查看 46 组 M4 性能数据的计算过程。">
+  <title>光照实验室 · UnityCar | Qin</title>
+  <link rel="icon" href="../../site/mark.svg">
+  <link rel="stylesheet" href="../../site/lighting/style.css">
+  <script defer src="../../site/lighting/data.js"></script>
+  <script defer src="../../site/lighting/lessons.js"></script>
+  <script defer src="../../site/lighting/player.js"></script>
+  <script defer src="../../site/lighting/app.js"></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+  <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="aperture" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.75"/><path d="m7 3.5 5 8.5h9.5M2.5 12H12l5 8.5M7 20.5l10-17"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.2 2.2m11.2 11.2 2.2 2.2M4.2 19.8l2.2-2.2M17.6 6.4l2.2-2.2"/></symbol>
+  <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5ZM3 7l9 5 9-5m-9 5v10"/></symbol>
+  <symbol id="layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5"/></symbol>
+  <symbol id="reflect" viewBox="0 0 24 24"><path d="M2 12h20M6 9l6-7 6 7m-12 6 6 7 6-7"/></symbol>
+  <symbol id="screen" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 22h8m-4-4v4M3 15l5-5 4 3 6-6 4 4"/></symbol>
+  <symbol id="list" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.4M3 12h.4M3 19h.4"/></symbol>
+  <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 10v6m0-10v.6"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path class="solid" d="M6 3 21 12 6 21Z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 4v16m8-16v16" stroke-width="4"/></symbol>
+  <symbol id="compare" viewBox="0 0 24 24"><path d="M12 2v20M9 5H3v14h6m6-14h6v14h-6"/></symbol>
+  <symbol id="bars" viewBox="0 0 24 24"><path d="M4 19v-6m8 6V5m8 14V9" stroke-width="3"/></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="math" viewBox="0 0 24 24"><path d="M20 4c-5-3-6 2-7 8s-2 11-7 8m0-10h12"/></symbol>
+  <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M2 12h4m12 0h4M12 2v4m0 12v4"/><circle cx="12" cy="12" r="2"/></symbol>
+</svg>
+<header>
+  <div class="wrap mast">
+    <a class="brand" href="../../index.html" aria-label="返回 Qin 优化案例"><img src="../../site/mark.svg" alt="">Qin</a>
+    <h1>光照实验室</h1>
+    <div class="end">
+      <button id="method" aria-label="测量方法"><svg><use href="#info"/></svg><span>测量方法</span></button>
+      <button id="catalog"><svg><use href="#list"/></svg>实验目录 <b>46</b></button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <noscript>请开启 JavaScript 或查看<a href="https://github.com/qinbatista/UnityLightingSystem/tree/master/LightingBench">UnityCar 实录</a>。</noscript>
+  <nav id="topics" aria-label="实验章节"></nav>
+  <div class="workbench">
+    <section aria-label="画面对照" class="player" id="player">
+      <div class="screen" id="stage">
+        <div id="sceneB" class="scene"></div><div id="sceneA" class="scene"></div>
+        <div class="tag tagA"><b>A</b><span id="nameA"></span></div>
+        <div class="tag tagB"><b>B</b><span id="nameB"></span></div>
+        <div id="line"><span><svg viewBox="0 0 24 24"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6"/></svg></span></div>
+        <input id="split" type="range" min="0" max="100" value="42" aria-label="左右拖动分界线，调整 A 的显示比例">
+        <div id="message" role="status"></div>
+      </div>
+      <div class="transport">
+        <button id="playback" aria-label="播放同机位录像" title="播放同机位录像"><svg><use href="#play"/></svg></button>
+        <input id="timeline" type="range" min="0" max="47" value="0" aria-label="录像帧">
+        <span id="time">0:00 / 0:03</span>
+        <div class="modes" role="group" aria-label="查看方式">
+          <button data-view="a" aria-label="只看 A">A</button>
+          <button data-view="split" aria-label="分屏对比" aria-pressed="true"><svg><use href="#compare"/></svg></button>
+          <button data-view="b" aria-label="只看 B">B</button>
+        </div>
+        <button id="expand" aria-label="全屏对比" title="全屏对比"><svg><use href="#expand"/></svg></button>
+      </div>
+    </section>
+    <article aria-labelledby="lesson" id="guide">
+      <div class="stepper">
+        <span class="serial" id="number"></span>
+        <div class="end">
+          <button id="previous" aria-label="上一项"><svg class="reverse"><use href="#next"/></svg></button>
+          <button id="forward" aria-label="下一项"><svg><use href="#next"/></svg></button>
+        </div>
+      </div>
+      <h2 id="lesson" aria-live="polite"></h2>
+      <p id="focus"></p>
+      <div class="breakdown">
+        <section><h3><svg><use href="#layers"/></svg>用到什么</h3><p id="input"></p></section>
+        <section><h3><svg><use href="#math"/></svg>怎么算</h3><p id="mathText"></p><p id="formula"></p></section>
+        <section><h3><svg><use href="#target"/></svg>怎么选</h3><p id="tip"></p></section>
+      </div>
+      <button id="follow"><span></span><svg><use href="#arrow"/></svg></button>
+    </article>
+    <section class="performance" aria-labelledby="performanceTitle">
+      <div class="sectionTitle"><h2 id="performanceTitle">实测开销</h2>
+        <span class="machine">M4 · Metal · 720p · 不限帧</span>
+        <button id="details">计算明细<svg><use href="#next"/></svg></button>
+      </div>
+      <div id="metrics"></div>
+    </section>
+  </div>
+  <section class="chapter" aria-labelledby="chapterName">
+    <div class="sectionTitle"><h2 id="chapterName"></h2><span id="chapterCount"></span></div>
+    <div id="gallery"></div>
+  </section>
+  <footer><span>UnityCar · Unity 6.7 / URP 17.7 · Mac 离屏实测</span><a href="../../index.html">全部优化案例</a><a id="source" target="_blank" rel="noopener">原始数据 ↗</a></footer>
+</main>
+<dialog id="library" aria-labelledby="libraryTitle">
+  <div class="dialogTitle"><h2 id="libraryTitle">实验目录</h2><button aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+  <div id="directory"></div>
+</dialog>
+<dialog id="numbers" aria-labelledby="sheetTitle">
+  <div class="dialogTitle"><h2 id="sheetTitle">数据怎么算</h2><button aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+  <div class="sheet">
+    <p id="pair"></p>
+    <div id="choices" role="group" aria-label="计算指标"></div>
+    <section id="worked" aria-live="polite"></section>
+    <h3>采样方法</h3>
+    <p>Apple M4，Metal，1280 × 720 离屏渲染。每个方案单独启动 Unity Player，预热 144 帧，测 3 轮各 480 帧。计时结束才沿同一条轨迹录制 48 帧，以 16 FPS 回放。</p>
+    <p>旧工程缺少 ProjectSettings，原车在 Unity 6.7 下重建并重新烘焙。车辆静止，镜头移动。计时不含游戏逻辑、场景加载或首次探针捕获。小幅差异应在目标设备复测。</p>
+    <h3>实际运行设置</h3>
+    <table><thead><tr><th>参数</th><th>A</th><th>B</th></tr></thead><tbody id="states"></tbody></table>
+    <div class="links"><a id="windows" target="_blank" rel="noopener">采样数据 ↗</a><a id="samples" target="_blank" rel="noopener">逐帧记录 ↗</a><a id="results" target="_blank" rel="noopener">测试报告 ↗</a><a id="rig" target="_blank" rel="noopener">场景代码 ↗</a></div>
+  </div>
+</dialog>
+</body>
+</html>

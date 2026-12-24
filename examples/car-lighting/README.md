@@ -1,6 +1,10 @@
 # Car lighting in Unity 6.7
 
-The [car demo](https://github.com/qinbatista/UnityLightingSystem/tree/master/LightingBench) keeps the game assets, [46 recorded comparisons](https://github.com/qinbatista/UnityLightingSystem/tree/master/LightingBench/Results), Player code, raw frame windows and repeatable build together. The public viewer uses this one pair to separate supersampling cost from lighting cost. For any production game, repeat the decision on its own target and scene.
+The [lighting lab](https://qinbatista.github.io/qin-optimization-skill/examples/car-lighting/) uses [46 recorded setups](https://github.com/qinbatista/UnityLightingSystem/tree/e059a0dbd1cbde1c7187f5e2e9b761a9d377fbd0/LightingBench/Results). Drag the split, play both clips or scrub to one camera pose. Select a cost to inspect the calculation, samples and runtime settings. The [local page](index.html) uses the same network recordings. Only the two scale reference images are bundled.
+
+Start with the showroom, then compare [scale alone](https://qinbatista.github.io/qin-optimization-skill/examples/car-lighting/#case=native) and [styling at equal scale](https://qinbatista.github.io/qin-optimization-skill/examples/car-lighting/#case=grade). The latter pairs two existing runs, `balanced` and `showroom`. It measures the lights and grading together. The main viewer retains the scale comparison below. Repeat decisions on the target device and scene.
+
+To check the site, use the linked revision's `data.json` and `evidence.zip` in one directory. Run `python3 -B <checkout>/unity-performance-skill/scripts/lighting_site.py <results-directory> --check`. The [exporter](../../unity-performance-skill/scripts/lighting_site.py) pins the public report, matches states and images, and recomputes the three windows per setup. Omit `--check` to rebuild [data.js](../../site/lighting/data.js) from these inputs. Review the [lesson pairs](../../site/lighting/lessons.js) and recording revision together before replacing the dataset.
 
 ## Replay the car
 

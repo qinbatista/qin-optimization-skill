@@ -24,6 +24,8 @@ Use Python 3.11 or newer with [the reader dependencies](../../requirements.txt) 
 
 For **3D lighting** select the lighting comparison in [cases.js](../../site/cases.js). [showCase](../../site/app.js) must switch both 1280×720 views and the ms unit together. Use [test_site](../../tests/test_site.py) to recompute intervals from the six published windows. Return to the first case and check bytes. The [recording verifier](../../unity-performance-skill/scripts/lighting_results.py) has separate [missing counter, stale material and frame count tests](../../tests/test_lighting_results.py).
 
+For the [lighting lab](../../examples/car-lighting/README.md), run `test_site`, `test_lighting_results` and the documented `lighting_site.py` check against the pinned report and archive. Check both entry links, all lesson titles, comparison drag, playback, paused seeking and calculation details at phone and desktop widths. The equal-scale lesson must hold render scale, path, AO and probe constant. Distinguish the 16 FPS clip from measured throughput.
+
 For a new result use the domain replay in [the task menu](../../SKILL.md) and keep independent original and candidate outputs. Distinguish source bytes, native texture memory, isolated bundle size and complete player bytes. A static routing test cannot establish visual fidelity or device savings.
 
 See [the native replay procedures](../../tests/native-replays.md) for asset probes, mobile pacing, graphic sizing and archive comparisons.

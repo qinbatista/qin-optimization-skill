@@ -29,7 +29,8 @@ class LightingResults(unittest.TestCase):
         windows = [dict(round=0,frames=2,startUnixMs=30,endUnixMs=50,elapsedMs=20,processCpuMs=30)]
         gpu = [dict(unixMs=ms,devicePct=value) for ms,value in [(29,99),(30,40),(49,60),(50,99)]]
         data = dict(frames=2,fps=100,p95=10,cpuPct=150,gpuPct=50,gpuMs=4,rss=200,gpuSamples=2,gpuFrames=1)
-        verify_rounds(data,windows,frames,gpu,2,1)
+        totals = verify_rounds(data,windows,frames,gpu,2,1)
+        self.assertEqual(totals, dict(gpuTotal=4,loadTotal=100,rssTotal=400,rssSamples=2))
         verify_rounds(dict(data,gpuPct=None,gpuSamples=0),windows,frames,[],2,1)
         for bad in [dict(data,fps=120),dict(data,gpuPct=90),dict(data,gpuFrames=2)]:
             with self.assertRaises(ValueError):

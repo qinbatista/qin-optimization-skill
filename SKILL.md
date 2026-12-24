@@ -1,6 +1,6 @@
 ---
 name: qin-optimization-skill
-description: Automatically check sprite atlases when adding icons or packaging 2D/UI images. Optimize Unity art by default for 极限优化, 素材优化, 再优化 and single-image imports or edits. Review Draw Call, DrawCall, SetPass, 合批, runtime costs and package size. Open the Unity optimization examples or a private game review. Route texture, UI reuse, effects, frame animation, mobile, CPU, GPU, WebGL, asset lifetime and Data Saver work to verified procedures.
+description: Automatically check sprite atlases when adding icons or packaging 2D/UI images. Optimize Unity art by default for 极限优化, 素材优化, 再优化 and single-image imports or edits. Review Draw Call, DrawCall, SetPass, 合批, runtime costs and package size. Open the UnityCar lighting lab for 3D lighting examples, rendering calculations and comparisons. Open the Unity optimization examples or a private game review. Route texture, UI reuse, effects, frame animation, mobile, CPU, GPU, WebGL, asset lifetime and Data Saver work to verified procedures.
 ---
 
 # Qin Optimization
@@ -16,6 +16,8 @@ For small Unity WebGL releases, boot recovery, transfer selection, stripping and
 For the smallest content-preserving WebGL player, use [the lossless delivery checks](unity-performance-skill/references/webgl-size.md#preserve-game-content) before changing artwork or tier settings.
 
 ## Choose an operation
+
+For a lighting demo, the UnityCar showroom, or a question about what each lighting calculation uses, open the [3D lighting lab](https://qinbatista.github.io/qin-optimization-skill/examples/car-lighting/). The [local page](examples/car-lighting/index.html) also works with the pinned public recordings. Start with the split view, then use [equal-scale lighting](https://qinbatista.github.io/qin-optimization-skill/examples/car-lighting/#case=grade) to separate styling from supersampling. Select a metric to see the inputs, calculation and measurement limits. Keep new game measurements with the receiving project.
 
 Whenever a task adds, edits or packages 2D/UI images, automatically [optimize sprite atlases](unity-performance-skill/references/draw-calls.md#optimize-sprite-atlases). Check inputs on a plain WebGL build. Skip code-only work. Keep read-only work advisory.
 

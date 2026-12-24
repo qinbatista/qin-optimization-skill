@@ -186,6 +186,13 @@
           "summary": "Verify missing, repeated and out-of-window GPU samples."
         },
         {
+          "id": "lighting-export",
+          "file": "unity-performance-skill/scripts/lighting_site.py",
+          "symbol": "extract",
+          "anchor": "def extract(report):",
+          "summary": "Recompute public samples and totals from the pinned car report and archive."
+        },
+        {
           "id": "lighting-replay",
           "file": "examples/car-lighting/README.md",
           "symbol": "Replay the car",
@@ -1153,6 +1160,7 @@
       "document": "skills/ai-index/verification.md",
       "sources": [
         "index.html",
+        "examples/car-lighting/index.html",
         "site",
         "tests/test_site.py"
       ],
@@ -1190,6 +1198,34 @@
           "symbol": "lighting",
           "anchor": "\"id\":\"lighting\", \"tab\":\"3D 光照\", \"title\":\"先把车库的渲染比例从 2× 调到 1×\",",
           "summary": "Select matched car frames, intervals and the replay guide."
+        },
+        {
+          "id": "lighting-pair",
+          "file": "site/lighting/lessons.js",
+          "symbol": "lessonFor",
+          "anchor": "function lessonFor(id) {",
+          "summary": "Match one lesson to both recordings and the controlled styling pair."
+        },
+        {
+          "id": "lighting-lab",
+          "file": "site/lighting/app.js",
+          "symbol": "showLesson",
+          "anchor": "function showLesson() {",
+          "summary": "Keep the selected URL, teaching steps, settings and measured costs aligned."
+        },
+        {
+          "id": "lighting-player",
+          "file": "site/lighting/player.js",
+          "symbol": "prepareClips",
+          "anchor": "function prepareClips(playing) {",
+          "summary": "Load both recordings on demand and preserve still comparisons if either fails."
+        },
+        {
+          "id": "lighting-proof",
+          "file": "tests/test_site.py",
+          "symbol": "test_lighting_lab",
+          "anchor": "def test_lighting_lab(self):",
+          "summary": "Check pair coverage, equal-scale controls and per-preset arithmetic."
         },
         {
           "id": "canvas-case",
@@ -1243,14 +1279,18 @@
         },
         {
           "id": "show-lighting",
-          "action": "Select 3D lighting in the public case viewer.",
+          "action": "Open the car lighting lab from the public viewer and inspect a calculation.",
           "steps": [
             "lighting-case",
             "show-case",
-            "draw-proof"
+            "performance/lighting-export",
+            "lighting-pair",
+            "lighting-lab",
+            "lighting-player",
+            "lighting-proof"
           ],
-          "result": "Render the current and candidate with native intervals and the saved captures.",
-          "verify": "Recompute the intervals in test_site and check the narrow layout.",
+          "result": "Compare matched camera poses and explain the inputs, calculation, limits and measured cost.",
+          "verify": "Replay the pinned export, run test_site and check playback and calculations at phone width.",
           "pitfalls": [
             {
               "symptom": "Retuning scale is credited to baking.",
@@ -1371,13 +1411,13 @@
         },
         {
           "id": "open-lighting",
-          "action": "Find the car and its verification instructions.",
+          "action": "Open the interactive car demo or verify its measured inputs.",
           "steps": [
             "lighting-example",
             "lighting-menu"
           ],
-          "result": "Both entries lead to the measured comparison and input checks.",
-          "verify": "Run test_site and inspect the two linked procedures."
+          "result": "Both guides link the lighting lab, equal-scale comparison and measurement checks.",
+          "verify": "Run test_site and follow the public and local links into the lab."
         },
         {
           "id": "automatic-sprite-atlases",

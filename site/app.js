@@ -46,6 +46,7 @@ function showCase(index) {
   scale(0);
   $('caseName').textContent = current.title;
   $('intro').textContent = current.text;
+  $('lab').hidden = current.id !== 'lighting';
   $('metric').textContent = current.metric;
   const [before, after] = current.values;
   const percent = after * 100 / before;

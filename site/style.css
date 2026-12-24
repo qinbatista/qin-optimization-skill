@@ -20,6 +20,8 @@ header .wrap,.brand,.git,nav,.actions,.heading,form,button,.bars>div { display:f
 header .wrap { min-height:70px; gap:32px; font-weight:650; font-size:18px }
 .brand { gap:16px; font-size:26px; font-weight:780; letter-spacing:-.025em }
 nav { gap:40px; border-left:1px solid var(--line); padding-left:32px }
+.lighting { color:var(--accent); font-weight:650 }
+#lab:not([hidden]) { display:inline-block; margin-top:12px }
 .git { margin-left:auto; gap:10px }
 .git svg { width:25px; height:25px }
 .heading { justify-content:space-between; margin:40px 0 28px; gap:18px }
@@ -122,9 +124,7 @@ textarea { width:100%; padding:12px; border:1px solid var(--line); border-radius
   #tabs button:nth-child(odd) { border-left:0 }
   #tabs button:nth-child(n+3) { border-top:1px solid var(--line) }
 }
-@media(max-width:600px){
-  #status:not(:empty) { max-width:92%; width:max-content; white-space:normal; text-align:center }
-  .wrap { width:92% }
+@media(max-width:730px){
   header .wrap { gap:13px; font-size:14px }
   .brand { gap:6px; font-size:17px }
   .brand img { width:25px; height:25px }
@@ -132,6 +132,10 @@ textarea { width:100%; padding:12px; border:1px solid var(--line); border-radius
   nav { margin-left:auto; gap:13px; padding:0; border:0 }
   .git { margin-left:0 }
   .git svg { width:21px; height:21px }
+}
+@media(max-width:600px){
+  #status:not(:empty) { max-width:92%; width:max-content; white-space:normal; text-align:center }
+  .wrap { width:92% }
   h1 { font-size:28px }
   #compare { aspect-ratio:1.35 }
   .label { top:10px; padding:3px 10px; font-size:13px }
@@ -148,8 +152,15 @@ textarea { width:100%; padding:12px; border:1px solid var(--line); border-radius
   table { font-size:14px }
   dialog { padding:20px }
 }
-@media(max-width:365px){
+@media(max-width:490px){
   nav a:first-child { display:none }
+}
+@media(max-width:400px){
+  nav a:last-child { display:none }
+  header .wrap { gap:8px }
+  .brand { font-size:15px }
+}
+@media(max-width:365px){
   #tabs button { font-size:13px }
   th,td { padding:7px 6px }
   .actions { gap:14px; font-size:14px }

@@ -4,11 +4,15 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import subprocess
+import sys
 import unittest
 
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "unity-code-skill/scripts"))
+from hidden_process import hidden_process_options
 
 
 class EvidenceTests(unittest.TestCase):
@@ -84,8 +88,51 @@ class EvidenceTests(unittest.TestCase):
                     else:
                         self.assertIn("0 / 130 | {:,} to {:,}".format(*case["values"]), doc)
 
+    def test_lighting_lab(self):
+        entry = ROOT / "examples/car-lighting/index.html"
+        self.assertIn(str(entry.relative_to(ROOT).as_posix()), (ROOT / "index.html").read_text(encoding="utf-8"))
+        page = entry.read_text(encoding="utf-8")
+        scripts = [entry.parent / src for src in re.findall(r'<script defer src="([^"]+)"', page)]
+        self.assertEqual([p.name for p in scripts], ["data.js", "lessons.js", "player.js", "app.js"])
+        source = "\n".join(p.read_text(encoding="utf-8") for p in scripts[:2])
+        probe = """
+const assert = require('node:assert/strict');
+assert.equal(chapters.length, 6);
+assert.equal(order.length, 46);
+assert.equal(new Set(order).size, 46);
+const covered = new Set();
+for (const id of order) {
+  const {candidate, reference, a, b, title, look, calculation, formula, decision} = lessonFor(id);
+  assert.ok([a, b, title, look, b.input, calculation, formula, decision].every(Boolean), id);
+  assert.notEqual(reference, candidate);
+  if (id === 'grade') {
+    assert.deepEqual([reference, candidate], ['balanced', 'showroom']);
+    for (const field of ['scale', 'path', 'ao', 'probe']) assert.equal(a.state[field], b.state[field]);
+  } else {
+    assert.deepEqual([reference, candidate], [b.ref, id]);
+  }
+  covered.add(reference).add(candidate);
+}
+assert.equal(covered.size, 46);
+assert.deepEqual(covered, new Set(Object.keys(recordings)));
+console.log(JSON.stringify(recordings));
+"""
+        replay = subprocess.run(["node", "-"], input=source + probe, stdout=subprocess.PIPE, encoding="utf-8",
+                                check=True, timeout=15, **hidden_process_options())
+        for key, record in json.loads(replay.stdout).items():
+            with self.subTest(preset=key):
+                self.assertEqual(len(record["ms"]), 3)
+                elapsed = sum(record["ms"])
+                self.assertAlmostEqual(record["fps"], 1440000 / elapsed, delta=0.00051)
+                self.assertAlmostEqual(record["meanMs"], elapsed / 1440, delta=0.00051)
+                self.assertAlmostEqual(record["cpuPct"], sum(record["cpu"]) * 100 / elapsed, delta=0.00051)
+                for metric, total, count in (("gpuMs", "gpuTotal", "gpuFrames"), ("gpuPct", "loadTotal", "gpuSamples"),
+                                             ("rss", "rssTotal", "rssSamples")):
+                    self.assertAlmostEqual(record[metric], record[total] / record[count], delta=0.00051)
+
     def test_static_viewer_and_guides(self):
-        for name in ("index.html", "site/style.css", "site/app.js", "site/cases.js"):
+        for name in ("index.html", "site/style.css", "site/app.js", "site/cases.js",
+                     "examples/car-lighting/index.html", *(ROOT / "site/lighting").glob("*.*")):
             text = (ROOT / name).read_text(encoding="utf-8")
             self.assertNotRegex(text, r"fetch\(|XMLHttpRequest|localhost|/Users/|<input[^>]+type=.file")
             for relative in re.findall(r'''["']((?:site|unity-[a-z-]+-skill)/[^"'#]+\.md|site/[\w.]+)["']''', text):

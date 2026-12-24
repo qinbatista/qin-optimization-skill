@@ -74,6 +74,8 @@ def verify_rounds(measurements, windows, frames, gpu, count, rounds):
             continue
         if actual is None or value is None or not math.isclose(actual,value,abs_tol=.00051):
             raise ValueError(f"Recomputed {label} does not match the report")
+    return dict(gpuTotal=math.fsum(usable), loadTotal=math.fsum(loads),
+                rssTotal=math.fsum(rss), rssSamples=len(rss))
 
 
 def audit(project, report):
