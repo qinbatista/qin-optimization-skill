@@ -8,7 +8,7 @@
   "modules": [
     {
       "id": "performance",
-      "summary": "Draw Call and SetPass comparisons, Platform packaging, WebGL network and CPU checks, download size, mobile pressure, adaptive FPS, runtime cost, content lifetime, simulation and matched performance verification",
+      "summary": "3D lighting measurements, Draw Call and SetPass comparisons, Platform packaging, WebGL network and CPU checks, download size, mobile pressure, adaptive FPS, runtime cost, content lifetime, simulation and matched performance verification",
       "document": "skills/ai-index/structure.md",
       "sources": [
         "unity-performance-skill",
@@ -24,7 +24,9 @@
         "tests/test_webgl_floor.py",
         "tests/test_webgl_checks.py",
         "examples/draw-calls",
-        "tests/test_draw_calls.py"
+        "tests/test_draw_calls.py",
+        "examples/car-lighting",
+        "tests/test_lighting_results.py"
       ],
       "dependencies": [],
       "code_targets": [
@@ -153,6 +155,41 @@
           "symbol": "Compare draw calls",
           "anchor": "## Compare draw calls",
           "summary": "Mirror the installed entry anchor in the companion reader."
+        },
+        {
+          "id": "lighting-audit",
+          "file": "unity-performance-skill/scripts/lighting_results.py",
+          "symbol": "audit",
+          "anchor": "def audit(project, report):",
+          "summary": "Compare recorded assets, scripts, observed states and media against the receiving project."
+        },
+        {
+          "id": "lighting-windows",
+          "file": "unity-performance-skill/scripts/lighting_results.py",
+          "symbol": "verify_rounds",
+          "anchor": "def verify_rounds(measurements, windows, frames, gpu, count, rounds):",
+          "summary": "Recompute process CPU, whole-device samples and frame metrics."
+        },
+        {
+          "id": "lighting-contract",
+          "file": "unity-performance-skill/references/lighting-results.md",
+          "symbol": "Verify a lighting run",
+          "anchor": "## Verify a lighting run",
+          "summary": "Identify the evidence contract."
+        },
+        {
+          "id": "lighting-test",
+          "file": "tests/test_lighting_results.py",
+          "symbol": "LightingResults.test_counter_scope_and_missing_data",
+          "anchor": "def test_counter_scope_and_missing_data(self):",
+          "summary": "Verify missing, repeated and out-of-window GPU samples."
+        },
+        {
+          "id": "lighting-replay",
+          "file": "examples/car-lighting/README.md",
+          "symbol": "Replay the car",
+          "anchor": "## Replay the car",
+          "summary": "Record the original and candidate with a single setting change."
         }
       ],
       "features": [
@@ -176,6 +213,27 @@
               "cause": "The affected surface is outside the original frustum.",
               "guard": "Require two matched views and check all pixels.",
               "check": "Change one turned pixel and expect review."
+            }
+          ]
+        },
+        {
+          "id": "verify-lighting",
+          "action": "Check a saved lighting comparison before recommending it.",
+          "steps": [
+            "lighting-replay",
+            "lighting-contract",
+            "lighting-audit",
+            "lighting-windows",
+            "lighting-test"
+          ],
+          "result": "Report matched, incomplete, stale or invalid evidence.",
+          "verify": "Run test_lighting_results and the full car report.",
+          "pitfalls": [
+            {
+              "symptom": "An old clip still plays after the material changes.",
+              "cause": "The saved measurements do not check the live scene by themselves.",
+              "guard": "Verify recorded source digests and repeat the dependency audit.",
+              "check": "Modify the sample material and expect stale."
             }
           ]
         }
@@ -642,6 +700,13 @@
           "symbol": "test_case_measurements_and_captures",
           "anchor": "def test_case_measurements_and_captures(self):",
           "summary": "Keep the public case linked to its native evidence."
+        },
+        {
+          "id": "lighting-case",
+          "file": "site/cases.js",
+          "symbol": "lighting",
+          "anchor": "\"id\":\"lighting\", \"tab\":\"3D 光照\", \"title\":\"先把车库的渲染比例从 2× 调到 1×\",",
+          "summary": "Select matched car frames, intervals and the replay guide."
         }
       ],
       "features": [
@@ -661,6 +726,25 @@
               "cause": "Earlier cases used a fixed byte suffix.",
               "guard": "Select the case unit on every change.",
               "check": "Check the grid and switch back to a byte case."
+            }
+          ]
+        },
+        {
+          "id": "show-lighting",
+          "action": "Select 3D lighting in the public case viewer.",
+          "steps": [
+            "lighting-case",
+            "show-case",
+            "draw-proof"
+          ],
+          "result": "Render the current and candidate with native intervals and the saved captures.",
+          "verify": "Recompute the intervals in test_site and check the narrow layout.",
+          "pitfalls": [
+            {
+              "symptom": "Retuning scale is credited to baking.",
+              "cause": "The supplied asset supersamples at 2×.",
+              "guard": "Change scale alone before comparing lighting at 1×.",
+              "check": "Check matching output size, different images and all six time windows."
             }
           ]
         }
@@ -691,6 +775,20 @@
           "symbol": "Draw Call menu",
           "anchor": "For Draw Call, DrawCall, SetPass or 合批, [trace the frame and compare two views](unity-performance-skill/references/draw-calls.md#compare-draw-calls). Use the [static URP replay](unity-performance-skill/references/draw-calls.md#run-the-urp-replay) for a suitable scene. Verify frame time separately in the receiving player.",
           "summary": "Send rendering requests to the measured URP replay."
+        },
+        {
+          "id": "lighting-menu",
+          "file": "SKILL.md",
+          "symbol": "Recorded lighting",
+          "anchor": "For recorded 3D lighting results, [check the capture windows](unity-performance-skill/references/lighting-results.md#verify-a-lighting-run) and [replay the car](examples/car-lighting/README.md#replay-the-car). Keep each game’s actual lighting choices in its own project.",
+          "summary": "Route checks to the car example and the live checker."
+        },
+        {
+          "id": "lighting-example",
+          "file": "README.md",
+          "symbol": "Compare 3D lighting",
+          "anchor": "[Compare 3D lighting](examples/car-lighting/README.md) on an actual URP car. Start with render scale, then inspect direct light, mixed baking, reflections, paths and Volumes. [Check a saved comparison](unity-performance-skill/references/lighting-results.md#verify-a-lighting-run) before reusing it.",
+          "summary": "Make the measured car reachable at the public entry."
         }
       ],
       "features": [
@@ -719,6 +817,16 @@
               "check": "Verify the published plan has a single fixture job."
             }
           ]
+        },
+        {
+          "id": "open-lighting",
+          "action": "Find the car and its verification instructions.",
+          "steps": [
+            "lighting-example",
+            "lighting-menu"
+          ],
+          "result": "Both entries lead to the measured comparison and input checks.",
+          "verify": "Run test_site and inspect the two linked procedures."
         }
       ]
     }

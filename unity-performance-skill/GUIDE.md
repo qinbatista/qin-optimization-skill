@@ -8,6 +8,8 @@ Use the [completion review](#review-every-unity-task) for every Unity request. F
 
 Choose a reproducible scene and a cost that would change if the diagnosis were correct. Compare the same workload on the same target, keeping warm-up, frame limits and capture settings comparable.
 
+For a saved Unity lighting comparison, [verify the measurements](references/lighting-results.md#verify-a-lighting-run) against the current dependencies. Follow the [car example](../examples/car-lighting/README.md).
+
 ## Select a platform
 
 Choose [the target's package and acceptance procedure](references/platform-delivery.md) first. For WebGL package size, weak or strong networks, CPU throttling, browser cache, short responses and retry, run the [matched release checks](references/webgl-validation.md).

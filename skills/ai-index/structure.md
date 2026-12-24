@@ -12,6 +12,8 @@ The four `GUIDE.md` menus are read by the host’s installed `SKILL.md` entries.
 
 For small Unity WebGL releases, boot recovery, transfer selection, stripping and actual payload checks, use the [isolated player adapter](../../unity-performance-skill/references/web-player.md). The receiving game owns events, content and release authorization.
 
+The [car replay](../../examples/car-lighting/README.md) starts at the receiving game. [audit](../../unity-performance-skill/scripts/lighting_results.py) compares current file digests, native views and states, then `verify_rounds` recomputes the timing and utilization fields. Reject a stale input even if the saved numbers still agree. [Run the negative tests](../../tests/test_lighting_results.py) with the working demo and a changed material.
+
 ## Inspect a visual comparison
 
 Open Suggestions in the private review. The [comparison labels](../../unity-game-assets-list-skill/assets/visual-review.js) use detector evidence, item counts and region names. The [grid](../../unity-game-assets-list-skill/assets/visual-review.css) sizes each row to its contents. Automatic rows previously shrank to fit a fixed scroll pane and clipped both images and captions. The [layout test](../../tests/visual_review_layout.m) checks the actual bounds. The [comparison guide](../../unity-game-assets-list-skill/references/visual-review.md#read-a-comparison) distinguishes matching files, matching RGBA, atlas crops and visual similarity.

@@ -62,5 +62,14 @@ const cases = [
     "captures":["examples/draw-calls/grid/cubes/current-0.png","examples/draw-calls/grid/cubes/candidate-0.png"],
     "source":"examples/draw-calls/README.md#reproduce-the-grid",
     "prompt":"用 Qin Unity 优化这个场景的 Draw Call。先定位开销，分别试验静态合批、阴影和后处理，在原机位和转向后复审逐像素差异、SetPass、三角形和内存，报告真机帧耗时的验证范围。"
+  },
+  {
+    "id":"lighting", "tab":"3D 光照", "title":"先把车库的渲染比例从 2× 调到 1×",
+    "text":"在 M4 上固定输出 1280×720，保留原灯光和反射探针，先单测超采样。放大看顶边和轮胎。再用同一比例比较烘焙、实时反射、渲染路径与 Volume。",
+    "metric":"平均帧间隔", "unit":" ms", "values":[3.246,1.471],
+    "rows":[["不限帧 FPS","308.1 → 679.7"],["P95 帧间隔","4.04 → 2.24 ms"]],
+    "captures":["examples/car-lighting/current.jpg","examples/car-lighting/native.jpg"],
+    "source":"examples/car-lighting/README.md#replay-the-car",
+    "prompt":"用 Qin Unity 实测这个游戏的 3D 光照优化。先复审当前相机和光照数据，固定分辨率、画质与运动轨迹，按场景逐项录制灯光、烘焙、反射、渲染路径与 Volume。左边当前版本，右边候选。核对 FPS、P95、CPU、GPU 和常驻内存，标明画质代价与复测条件。"
   }
 ];

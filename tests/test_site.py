@@ -21,7 +21,7 @@ class EvidenceTests(unittest.TestCase):
     def test_case_measurements_and_captures(self):
         data = (ROOT / "site/cases.js").read_text(encoding="utf-8")
         cases = json.loads(data.split("const cases = ", 1)[1].strip().removesuffix(";"))
-        self.assertEqual([c["id"] for c in cases], ["texture", "slice", "ripple", "atlas", "gradient", "caps", "draws"])
+        self.assertEqual([c["id"] for c in cases], ["texture", "slice", "ripple", "atlas", "gradient", "caps", "draws", "lighting"])
         for case in cases:
             with self.subTest(case=case["id"]):
                 self.assertNotIn("只读", case["prompt"])
@@ -35,7 +35,15 @@ class EvidenceTests(unittest.TestCase):
                     with Image.open(path) as img:
                         frames.append((img.size, img.convert("RGBA").tobytes()))
                 self.assertEqual(frames[0][0], frames[1][0])
-                if case["id"] == "texture":
+                if case["id"] == "lighting":
+                    self.assertNotEqual(frames[0],frames[1])
+                    self.assertEqual(frames[0][0], (1280,720))
+                    self.assertEqual(case["unit"], " ms")
+                    windows = next(line for line in doc.splitlines() if line.startswith("| 480-frame windows"))
+                    means = [sum(map(float, cell.split(","))) / 1440 for cell in windows.split("|")[2:4]]
+                    self.assertEqual(case["values"], [round(ms,3) for ms in means])
+                    self.assertEqual(case["rows"][0][1], " → ".join(f"{1000/ms:.1f}" for ms in means))
+                elif case["id"] == "texture":
                     result = json.loads((path.parent / "ImportAtlas.json").read_text())
                     self.assertEqual(case["values"], [result[k]["textureObjectBytes"] for k in ("before", "after")])
                     self.assertEqual(case["rows"][1][1], f"{result['visibleAlphaOverlap']:.3%}")
