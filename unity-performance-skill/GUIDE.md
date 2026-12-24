@@ -54,6 +54,8 @@ Start with the [frame inspection](references/draw-calls.md#compare-draw-calls). 
 
 ## Choose an operation
 
+Trace every draw request through [assets, meshes, UI, particles and passes](references/draw-calls.md#audit-the-whole-frame). [Compare a Canvas](references/draw-calls.md#compare-a-canvas) separately if it was absent from the captured view.
+
 For Draw Call, DrawCall, SetPass, 合批 or shadow costs, [compare draw calls](references/draw-calls.md#compare-draw-calls) and [run the URP replay](references/draw-calls.md#run-the-urp-replay). Preserve the original and turned views. Report extra mesh memory and pixel mismatches alongside command counts.
 
 For platform packaging, WebGL download, network or CPU verification, [select a platform](#select-a-platform) first.

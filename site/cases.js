@@ -64,6 +64,15 @@ const cases = [
     "prompt":"用 Qin Unity 优化这个场景的 Draw Call。先定位开销，分别试验静态合批、阴影和后处理，在原机位和转向后复审逐像素差异、SetPass、三角形和内存，报告真机帧耗时的验证范围。"
   },
   {
+    "id":"canvas", "tab":"UI 合批", "title":"把 24 个界面图标放进同一页",
+    "text":"两个方向的截图逐像素一致，8 个点击目标保持不变。临时页比原图占用更多基础像素，应用前还要验证图集内存和触控。",
+    "metric":"每帧 Draw Call", "unit":" 次", "values":[25,2],
+    "rows":[["贴图页","24 → 1"],["SetPass","2 → 2"],["三角形","50 → 50"]],
+    "captures":["examples/draw-calls/canvas/icons/current-0.png","examples/draw-calls/canvas/icons/candidate-0.png"],
+    "source":"examples/draw-calls/README.md#reproduce-the-canvas",
+    "prompt":"用 Qin Unity 优化整帧 Draw Call。逐项复审模型、材质、贴图、UI、字体、粒子、相机、阴影和后处理。检查实际提交和合批中断。UI 按横竖屏检查图集、遮罩与点击，对照左侧当前版和右侧优化版，列出像素差、耗时、内存和未验证项。"
+  },
+  {
     "id":"lighting", "tab":"3D 光照", "title":"先把车库的渲染比例从 2× 调到 1×",
     "text":"在 M4 上固定输出 1280×720，保留原灯光和反射探针，先单测超采样。放大看顶边和轮胎。再用同一比例比较烘焙、实时反射、渲染路径与 Volume。",
     "metric":"平均帧间隔", "unit":" ms", "values":[3.246,1.471],

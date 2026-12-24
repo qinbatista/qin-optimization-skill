@@ -19,7 +19,7 @@ using Object = UnityEngine.Object;
 namespace Qin.DrawCalls
 {
     // Disposable receiver only. Each job loads a fresh scene and changes only the live copy.
-    public sealed class DrawCallReplay
+    public sealed partial class DrawCallReplay
     {
         [Serializable]
         private sealed class Receipt
@@ -43,7 +43,7 @@ namespace Qin.DrawCalls
             public float[] yaw = Array.Empty<float>();
             public string[] batchPaths = Array.Empty<string>(), stopCasting = Array.Empty<string>();
             public int bloom;
-            public bool pointShadowsOff, scan, fixture;
+            public bool pointShadowsOff, scan, fixture, inventory, isolate, panel;
         }
 
         [Serializable]
@@ -74,7 +74,14 @@ namespace Qin.DrawCalls
             foreach (var job in plan.jobs)
             {
                 Assert.IsTrue(Regex.IsMatch(job.id, @"^[a-zA-Z0-9_-]+$") && job.revision.Length > 0);
+                if (job.panel)
+                {
+                    Assert.IsTrue(!job.scan && !job.isolate && plan.width > plan.height);
+                    Assert.IsTrue(job.fixture || (ValidPath(job.scene, ".prefab") && ValidPath(job.pipeline, ".asset")));
+                    continue;
+                }
                 Assert.IsTrue(job.yaw.Length > 0 && job.yaw.Distinct().Count() == job.yaw.Length);
+                Assert.IsTrue(!job.isolate || (job.inventory && job.scan && job.yaw.Length == 1 && job.yaw[0] == 0f));
                 Assert.IsTrue(job.scan || (job.yaw.Length >= 2 && job.yaw.Contains(0f)));
                 Assert.IsTrue(job.fixture || (ValidPath(job.scene, ".unity") && ValidPath(job.pipeline, ".asset")));
                 Assert.IsTrue(job.batchPaths.All(path => path.Length > 0 && !path.StartsWith("/")));
@@ -150,11 +157,7 @@ namespace Qin.DrawCalls
             stopped = lights = 0;
             var selected = renderers.OfType<MeshRenderer>().Where(renderer =>
                 job.batchPaths.Any(prefix => Hierarchy(renderer.transform).StartsWith(prefix, StringComparison.Ordinal))
-                && (GameObjectUtility.GetStaticEditorFlags(renderer.gameObject) & StaticEditorFlags.BatchingStatic) != 0
-                && SharedMesh(renderer) && SharedMesh(renderer).isReadable && !renderer.isPartOfStaticBatch
-                && !renderer.HasPropertyBlock() && !renderer.GetComponentInParent<Animator>()
-                && !renderer.GetComponentInParent<Rigidbody>() && !renderer.GetComponentInParent<LODGroup>()
-                && renderer.sharedMaterials.All(material => material && material.renderQueue <= 2500)).ToArray();
+                && Eligible(renderer)).ToArray();
             if (job.batchPaths.Length > 0)
             {
                 Assert.Greater(selected.Length, 1, job.id + " needs at least two eligible renderers");
@@ -209,6 +212,12 @@ namespace Qin.DrawCalls
             ProfilerRecorder[] counters, string folder)
         {
             Directory.CreateDirectory(folder);
+            var evidence = Path.Combine(folder, "audit");
+            if (job.inventory)
+            {
+                Directory.CreateDirectory(evidence);
+                WriteInventory(evidence, job, scene);
+            }
             var cameras = Active<Camera>(scene).Where(camera => camera.enabled).ToArray();
             foreach (var item in cameras) item.enabled = false;
             var renderers = Active<Renderer>(scene).Where(renderer => renderer.enabled).ToArray();
@@ -217,6 +226,10 @@ namespace Qin.DrawCalls
                 materials.Any(material => !material || !material.shader || !material.shader.isSupported ||
                     material.shader.name == "Standard" || material.shader.name.StartsWith("Legacy Shaders/") ||
                     material.shader.name.Contains("InternalErrorShader")) ? "material" : "";
+            if (Active<Canvas>(scene).Any(canvas => canvas.enabled && canvas.renderMode == RenderMode.ScreenSpaceOverlay))
+                reason = "overlay-requires-player";
+            if (Active<Behaviour>(scene).Any(panel => panel && panel.enabled && panel.GetType().FullName == "UnityEngine.UIElements.UIDocument"))
+                reason = "panel-requires-player";
             if (reason.Length > 0)
             {
                 File.WriteAllText(Path.Combine(folder, "skip.txt"), reason);
@@ -274,6 +287,7 @@ namespace Qin.DrawCalls
                         Debug.Log($"DrawCallReplay {job.id} {key} draws {row.draws.Last()} combined {combined}");
                     }
                 }
+                if (job.isolate) yield return Isolate(plan, scene, camera, renderers, counters, evidence);
             }
             finally
             {
@@ -283,7 +297,7 @@ namespace Qin.DrawCalls
             }
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(1800000)]
         public IEnumerator Measure()
         {
             var plan = ReadPlan();
@@ -309,6 +323,15 @@ namespace Qin.DrawCalls
                     yield return null;
                     Scene scene;
                     Material grid = null;
+                    if (job.panel)
+                    {
+                        scene = SceneManager.CreateScene(job.id);
+                        SceneManager.SetActiveScene(scene);
+                        yield return Panel(plan, job, scene, Path.Combine(output, job.id), counters);
+                        SceneManager.SetActiveScene(main);
+                        yield return SceneManager.UnloadSceneAsync(scene);
+                        continue;
+                    }
                     if (job.fixture)
                     {
                         scene = SceneManager.CreateScene(job.id);

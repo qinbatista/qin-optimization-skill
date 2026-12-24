@@ -19,6 +19,8 @@ For the smallest content-preserving WebGL player, use [the lossless delivery che
 
 For recorded 3D lighting results, [check the capture windows](unity-performance-skill/references/lighting-results.md#verify-a-lighting-run) and [replay the car](examples/car-lighting/README.md#replay-the-car). Keep each game’s actual lighting choices in its own project.
 
+Trace every draw request through [assets, meshes, UI, particles and passes](unity-performance-skill/references/draw-calls.md#audit-the-whole-frame). [Compare a Canvas](unity-performance-skill/references/draw-calls.md#compare-a-canvas) separately if it was absent from the captured view.
+
 For Draw Call, DrawCall, SetPass or 合批, [trace the frame and compare two views](unity-performance-skill/references/draw-calls.md#compare-draw-calls). Use the [static URP replay](unity-performance-skill/references/draw-calls.md#run-the-urp-replay) for a suitable scene. Verify frame time separately in the receiving player.
 
 For art optimization and follow-ups, [review all sheets, then every image](unity-procedural-art-skill/references/image-review.md#work-through-the-whole-game). After adding or changing even one texture or importer, automatically run the same overview and a focused `--asset` or `--changed` recheck. Complete every method and repeat safe trials through verification before handoff. Respect an explicit smaller scope and preserve the code framework.

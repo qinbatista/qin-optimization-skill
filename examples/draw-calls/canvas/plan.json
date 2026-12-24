@@ -1,0 +1,25 @@
+{
+  "id": "canvas",
+  "width": 1280,
+  "height": 720,
+  "warm": 12,
+  "frames": 24,
+  "jobs": [
+    {
+      "id": "icons",
+      "scene": "Generated icons",
+      "pipeline": "",
+      "revision": "icons-v1",
+      "yaw": [],
+      "batchPaths": [],
+      "stopCasting": [],
+      "bloom": 0,
+      "pointShadowsOff": false,
+      "scan": false,
+      "fixture": true,
+      "inventory": false,
+      "isolate": false,
+      "panel": true
+    }
+  ]
+}

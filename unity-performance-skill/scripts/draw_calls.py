@@ -62,7 +62,7 @@ def compare_job(root, plan, job):
     scan = job.get("scan", False)
     skip = folder / "skip.txt"
     if skip.exists():
-        require(scan and not any(folder.glob("*.json")), "missing paired baseline")
+        require(scan and not any(folder.glob("*.json")) and not any(folder.glob("*.png")), "missing paired baseline")
         return dict(id=job["id"], result="excluded", reason=skip.read_text().strip(), views=[])
     angles = job["yaw"]
     require(len(set(angles)) == len(angles) and angles and (scan or (0 in angles and len(angles) >= 2)),
@@ -105,6 +105,69 @@ def compare_job(root, plan, job):
     return dict(id=job["id"], result=result, reason=",".join(sorted(reasons)), views=views)
 
 
+def compare_panel(root, plan, job):
+    """Check two orientations of an isolated uGUI mounting test."""
+    folder = root / job["id"]
+    skip = folder / "skip.txt"
+    if skip.exists():
+        require(not any(folder.glob("*.json")) and not any(folder.glob("*.png")) and skip.read_text().strip() == "no-active-graphics",
+                "unexpected panel skip")
+        return dict(id=job["id"], result="excluded", reason="no-active-graphics", views=[])
+    require(plan["width"] > plan["height"], "panel needs distinct landscape and portrait orientations")
+    keys = {f"{role}-{i}" for role in ("current", "candidate") for i in (0, 1)}
+    for suffix in (".json", ".png"):
+        require({f.stem for f in folder.glob("*" + suffix)} == keys, "missing or stale panel files")
+    views, reasons = [], set()
+    for i, (w, h) in enumerate(((plan["width"], plan["height"]), (plan["height"], plan["width"]))):
+        pixels = []
+        view = dict(width=w, height=h)
+        for role in ("current", "candidate"):
+            key = f"{role}-{i}"
+            row = json.loads((folder / (key + ".json")).read_text(encoding="utf-8"))
+            require(row["role"] == role and row["image"] == key + ".png" and row["source"] == job["scene"]
+                    and (row["width"], row["height"]) == (w, h), "panel pair mismatch")
+            require(len(row["controls"]) == row["graphics"] > 0 and all(row["controls"]), "missing controls")
+            require(all(row.get(field) for field in ("originalMode", "unity", "device", "api")), "missing panel environment")
+            require(0 <= row["atlasPages"] <= row["sourcePages"], "invalid page count")
+            if role == "current":
+                require(row["atlasPages"] == row["sourcePages"], "panel already modified")
+            for field in ("draws", "passes", "triangles"):
+                values = row[field]
+                require(len(values) == plan["frames"] and all(type(n) is int and n >= 0 for n in values),
+                        "invalid panel samples")
+                row[field] = dict(median=median(values), low=min(values), high=max(values))
+            require(row["draws"]["low"] > 0, "no panel frame")
+            file = folder / row["image"]
+            with Image.open(file) as image:
+                require(image.size == (w, h) and image.mode == "RGB", "wrong panel capture")
+                rgb = np.asarray(image, dtype=np.int16)
+            flag_capture(rgb, reasons)
+            if np.all(rgb == rgb[0, 0]):
+                reasons.add("empty-panel")
+            row["sha256"] = hashlib.sha256(file.read_bytes()).hexdigest()
+            pixels.append(rgb)
+            view[role] = row
+        a, b = view["current"], view["candidate"]
+        for field in ("originalMode", "api", "device", "unity", "sourcePages", "graphics", "images", "text",
+                      "targets", "masks", "controls"):
+            require(a[field] == b[field], f"unmatched panel {field}")
+        if b["atlasPages"] >= a["atlasPages"]:
+            reasons.add("no-page-reduction")
+        if b["draws"]["high"] >= a["draws"]["low"]:
+            reasons.add("no-separated-gain")
+        for key in ("passes", "triangles"):
+            if b[key]["median"] > a[key]["median"]:
+                reasons.add("more-" + key)
+        delta = np.abs(pixels[0] - pixels[1])
+        changed = int(np.count_nonzero(delta.any(axis=2)))
+        if changed:
+            reasons.add("pixels")
+        view.update(saved=a["draws"]["median"] - b["draws"]["median"], pixels=changed, maxChannel=int(delta.max()))
+        views.append(view)
+    return dict(id=job["id"], result="review" if reasons else "lower-draws",
+                reason=",".join(sorted(reasons)), views=views)
+
+
 def compare(root):
     plan = json.loads((root / "plan.json").read_text(encoding="utf-8"))
     require(plan["id"] == root.name and plan["frames"] >= 3 and plan["warm"] >= 2, "invalid run")
@@ -113,14 +176,26 @@ def compare(root):
             "invalid job IDs")
     require(all(job["revision"] and (job.get("fixture") or (job["scene"] and job["pipeline"]))
                 for job in plan["jobs"]), "missing provenance")
-    return dict(plan=plan, results=[compare_job(root, plan, job) for job in plan["jobs"]])
+    results = []
+    for job in plan["jobs"]:
+        result = (compare_panel if job.get("panel") else compare_job)(root, plan, job)
+        if job.get("inventory") or job.get("panel"):
+            from frame_inventory import read_audit
+            result["audit"] = read_audit(root / job["id"], job, plan["frames"], result)
+        results.append(result)
+    return dict(plan=plan, results=results)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("review", type=Path, help="Path to review/<plan-id>")
-    root = parser.parse_args().review.resolve()
+    parser.add_argument("--assets", action="append", metavar="LABEL=FOLDER", help="Index a source Assets directory")
+    args = parser.parse_args()
+    root = args.review.resolve()
     report = compare(root)
+    if args.assets:
+        from frame_inventory import source_index
+        report["sources"] = source_index(args.assets)
     output = root / "comparison.json"
     output.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     for case in report["results"]:

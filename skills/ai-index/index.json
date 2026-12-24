@@ -190,6 +190,83 @@
           "symbol": "Replay the car",
           "anchor": "## Replay the car",
           "summary": "Record the original and candidate with a single setting change."
+        },
+        {
+          "id": "frame-guide",
+          "file": "unity-performance-skill/references/draw-calls.md",
+          "symbol": "Audit the whole frame",
+          "anchor": "## Audit the whole frame",
+          "summary": "Separate asset references, enabled owners, interventions and submissions."
+        },
+        {
+          "id": "frame-source",
+          "file": "unity-performance-skill/scripts/frame_inventory.py",
+          "symbol": "source_index",
+          "anchor": "def source_index(roots):",
+          "summary": "Index scoped GUIDs and possible script call sites."
+        },
+        {
+          "id": "frame-components",
+          "file": "unity-performance-skill/assets/draw-calls/FrameInventory.cs",
+          "symbol": "WriteInventory",
+          "anchor": "private static void WriteInventory(string folder, Job job, Scene scene)",
+          "summary": "Bind loaded objects, mesh slots, maps, UI and effects."
+        },
+        {
+          "id": "frame-isolation",
+          "file": "unity-performance-skill/assets/draw-calls/FrameInventory.cs",
+          "symbol": "Isolate",
+          "anchor": "private static IEnumerator Isolate(Plan plan, Scene scene, Camera camera, Renderer[] renderers,",
+          "summary": "Disable a single group per control and restore it."
+        },
+        {
+          "id": "frame-check",
+          "file": "unity-performance-skill/scripts/frame_inventory.py",
+          "symbol": "read_audit",
+          "anchor": "def read_audit(folder, job, frames, result):",
+          "summary": "Suppress deltas on unstable runs."
+        },
+        {
+          "id": "canvas-procedure",
+          "file": "unity-performance-skill/references/draw-calls.md",
+          "symbol": "Compare a Canvas",
+          "anchor": "## Compare a Canvas",
+          "summary": "Choose an isolated prefab or require a live Player."
+        },
+        {
+          "id": "canvas-replay",
+          "file": "unity-performance-skill/assets/draw-calls/CanvasReplay.cs",
+          "symbol": "Panel",
+          "anchor": "private static IEnumerator Panel(Plan plan, Job job, Scene scene, string folder, ProfilerRecorder[] counters)",
+          "summary": "Reproduce a mounted panel at both orientations."
+        },
+        {
+          "id": "canvas-atlas",
+          "file": "unity-performance-skill/assets/draw-calls/CanvasReplay.cs",
+          "symbol": "TrialPage",
+          "anchor": "private static void TrialPage(Image[] images, List<Object> temporary)",
+          "summary": "Compare compatible Image textures without writing assets."
+        },
+        {
+          "id": "canvas-check",
+          "file": "unity-performance-skill/scripts/draw_calls.py",
+          "symbol": "compare_panel",
+          "anchor": "def compare_panel(root, plan, job):",
+          "summary": "Check geometry, inputs, captures and all ranges."
+        },
+        {
+          "id": "canvas-evidence",
+          "file": "tests/test_draw_calls.py",
+          "anchor": "def test_canvas_evidence_recomputes(self):",
+          "symbol": "PublishedCanvas.test_canvas_evidence_recomputes",
+          "summary": "Recheck the published records, controls and exact RGB pairs."
+        },
+        {
+          "id": "frame-evidence",
+          "file": "tests/test_draw_calls.py",
+          "anchor": "def test_unstable_restore_or_missing_scene_never_earns_credit(self):",
+          "symbol": "SourceCoverage.test_unstable_restore_or_missing_scene_never_earns_credit",
+          "summary": "Fail closed on unstable isolation or a missing prefab."
         }
       ],
       "features": [
@@ -234,6 +311,53 @@
               "cause": "The saved measurements do not check the live scene by themselves.",
               "guard": "Verify recorded source digests and repeat the dependency audit.",
               "check": "Modify the sample material and expect stale."
+            }
+          ]
+        },
+        {
+          "id": "audit-frame-costs",
+          "action": "Identify frame costs across scenes and assets.",
+          "steps": [
+            "draw-menu",
+            "frame-guide",
+            "frame-source",
+            "draw-replay",
+            "frame-components",
+            "frame-isolation",
+            "frame-check",
+            "frame-evidence"
+          ],
+          "result": "A private comparison distinguishes evidence levels and unavailable deltas.",
+          "verify": "Run SourceCoverage and a native inventory scan.",
+          "pitfalls": [
+            {
+              "symptom": "Hidden content is credited as a saving.",
+              "cause": "Diagnostic exclusions overlap and can drift.",
+              "guard": "Require original and restored controls and a separate paired replay.",
+              "check": "Vary the restore counter and require an unavailable delta."
+            }
+          ]
+        },
+        {
+          "id": "compare-canvas-draws",
+          "action": "Test a sprite-page change on an isolated Canvas.",
+          "steps": [
+            "frame-guide",
+            "canvas-procedure",
+            "draw-replay",
+            "canvas-replay",
+            "canvas-atlas",
+            "canvas-check",
+            "canvas-evidence"
+          ],
+          "result": "Two orientations show any loss in appearance or command reduction.",
+          "verify": "Run CanvasProof and replay the public icons.",
+          "pitfalls": [
+            {
+              "symptom": "The portrait UI changes despite a cheaper landscape capture.",
+              "cause": "Only one orientation or graphic count was checked.",
+              "guard": "Lock control geometry and interaction flags in both orientations.",
+              "check": "Move a control or change one portrait pixel and reject the pair."
             }
           ]
         }
@@ -707,6 +831,13 @@
           "symbol": "lighting",
           "anchor": "\"id\":\"lighting\", \"tab\":\"3D 光照\", \"title\":\"先把车库的渲染比例从 2× 调到 1×\",",
           "summary": "Select matched car frames, intervals and the replay guide."
+        },
+        {
+          "id": "canvas-case",
+          "file": "site/cases.js",
+          "anchor": "\"id\":\"canvas\", \"tab\":\"UI 合批\", \"title\":\"把 24 个界面图标放进同一页\",",
+          "symbol": "canvas",
+          "summary": "Compare matched icon draws on the case viewer."
         }
       ],
       "features": [
@@ -715,11 +846,12 @@
           "action": "Select Draw Call in the case viewer.",
           "steps": [
             "draw-case",
+            "canvas-case",
             "show-case",
             "draw-proof"
           ],
           "result": "Current and combined grid captures show command counts.",
-          "verify": "Check test_site and switch between grid and texture.",
+          "verify": "Compare both the grid and Canvas figures against test_site and test_draw_calls.",
           "pitfalls": [
             {
               "symptom": "Counts display as bytes.",

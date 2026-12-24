@@ -1,8 +1,10 @@
 # Qin Optimization for Unity
 
-[Version 1.7.0](VERSION)
+[Version 1.8.0](VERSION)
 
 [Compare 3D lighting](examples/car-lighting/README.md) on an actual URP car. Start with render scale, then inspect direct light, mixed baking, reflections, paths and Volumes. [Check a saved comparison](unity-performance-skill/references/lighting-results.md#verify-a-lighting-run) before reusing it.
+
+[Trace scene and UI costs](unity-performance-skill/references/draw-calls.md#audit-the-whole-frame) across source files, loaded components and submitted passes. Check both orientations in the [Canvas replay](examples/draw-calls/README.md#reproduce-the-canvas).
 
 [Compare Draw Calls](unity-performance-skill/references/draw-calls.md#compare-draw-calls) with the [two-angle URP grid](examples/draw-calls/README.md). Inspect current and candidate command counts, mesh memory and native RGB captures. Keep private game measurements with the receiving project.
 

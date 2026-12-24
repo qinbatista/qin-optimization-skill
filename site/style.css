@@ -26,7 +26,7 @@ nav { gap:40px; border-left:1px solid var(--line); padding-left:32px }
 h1,h2,h3 { line-height:1.3; letter-spacing:-.025em }
 h1 { font-size:clamp(32px,3.15vw,42px); font-weight:780 }
 h2 { font-size:clamp(23px,2.14vw,30px) }
-#tabs { display:flex; border-radius:10px; box-shadow:inset 0 0 0 1px var(--line); overflow:hidden }
+#tabs { display:flex; flex-wrap:wrap; border-radius:10px; box-shadow:inset 0 0 0 1px var(--line); overflow:hidden }
 #tabs button { padding:10px 12px; white-space:nowrap; background:none; border:0; border-left:1px solid var(--line); justify-content:center }
 #tabs button:first-child { border-color:transparent }
 #tabs button[aria-pressed=true] { background:var(--accent); color:white; border-color:transparent; border-radius:9px }
@@ -122,10 +122,10 @@ textarea { width:100%; padding:12px; border:1px solid var(--line); border-radius
   .git { margin-left:0 }
   .git svg { width:21px; height:21px }
   h1 { font-size:28px }
-  #tabs { display:grid; grid-template-columns:repeat(4,1fr) }
+  #tabs { display:grid; grid-template-columns:repeat(3,1fr) }
   #tabs button { font-size:14px }
-  #tabs button:nth-child(5) { border-left:0 }
-  #tabs button:nth-child(n+5) { border-top:1px solid var(--line) }
+  #tabs button:nth-child(3n+1) { border-left:0 }
+  #tabs button:nth-child(n+4) { border-top:1px solid var(--line) }
   #compare { aspect-ratio:1.35 }
   .label { top:10px; padding:3px 10px; font-size:13px }
   .left { left:10px }

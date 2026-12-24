@@ -1,5 +1,7 @@
 # Verification
 
+Recompute the [Canvas pair](../../examples/draw-calls/README.md#reproduce-the-canvas) and inspect the UI case in the viewer. Change one portrait pixel, move one control, remove a capture and drift the restored group independently in [the tests](../../tests/test_draw_calls.py). Verify that each invalidates the corresponding claim.
+
 For Draw Calls run [test_draw_calls](../../tests/test_draw_calls.py), [test_site](../../tests/test_site.py) and the [native grid](../../examples/draw-calls/README.md). Check the task menu, the two actual angles, current on the left, the mesh memory increase and the count unit in the viewer. Reject a missing current frame or changed camera. A one-pixel difference in the turned image must trigger review.
 
 For a [WebGL size floor](../../examples/webgl-floor/README.md), run `test_webgl_floor`, `test_web_player`, `test_web_content` and `test_site`. Build disposable probes with each pinned editor. Inspect the active render pipeline, compiler flags and packed assets. Validate all five HTTP responses from each ZIP and the 1280 × 720 clear, mesh or Canvas pixels. Keep these measurements separate from playable acceptance.

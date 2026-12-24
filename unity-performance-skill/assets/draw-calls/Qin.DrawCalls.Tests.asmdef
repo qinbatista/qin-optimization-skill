@@ -2,6 +2,7 @@
   "name": "Qin.DrawCalls.Tests",
   "references": [
     "UnityEngine.TestRunner",
+    "UnityEngine.UI",
     "UnityEditor.TestRunner",
     "Unity.RenderPipelines.Universal.Runtime",
     "Unity.RenderPipelines.Core.Runtime"
