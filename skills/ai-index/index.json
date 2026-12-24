@@ -373,7 +373,8 @@
         "tests/test_visual_review.py",
         "tests/test_asset_audit.py",
         "tests/visual_review_fixture.cjs",
-        "tests/visual_review_layout.m"
+        "tests/visual_review_layout.m",
+        "tests/test_review_priorities.py"
       ],
       "dependencies": [],
       "code_targets": [
@@ -600,6 +601,90 @@
           "symbol": "Report UI sharing",
           "anchor": "## Report UI sharing",
           "summary": "Keep saved controls in trace data and use them as comparison evidence."
+        },
+        {
+          "id": "rank-guide",
+          "file": "unity-game-assets-list-skill/references/visual-review.md",
+          "symbol": "Prioritize the review",
+          "anchor": "## Prioritize the review",
+          "summary": "Read the thresholds and verify peak coverage and alternative consumers."
+        },
+        {
+          "id": "layout-capture",
+          "file": "unity-game-assets-list-skill/scripts/probe_asset_use.py",
+          "symbol": "capture",
+          "anchor": "def capture(args):",
+          "summary": "Run a graph and preview check apart from Play Mode."
+        },
+        {
+          "id": "preview-layouts",
+          "file": "unity-game-assets-list-skill/scripts/UnityAssetUseProbe.cs",
+          "symbol": "UnityAssetUseProbe.PreviewLayouts",
+          "anchor": "private static void PreviewLayouts()",
+          "summary": "Preview both orientations inside a disposable receiver."
+        },
+        {
+          "id": "attach-layout",
+          "file": "unity-game-assets-list-skill/scripts/review_project.py",
+          "symbol": "attach_layout",
+          "anchor": "def attach_layout(report, probe):",
+          "summary": "Check all image identities and retain native reverse edges."
+        },
+        {
+          "id": "attach-play",
+          "file": "unity-game-assets-list-skill/scripts/review_project.py",
+          "symbol": "attach_play",
+          "anchor": "def attach_play(report, probe):",
+          "summary": "Add matching Play Mode samples without claiming full draw coverage."
+        },
+        {
+          "id": "rank-art",
+          "file": "unity-game-assets-list-skill/scripts/review_priorities.py",
+          "symbol": "prioritize",
+          "anchor": "def prioritize(entries, proposals, rows, view, *, project_wide, atlases, regions):",
+          "summary": "Rank direct costs, repeated pixels and corroborated consumer evidence."
+        },
+        {
+          "id": "size-trials",
+          "file": "unity-game-assets-list-skill/scripts/review_priorities.py",
+          "symbol": "resolution",
+          "anchor": "def resolution(item, row, owners):",
+          "summary": "Reserve trial dimensions for covered draws."
+        },
+        {
+          "id": "unused-checks",
+          "file": "unity-game-assets-list-skill/scripts/review_priorities.py",
+          "symbol": "deletion_candidate",
+          "anchor": "def deletion_candidate(item, row, native, owners, full_graph, atlases, runtime_folders):",
+          "summary": "Exclude protected, reachable, unmeasured and unresolved assets."
+        },
+        {
+          "id": "suggestion-filters",
+          "file": "unity-game-assets-list-skill/assets/visual-review.js",
+          "symbol": "render.select",
+          "anchor": "function select(row, key) {",
+          "summary": "Default to Priority while retaining all comparisons."
+        },
+        {
+          "id": "verify-ranking",
+          "file": "tests/test_review_priorities.py",
+          "symbol": "ReviewPriorityTests",
+          "anchor": "class ReviewPriorityTests(unittest.TestCase):",
+          "summary": "Verify small effects, stale probes and vetoes from actual game use."
+        },
+        {
+          "id": "upgrade-evidence",
+          "file": "tests/test_asset_audit.py",
+          "symbol": "AssetAuditTests.test_webgl_build_evidence_and_platform_cache",
+          "anchor": "def test_webgl_build_evidence_and_platform_cache(self):",
+          "summary": "Confirm cache upgrade, probe reuse and invalidation after adding a loader."
+        },
+        {
+          "id": "web-release-profile",
+          "file": "unity-game-assets-list-skill/scripts/player_assets.py",
+          "symbol": "web_profile",
+          "anchor": "def web_profile(project, path=None):",
+          "summary": "Resolve the game-declared local WebGL profile for consistent packaging and layout evidence."
         }
       ],
       "features": [
@@ -680,6 +765,46 @@
               "guard": "Restrict preview modes to library and images. Keep bindings in comparison details and show folder, input, arrow, package and build in order.",
               "check": "Exercise a snapshot with bindings and assert both scope values and the distinct source and delivery totals. Measure all three icons and both numbers at 320, 390 and 950 pixels."
             }
+          ]
+        },
+        {
+          "id": "prioritize-asset-review",
+          "action": "Open Suggestions and check which assets justify work after the project scan.",
+          "result": "Priority separates substantial matches from small effects. Compare source and platform costs, verify display and check possible removals without changing the game.",
+          "verify": "Reopen two games. Compare pixel matches and local plus remote bytes. Check both orientations, sampled runtime bounds and a new loader that invalidates removal leads.",
+          "pitfalls": [
+            {
+              "symptom": "A small effect, a translation or a missing draw prompts an unsafe change.",
+              "cause": "The ranking used visual similarity or absence from one build as proof of benefit.",
+              "guard": "Keep tiny or conflicting matches in Reference. Require coverage for numeric targets and a full reverse scan for removal review.",
+              "check": "Test small crops on large sheets, conflicting imports, a larger Play draw and stale references."
+            },
+            {
+              "symptom": "WebGL rejects the build because no gzip files were found.",
+              "cause": "Default settings produced a fallback build outside the release profile.",
+              "guard": "Use the declared WebGL profile for captures and reject stale profile evidence.",
+              "check": "Test a repeated literal release profile, ambiguous inputs and a mismatched probe."
+            }
+          ],
+          "steps": [
+            "private-review-guide",
+            "rank-guide",
+            "review-project",
+            "web-release-profile",
+            "layout-capture",
+            "preview-layouts",
+            "attach-layout",
+            "attach-play",
+            "visual-review",
+            "rank-art",
+            "size-trials",
+            "unused-checks",
+            "suggestion-filters",
+            "preview-sizes",
+            "reopen-visual-review",
+            "verify-ranking",
+            "upgrade-evidence",
+            "exercise-visual-labels"
           ]
         }
       ]

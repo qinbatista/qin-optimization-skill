@@ -146,7 +146,8 @@ class VisualReviewTests(unittest.TestCase):
         b.save(self.root / path, compress_level=0)
         groups = self.review()["proposals"]
         exact = [row for row in groups if row["kind"] == "exact"]
-        self.assertEqual([row["sameBytes"] for row in exact], [True, False])
+        self.assertEqual({row["members"][0]["path"]: row["sameBytes"] for row in exact},
+                         {"Assets/a.png": True, "Assets/c.png": False})
         self.assertTrue(all(row["score"] == 100 for row in exact))
         self.assertFalse(any("sameBytes" in row for row in groups if row["kind"] != "exact"))
 
@@ -161,7 +162,8 @@ class VisualReviewTests(unittest.TestCase):
                        cwd=self.root, env=env, check=True, timeout=60)
         icon = visual_review.thumb(Image.new("RGBA", (48, 48), "orange"))
         members = [dict(path=f"Assets/button{i}.png", dimensions=[48, 48], preview=icon) for i in range(4)]
-        group = dict(kind="plate", method="ui", members=members, score=99, frames=[])
+        group = dict(kind="plate", method="ui", members=members, score=99, frames=[], priority=True,
+                     cost=dict(files=4, sourceBytes=90000000, packedBytes=400000), reason="commonPart")
         art = dict(schema=visual_review.SCHEMA, counts=dict(images=4), sources=members, proposals=[group] * 36)
         for locale, width, height in (("zh", 950, 968), ("zh", 390, 844), ("en", 320, 568)):
             with self.subTest(locale=locale, width=width):

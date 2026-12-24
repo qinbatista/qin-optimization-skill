@@ -21,7 +21,7 @@ namespace Qin.UnityAssets
             public string scene = "", camera = "";
             public int frameWidth = 0, frameHeight = 0;
             public int frames = 0, previews = 0;
-            public bool graph = false, inventory = false, nativeHash = false;
+            public bool graph = false, inventory = false, nativeHash = false, layouts = false;
         }
 
         [Serializable]
@@ -32,7 +32,7 @@ namespace Qin.UnityAssets
             public string version = Application.unityVersion, scene, cameraFrame;
             public bool fullGraph;
             public bool resolvedOverflowAvailable = ResolvedOverflow != null;
-            public int sampledFrames;
+            public int sampledFrames, layoutProbe, skippedLayouts, layoutCanvases, layoutSprites, layoutResolved;
             public List<Row> rows = new();
         }
 
@@ -45,6 +45,7 @@ namespace Qin.UnityAssets
             public float configuredPPU, effectivePPU;
             public List<string> incoming = new();
             public List<Use> observations = new();
+            public List<Use> layouts = new();
         }
 
         [Serializable]
@@ -108,6 +109,7 @@ namespace Qin.UnityAssets
                         if (parent != dep && rows.TryGetValue(dep, out var row)) row.incoming.Add(parent);
                 }
             }
+            if (request.layouts) PreviewLayouts();
             if (request.nativeHash)
             {
                 if (!string.IsNullOrEmpty(request.scene) ||
@@ -117,6 +119,97 @@ namespace Qin.UnityAssets
             }
             if (string.IsNullOrEmpty(request.scene)) Finish();
             else EditorSceneManager.OpenScene(request.scene, OpenSceneMode.Single);
+        }
+
+        // Layout samples are not gameplay observations. Keep them out of draw and retirement proofs.
+        private static void PreviewLayouts()
+        {
+            if (!request.graph || !string.IsNullOrEmpty(request.scene) ||
+                Path.GetFullPath(Application.dataPath) != Path.GetFullPath(Path.Combine(Folder, "Project", "Assets")))
+                throw new InvalidOperationException("Layout checks require an isolated dependency scan.");
+            report.layoutProbe = 3;
+            var image = Type.GetType("UnityEngine.UI.Image, UnityEngine.UI");
+            if (image == null) return;
+            var rebuild = Type.GetType("UnityEngine.UI.LayoutRebuilder, UnityEngine.UI")
+                ?.GetMethod("ForceRebuildLayoutImmediate");
+            foreach (string path in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets" })
+                         .Select(AssetDatabase.GUIDToAssetPath).Where(p => p.EndsWith(".prefab")).OrderBy(p => p))
+            {
+                GameObject root = null;
+                try
+                {
+                    var saved = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                    if (!saved || !saved.GetComponentInChildren<Canvas>(true) ||
+                        !saved.GetComponentInChildren(image, true)) continue;
+                    root = PrefabUtility.LoadPrefabContents(path);
+                    foreach (var canvas in root.GetComponentsInChildren<Canvas>(true))
+                    {
+                        // rootCanvas can be null in a preview scene. Use the saved hierarchy and render mode.
+                        if (canvas.transform is not RectTransform rect ||
+                            (rect.parent && rect.parent.GetComponentInParent<Canvas>(true))) continue;
+                        using var canvasData = new SerializedObject(canvas);
+                        int mode = canvasData.FindProperty("m_RenderMode")?.intValue ?? (int)canvas.renderMode;
+                        if (mode == (int)RenderMode.WorldSpace) continue;
+                        report.layoutCanvases++;
+                        // Isolate a pixel-sized design canvas without opening or playing a game scene.
+                        canvas.renderMode = RenderMode.WorldSpace;
+                        rect.localScale = Vector3.one;
+                        foreach (var viewport in new[] { new Vector2Int(1920, 1080), new Vector2Int(1080, 1920) })
+                        {
+                            rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, viewport.x);
+                            rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, viewport.y);
+                            rebuild?.Invoke(null, new object[] { rect });
+                            rect.ForceUpdateRectTransforms();
+                            MeasureImages(rect, image, path, viewport);
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    report.skippedLayouts++;
+                    Debug.LogWarning("Layout unavailable for " + path + ": " + ex.Message);
+                }
+                finally
+                {
+                    if (root) PrefabUtility.UnloadPrefabContents(root);
+                }
+            }
+            Debug.Log($"Prefab layouts: {report.layoutCanvases} canvases, {report.layoutSprites} sprite bindings, " +
+                      $"{report.rows.Sum(r => r.layouts.Count)} boxes, {report.skippedLayouts} incomplete.");
+        }
+
+        private static void MeasureImages(RectTransform root, Type image, string path, Vector2Int viewport)
+        {
+            var corners = new Vector3[4];
+            foreach (Component component in root.GetComponentsInChildren(image, true))
+            {
+                if (component.transform is not RectTransform rect) continue;
+                using var data = new SerializedObject(component);
+                if (data.FindProperty("m_Sprite")?.objectReferenceValue is not Sprite sprite) continue;
+                report.layoutSprites++;
+                string asset = AssetDatabase.GetAssetPath(sprite);
+                if (!rows.TryGetValue(asset, out Row row))
+                {
+                    if (!AssetDatabase.TryGetGUIDAndLocalFileIdentifier(sprite, out string guid, out long _) ||
+                        !rows.TryGetValue(AssetDatabase.GUIDToAssetPath(guid), out row)) continue;
+                }
+                report.layoutResolved++;
+                // In batch mode the screen canvas or a parent can have zero world scale.
+                // Only compose transforms below the chosen root, including inactive controls.
+                var matrix = Matrix4x4.identity;
+                for (Transform t = rect; t && t != root; t = t.parent)
+                    matrix = Matrix4x4.TRS(t.localPosition, t.localRotation, t.localScale) * matrix;
+                rect.GetLocalCorners(corners);
+                for (int i = 0; i < 4; i++) corners[i] = matrix.MultiplyPoint3x4(corners[i]);
+                int width = Mathf.CeilToInt(Vector3.Distance(corners[1], corners[2]));
+                int height = Mathf.CeilToInt(Vector3.Distance(corners[0], corners[1]));
+                if (width <= 0 || height <= 0) continue;
+                row.layouts.Add(new Use {
+                    scene = path, node = AnimationUtility.CalculateTransformPath(rect, root),
+                    kind = image.GetProperty("type")?.GetValue(component)?.ToString() ?? "Unknown",
+                    viewportWidth = viewport.x, viewportHeight = viewport.y, width = width, height = height
+                });
+            }
         }
 
         // Read back the original import format. Only the disposable copy can change readability.

@@ -76,6 +76,37 @@ function exercise(input, directory, initialHash = "") {
   assert.ok(selected("plan"));
   assert.equal(fields["preview-panel"].hidden, true);
   assert.equal(fields["plan-panel"].hidden, false);
+  if (input.visualReview.ranking) {
+    const groups = input.visualReview.proposals;
+    const count = () => cards().filter(c => c.className === "visual-card").length;
+    for (const [index, include] of [
+      [0, r => r.priority], [1, r => r.kind !== "cleanup" && r.members.length > 1],
+      [2, r => r.kind === "resize"], [3, r => r.kind === "cleanup"], [9, r => !r.priority]
+    ]) {
+      const rows = groups.filter(include);
+      press(index);
+      const expected = index === 3 ? rows.reduce((n, row) => n + row.members.length, 0) : rows.length;
+      assert.equal(parseInt(filter(index).children[1].textContent, 10), expected);
+      assert.equal(count(), Math.min(36, rows.length));
+      if (!rows.length) continue;
+      const caption = cards()[0].children[1];
+      assert.match(caption.children[2].children[0].textContent, / → /);
+      if (index === 3) assert.match(caption.children[2].children[0].textContent, /未入包|Outside build/);
+      if (index === 2) assert.match(caption.children[1].textContent, /×/);
+      cards()[0].onclick();
+      const details = fields["comparison-body"].children;
+      assert.equal(details[0].children.length, rows[0].members.length);
+      assert.match(details[1].children[1].children[1].textContent, / → /);
+      fields.dismiss.onclick();
+    }
+    press(2);
+    const where = groups.find(r => r.kind === "resize" && r.locations?.length);
+    if (where) {
+      type(fields["visual-query"], where.locations[0]);
+      assert.ok(count() > 0);
+    }
+    return fields;
+  }
   assert.equal(cards().filter(c => c.className === "visual-card").length, Math.min(36, input.visualReview.proposals.length));
   const first = input.visualReview.proposals[0];
   assert.equal(cards()[0].children.length, 2);
@@ -101,19 +132,19 @@ function exercise(input, directory, initialHash = "") {
   const zh = input.locale === "zh";
   const labels = () => cards().filter(c => c.className === "visual-card").map(c => c.children[1].children[0].textContent);
   const summary = () => cards()[0].children[1].children[1].textContent;
-  press(2);
+  press(4);
   assert.deepEqual(new Set(labels()), new Set(zh ? ["文件相同", "整图像素相同"] : ["Identical files", "Same pixels"]));
-  assert.match(summary(), zh ? /2 张图可共用 1 份源图/ : /2 images can use one source/);
-  press(3);
+  assert.match(summary(), zh ? /2 张图，核对能否共用 1 份/ : /2 images · check shared source/);
+  press(5);
   assert.match(summary(), zh ? /张图集 · 只共用 .*横框/ : /atlases · Reuse only the .*strip/);
   assert.ok(labels().every(t => (zh ? ["局部相同", "部分帧相同"] : ["Same region", "Matching frames"]).includes(t)));
-  press(4);
+  press(6);
   assert.ok(labels().every(t => (zh ? /相似/ : /Similar/).test(t)));
   const search = fields["visual-query"];
   type(search, zh ? "底座" : "base");
   assert.ok(cards().some(c => c.className === "visual-card"));
   type(search, "");
-  for (const [idx, method] of [[5, "Shader"], [6, "VFX"]]) {
+  for (const [idx, method] of [[7, "Shader"], [8, "VFX"]]) {
     press(idx);
     assert.ok(labels().includes(method));
   }
@@ -125,7 +156,7 @@ function exercise(input, directory, initialHash = "") {
   type(previewQuery, first.members[0].path);
   assert.equal(fields.images.children[0].children[1].className, "visual-link");
   go("plan");
-  assert.equal(filter(6).attrs["aria-pressed"], "true");
+  assert.equal(filter(8).attrs["aria-pressed"], "true");
   press(1);
   assert.equal(location.hash, "#clusters");
   type(search, first.members[0].path);
@@ -176,6 +207,16 @@ if (require.main === module) {
     const summary = rendered.body.children[0].children;
     assert.match(summary[1].children[0], /^400 B/);
     assert.match(summary[3].children[0], /^73 B/);
+    const cost = {sourceBytes: 500000, packedBytes: 200000, files: 1};
+    const large = {...parts[0], dimensions: [1200, 800], imported: [1000, 700], bytes: 500000, packedBytes: 200000};
+    const ranked = [
+      {kind: "resize", method: "resize", members: [large], frames: [], locations: ["View.prefab / Pause"],
+        priority: true, reason: "layout", peak: [210, 140], preview: true, cost},
+      {kind: "cleanup", method: "cleanup", members: parts.slice(1, 3).map(m => ({...m, packed: false})),
+        frames: [], priority: true, reason: "unused", cost: {...cost, files: 2, packedBytes: null}},
+      {...input.visualReview.proposals[0], priority: false, reason: "small", cost},
+    ];
+    exercise({...input, visualReview: {...input.visualReview, ranking: 3, proposals: ranked}}, process.argv[2]);
     exercise(input, process.argv[2], "#ui");
     exercise({...input, uiSharing: null}, process.argv[2], "#clusters");
     exercise({...input, visualReview: null}, process.argv[2], "#plan");

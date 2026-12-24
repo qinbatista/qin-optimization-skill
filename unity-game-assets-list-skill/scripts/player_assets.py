@@ -218,7 +218,46 @@ def embed_resolved_packages(project, destination):
                     tests.rename(hidden)
 
 
-def select_target(command, target):
+def web_profile(project, path=None):
+    """Accept only a local WebGL Build Profile. Never execute a workflow or evaluate expressions."""
+    if path is None:
+        flows = project / ".github/workflows"
+        if not flows.is_dir() or flows.resolve() != flows:
+            return None
+        choices = set()
+        for file in flows.iterdir():
+            if (file.suffix not in {".yml", ".yaml"} or "webgl" not in file.stem.lower()
+                    or file.is_symlink() or not file.is_file() or file.stat().st_size > 1_000_000):
+                continue
+            for line in file.read_text(encoding="utf-8", errors="replace").splitlines():
+                field, _, value = line.strip().partition(":")
+                if field != "buildProfile":
+                    continue
+                name = value.strip().strip(chr(34) + chr(39))
+                if not name.startswith("Assets/") or not name.endswith(".asset") or "$" in name:
+                    return None
+                choices.add(name)
+        if len(choices) != 1:
+            return None
+        path, = choices
+    file = project / path
+    if (not path.startswith("Assets/") or not path.endswith(".asset") or "\\" in path or ":" in path
+            or any(p in ("", ".", "..") for p in path.split("/")) or file.resolve() != file
+            or not file.is_file() or file.stat().st_size > 4_000_000):
+        raise ValueError("Select an exact WebGL Build Profile in Assets.")
+    text = file.read_text(encoding="utf-8-sig")
+    if ("UnityEditor.Build.Profile.BuildProfile" not in text or not re.search(r"^  m_BuildTarget: 20$", text, re.M)):
+        raise ValueError("Expected a WebGL Build Profile.")
+    return path
+
+
+def select_target(command, target, build_profile=None):
+    if build_profile:
+        if target != "WebGL":
+            raise ValueError("Use the WebGL target for a WebGL Build Profile.")
+        start = command.index("--") + 1
+        command[start:start] = ["-activeBuildProfile", build_profile]
+        return
     if target:
         if not re.fullmatch("[A-Za-z][A-Za-z0-9_]*", target):
             raise ValueError("Use a Unity build target name.")
@@ -226,7 +265,7 @@ def select_target(command, target):
         command[start:start] = ["-buildTarget", target]
 
 
-def capture(project, work, launcher, *, editor_sources=None, build_target=None):
+def capture(project, work, launcher, *, editor_sources=None, build_target=None, build_profile=None):
     fingerprint = source_fingerprint(project)
     input_fingerprint = source_fingerprint(project, direct=True)
     receiver = work / "Project"
@@ -235,7 +274,11 @@ def capture(project, work, launcher, *, editor_sources=None, build_target=None):
     stage(project, receiver, editor_sources)
     if source_fingerprint(project, direct=True) != input_fingerprint:
         raise SourceInputsChanged("Saved Unity inputs changed while preparing the inventory.")
-    report = run_export(receiver, work, launcher, build_target=build_target)
+    report = run_export(receiver, work, launcher, build_target=build_target, build_profile=build_profile)
+    if build_profile:
+        if report["profile"] != Path(build_profile).stem:
+            raise ValueError("Unity did not activate the requested Build Profile.")
+        report["profilePath"] = build_profile
     report["sourceFingerprint"] = fingerprint
     report["sourceInputsFingerprint"] = input_fingerprint
     report["sourceChangedDuringCapture"] = source_fingerprint(project, direct=True) != input_fingerprint
@@ -332,7 +375,7 @@ def capture_in_project(project, work, launcher, addressables_receipt=None):
     return report
 
 
-def run_export(project, work, launcher, extra_environment=None, *, build_target=None):
+def run_export(project, work, launcher, extra_environment=None, *, build_target=None, build_profile=None):
     tmp = work / "tmp"
     tmp.mkdir(exist_ok=True)
     temporary = tmp
@@ -361,7 +404,7 @@ def run_export(project, work, launcher, extra_environment=None, *, build_target=
     command = [*launcher, "run", str(project), "--timeout", str(CAPTURE_TIMEOUT_SECONDS), "--no-tail", "--non-interactive",
                "--log-file", str(work / "unity.log"), "--", "-nographics",
                "-executeMethod", "Qin.UnityAssets.UnityPlayerAssetReport.Run"]
-    select_target(command, build_target)
+    select_target(command, build_target, build_profile)
     launcher_log = work / "launcher.log"
     with launcher_log.open("wb") as log:
         result = subprocess.run(command, cwd=work, env=environment, stdout=log, stderr=subprocess.STDOUT,

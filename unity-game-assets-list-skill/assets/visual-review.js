@@ -1,4 +1,4 @@
-// Proposals are intentionally independent of measured bytes and saved control counts.
+// Preserve all visual matches. Only substantiated, material leads open in the first filter.
 if (hasVisual) {
   const {sources, proposals} = data.visualReview;
   const methods = {
@@ -6,6 +6,16 @@ if (hasVisual) {
     similar: tr("Similar designs", "外观相似"), shader: "Shader", vfx: "VFX"
   };
   const advice = {
+    resize: [
+      tr("Check display size", "复核显示尺寸"),
+      tr("Measure the largest unclipped draw before testing a lower import limit.", "在游戏里定位对应控件，测完整绘制范围，再试调低平台导入上限。"),
+      tr("Keep the source and any larger state until verified.", "保留源文件和高清版本，勿按缩略图直接缩图。"),
+      tr("Check both orientations, zoom, transitions and variants at maximum device resolution.", "横竖屏、最高目标分辨率、放大动画、语言和状态切换都要检查。")],
+    cleanup: [
+      tr("Review for removal", "删除前核查"),
+      tr("Check dynamic keys, code-built paths and other releases. Remove only after confirming there is no consumer.", "先查动态拼接路径、远程配置、其他平台和历史版本。确认都不用后才考虑删除。"),
+      tr("Keep any fallback, tool input or unreleased variant.", "如果是兜底图、工具输入或未上线的版本，继续保留。"),
+      tr("Check all variants in an isolated copy and verify missing references and fallback screens.", "只在获准的副本里验证所有变体、缺图报警和兜底页面。此处只给建议。")],
     corners: [
       tr("Share the border, keep each fill", "共用九宫格边框，底纹分开"),
       tr("Share the corners and rails as a nine-slice border, extending just the rails.", "四角装饰和直边接近，可共用一套九宫格边框。固定角花，边线随窗口延长。"),
@@ -137,18 +147,36 @@ if (hasVisual) {
     if (!a) return tr("Source only", "仅源文件");
     return ["site", "remote"].filter(x => belongs(a, x)).map(sideName).join(" / ");
   };
+  const reason = {
+    small: tr("Small · keep", "体积小，保留"), smallRegion: tr("Small crop · keep", "局部很小，保留"),
+    sameSheet: tr("One sheet", "同一图集"), sourceOnly: tr("Source match", "含未入包素材"),
+    differentImport: tr("Different imports", "导入用途不同"), localized: tr("Language variants", "分语言保留"),
+    unknownCost: tr("Cost unknown", "包内体积未明"), trial: tr("Trial only", "需实测成本"),
+    lookOnly: tr("Visual only", "仅外观相似"), layout: tr("Unity preview", "Unity 预览"),
+    measured: tr("Measured", "峰值已核对"), needPeak: tr("Peak unknown", "缺峰值"),
+    unused: tr("Project only", "仅清理工程"), commonPart: tr("Review layers", "共用部件"),
+    regionMatch: tr("Matching pixels", "局部像素一致"), duplicate: tr("Duplicated", "整图一致")
+  };
+  function costText(cost, inPlayer, atlas = false) {
+    const prefix = atlas ? tr("Atlas files ", "图集文件 ") : "";
+    const output = !inPlayer ? tr("Outside build", "未入包")
+      : cost.incomplete || cost.packedBytes == null ? tr("Unmeasured", "未单列") : size(cost.packedBytes);
+    return (prefix || tr("Source ", "工程 ")) + size(cost.sourceBytes) + " → "
+      + (inPlayer ? tr("Packed ", "包内 ") : "") + output;
+  }
   const tabs = {
     all: tr("All", "全部"), clusters: tr("UI clusters", "UI 集群"), ...methods,
+    resize: tr("Resolution", "尺寸优化"), cleanup: tr("Removal checks", "删除候选"), reference: tr("Reference", "仅参考"),
     packed: tr("In Player", "已入包"), other: tr("Source only", "仅源文件"),
     found: tr("With suggestions", "有建议"), rest: tr("No match", "暂无建议")
   };
   const images = {query: previewQuery, results: el("images"), controls: el("image-filters"),
     keys: ["all", "packed", "other", "found", "rest"], filter: "all"};
   const plan = {query, results: el("visual-results"), controls: el("visual-filters"),
-    keys: ["all", "clusters", ...Object.keys(methods)], filter: "all"};
+    keys: ["all", "clusters", "resize", "cleanup", ...Object.keys(methods), "reference"], filter: "all"};
   function related(path) {
     query.value = path;
-    plan.filter = "all";
+    plan.filter = [...links.get(path)].some(r => r.priority !== false) ? "all" : "reference";
     plan.fresh = false;
     navigate("plan");
   }
@@ -174,6 +202,7 @@ if (hasVisual) {
     }
     line(tr("Source", "来源"), part.path);
     line(tr("Scope", "位置"), channel(part));
+    if (part.bytes != null) line(part.region ? tr("Atlas source", "整张图集") : tr("Source size", "工程大小"), exact(part.bytes));
     if (part.dimensions) line(tr("Size", "尺寸"), part.dimensions.join(" × "));
     if (part.bounds) line(tr("Atlas x, y, w, h, rotation", "图集 x、y、宽、高、旋转"), part.bounds.join(" / "));
     if (asset) line(tr("Atlas", "图集"), tool(fileName(part.path), tr("View original", "查看原图"),
@@ -198,9 +227,14 @@ if (hasVisual) {
     const block = node("div", "visual-part");
     const stage = thumbnail(part);
     const button = tool("", stage.title, () => inspectPart(part));
-    const name = node("span", "name", part.region ? fileName(part.path).replace(/\.[^.]*$/, "") + " / " + part.region : fileName(part.path));
+    const name = node("span", "name", part.keepNamesakes ? part.path.split("/").slice(-2).join("/") : part.region ? fileName(part.path).replace(/\.[^.]*$/, "") + " / " + part.region : fileName(part.path));
     if (!inventory && part.dimensions) name.append(" · " + part.dimensions.join("×"));
     button.append(stage, name);
+    if (part.bytes != null) {
+      const amount = node("span", "part-cost", costText({sourceBytes: part.bytes, packedBytes: part.packedBytes}, part.packed));
+      amount.title = part.region ? tr("Whole atlas file", "整张图集文件") : tr("Source → direct packed record", "工程文件 → 包内直接记录，非下载节省量");
+      button.append(amount);
+    }
     block.append(button);
     if (inventory && links.has(part.path)) {
       const link = tool(tr("Tips ", "建议 ") + links.get(part.path).size, tr("Related suggestions", "查看相关建议") + " · " + part.path,
@@ -219,6 +253,8 @@ if (hasVisual) {
       for (const site of owners.get(path) || []) source.append(node("div", "", site));
       details.append(source);
     }
+    for (const site of row.locations || []) details.append(node("div", "", site));
+    if (row.evidence) details.append(node("div", "", row.evidence));
     if (row.frames.length) for (const frame of row.frames) details.append(node("div", "", frame.join(" ↔ ")));
     return details;
   }
@@ -229,11 +265,35 @@ if (hasVisual) {
     const sources = new Set(members.map(m => m.path)).size;
     const count = tr(n + " images", n + " 张图");
     const action = advice[kind][0];
+    if (kind === "cleanup") return {
+      group: kind, badge: tr("Removal check", "删除候选"),
+      summary: members.some(m => m.keepNamesakes)
+        ? count + tr(" · Keep in-use namesakes", " · 保留其他目录的同名在用图")
+        : count + tr(" · No build or reference found", " · 未入包，未发现引用"),
+      fact: tr("Absent from this Player and the saved and native dependency graphs. No matching load key was found. This can only reduce project files.",
+        "当前平台未入包，工程引用、Unity 反向依赖和可识别的加载键均未命中。只涉及工程空间，不能减少本次下载。")
+    };
+    if (kind === "resize") {
+      const source = members[0].dimensions.join("×");
+      const imported = members[0].imported?.join("×");
+      const observed = row.target || members[0].playSize || row.peak;
+      const badge = row.target ? tr("Size trial", "试缩尺寸") : row.peak ? tr("Check size", "尺寸复核") : tr("Find peak", "待测尺寸");
+      const label = row.target ? tr("trial ", "试用 ") : members[0].playSize ? tr("play ", "实测 ") : tr("preview ", "预览 ");
+      const fact = row.target ? tr("Declared draws and peak zoom fit the trial size.", "已提交的各状态和最大缩放都在试用尺寸内。")
+        : members[0].playSize ? tr("Play Mode sample. Other states and maximum zoom still need verification.",
+          "已采集游戏运行时的显示范围，仍需验证全部状态和最大缩放。")
+        : row.preview ? tr("Unity prefab preview, 1920×1080 and 1080×1920. Gameplay zoom and scripted changes remain unverified.",
+          "Unity 预制体横竖屏预览，画布为 1920×1080 和 1080×1920。尚未覆盖运行时布局和放大动画。")
+        : tr("Full draw coverage is missing. Do not reduce yet.", "还没有完整的游戏内峰值证据，先保留原尺寸。");
+      return {group: kind, badge, summary: source + (observed ? " · " + label + observed.join("×") : " · " + reason.needPeak),
+              fact: (imported ? tr("Imported ", "平台导入 ") + imported + " px. " : "") + fact};
+    }
     if (kind === "exact") {
       const bytes = row.sameBytes;
       return {
         group: "whole", badge: bytes ? tr("Identical files", "文件相同") : tr("Same pixels", "整图像素相同"),
-        summary: tr(n + " images can use one source", n + " 张图可共用 1 份源图"),
+        summary: row.priority === false ? tr(n + " matching images · keep", n + " 张一致，先保留")
+          : tr(n + " images · check shared source", n + " 张图，核对能否共用 1 份"),
         fact: bytes ? tr("The entire files and all pixels match.", "文件内容和整张图的像素都相同。")
           : bytes === false ? tr("Same size and pixels, different files.", "尺寸和全部像素相同，文件内容有差异。")
           : tr("The full images match. File bytes are unverified.", "尺寸和全部像素相同，未核实原始文件是否完全一致。")
@@ -291,13 +351,25 @@ if (hasVisual) {
       strip.classList.add("wide");
     for (const part of shown) {
       const name = row.kind === "tiles" ? part.region : fileName(part.path).replace(/\.[^.]*$/, "");
-      strip.append(thumbnail(part, name));
+      strip.append(thumbnail(part, part.keepNamesakes ? part.path.split("/").slice(-2).join("/") : name));
     }
     if (shown.length < row.members.length)
       strip.append(node("span", "visual-extra", "+" + (row.members.length - shown.length)));
     const caption = node("span", "visual-caption");
     const {summary, fact} = descriptions.get(row);
-    caption.append(methodTag(row), node("strong", "", summary));
+    const heading = row.priority === false && row.kind !== "resize" && row.members.length === 1
+      ? tr("Keep ", "保留 ") + fileName(row.members[0].path) : summary;
+    caption.append(methodTag(row), node("strong", "", heading));
+    if (row.cost) {
+      const region = row.members.some(m => m.region && row.kind !== "tiles");
+      const cost = node("span", "plan-cost");
+      const prefix = row.cost.files > 1 && !region ? tr("Total · ", "合计 · ") : "";
+      const text = prefix + costText(row.cost, row.members.some(m => m.packed), region);
+      cost.title = tr("Source files → direct packed records. Savings require a rebuild.", "工程文件 → 包内直接记录。实际节省要重打包验证。");
+      cost.append(node("span", "", text));
+      if (!row.priority || row.kind === "cleanup") cost.append(node("span", "note", reason[row.reason]));
+      caption.append(cost);
+    }
     caption.title = [fact, similarity(row)].filter(Boolean).join(" ");
     card.append(strip, caption);
     return card;
@@ -307,7 +379,7 @@ if (hasVisual) {
     current = index;
     const row = plan.rows[index];
     const [title, use, keep, check] = advice[row.kind];
-    el("comparison-title").textContent = title;
+    el("comparison-title").textContent = row.priority === false && row.kind !== "resize" ? tr("Reference only", "仅参考，暂不改动") : title;
     el("group-index").textContent = (index + 1) + " / " + plan.rows.length;
     el("previous-group").disabled = index === 0;
     el("next-group").disabled = index + 1 === plan.rows.length;
@@ -323,8 +395,36 @@ if (hasVisual) {
       p.append(node("b", "", key), node("span", "", text));
       body.append(p);
     }
+    if (row.cost) {
+      const region = row.members.some(m => m.region && row.kind !== "tiles");
+      line(tr("Size", "大小"), costText(row.cost, row.members.some(m => m.packed), region)
+        + (region ? tr(" · Whole sheets, not savings", " · 整张图集大小，不代表可节省量") :
+          row.cost.files > 1 ? tr(" · Unique files", " · 文件去重合计") : ""));
+    }
     line(tr("Match", "判断"), descriptions.get(row).fact);
-    line(tr("Proposal", "建议"), use);
+    const single = row.members[0];
+    if (row.kind === "resize" && single.layoutSize)
+      line(tr("Prefab box", "预览"), single.layoutSize.join(" × ") + " px");
+    if (row.kind === "resize" && single.playSize)
+      line(tr("Play sample", "采样"), single.playSize.join(" × ") + " px"
+        + (single.playViews?.length ? " @ " + single.playViews.join(" / ") : ""));
+    if (row.peak && (row.target || !(single.layoutSize || single.playSize)))
+      line(tr("Largest box", "峰值"), row.peak.join(" × ") + " px");
+    if (row.locations?.length) line(tr("Find in", "定位"), row.locations[0]);
+    if (row.kind === "cleanup") {
+      const others = row.members.flatMap(m => m.keepNamesakes || []);
+      if (others.length) line(tr("Keep namesakes", "同名"), others.join(" · "));
+    }
+    if (row.matchingPixels) line(tr("Per file", "匹配"), row.matchingPixels.toLocaleString() + tr(" matched pixels per file", " 像素 / 文件"));
+    const skip = row.priority === false && row.kind !== "resize";
+    const defer = {
+      localized: tr("Keep the separate language keys. Check translations before considering shared artwork.",
+        "保留各语言的独立键，先核对翻译。文字可能随版本变化。"),
+      differentImport: tr("Keep separate imports. Check texture type, format, resolution and sprite bindings.",
+        "导入设置不同，先保留两份。检查贴图用途、格式、分辨率和精灵绑定。")
+    };
+    line(tr("Proposal", "建议"), skip ? defer[row.reason] || reason[row.reason]
+      + tr(". Keep for now. For a redesign, compare ", "。先保留，重做时可对比") + title : use);
     line(tr("Keep", "保留"), keep);
     line(tr("Verify", "核对"), check);
     body.append(evidence(row));
@@ -367,14 +467,15 @@ if (hasVisual) {
     const match = m => [m.path, m.region, ...(owners.get(m.path) || [])]
       .some(text => text?.toLowerCase().includes(term));
     const records = inventory ? sources.filter(match) : proposals.filter(row =>
-      !term || row.members.some(match) || [tabs[descriptions.get(row).group], descriptions.get(row).summary, descriptions.get(row).badge,
+      !term || row.members.some(match) || [...(row.locations || []), reason[row.reason], tabs[descriptions.get(row).group], descriptions.get(row).summary, descriptions.get(row).badge,
           methods[row.method], ...advice[row.kind]].some(t => t?.toLowerCase().includes(term)));
     function select(row, key) {
-      if (key === "all") return true;
+      if (key === "all") return inventory || row.priority !== false;
+      if (key === "reference") return row.priority === false;
       if (inventory) return {
         packed: row.packed, other: !row.packed, found: links.has(row.path), rest: !links.has(row.path)
       }[key];
-      if (key === "clusters") return row.members.length > 1;
+      if (key === "clusters") return row.kind !== "cleanup" && row.members.length > 1;
       if (key === "shader" || key === "vfx") return row.method === key;
       return descriptions.get(row).group === key;
     }
@@ -388,15 +489,19 @@ if (hasVisual) {
       }
     }
     for (const [key, button] of view.buttons) {
-      const n = records.filter(row => select(row, key)).length;
-      button.replaceChildren(tabs[key], node("span", "", n));
+      const matches = records.filter(row => select(row, key));
+      const count = key === "cleanup" ? matches.reduce((n, row) => n + row.members.length, 0) : matches.length;
+      const title = !inventory && key === "all" ? tr("Priority", "优先建议") : tabs[key];
+      button.replaceChildren(title, node("span", "", key === "cleanup" ? count + tr(count === 1 ? " file" : " files", " 张") : count));
       button.setAttribute("aria-pressed", String(filter === key));
     }
     const rows = records.filter(row => select(row, filter));
     view.rows = rows;
     results.replaceChildren();
     results.scrollTop = 0;
-    if (!rows.length) results.append(node("p", "visual-empty", tr("No matches", "没有匹配的素材")));
+    if (!rows.length) results.append(node("p", "visual-empty", !inventory && filter === "all" && !term
+      ? tr("No priority changes. See reference matches.", "暂无优先建议，可查看仅参考。")
+      : tr("No matches", "没有匹配的素材")));
     let start = 0;
     function append() {
       const end = Math.min(start + (inventory ? 100 : 36), rows.length);

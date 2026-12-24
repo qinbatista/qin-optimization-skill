@@ -1,6 +1,6 @@
 # Qin Optimization for Unity
 
-[Version 1.8.0](VERSION)
+[Version 1.9.0](VERSION)
 
 [Compare 3D lighting](examples/car-lighting/README.md) on an actual URP car. Start with render scale, then inspect direct light, mixed baking, reflections, paths and Volumes. [Check a saved comparison](unity-performance-skill/references/lighting-results.md#verify-a-lighting-run) before reusing it.
 
@@ -8,7 +8,7 @@
 
 [Compare Draw Calls](unity-performance-skill/references/draw-calls.md#compare-draw-calls) with the [two-angle URP grid](examples/draw-calls/README.md). Inspect current and candidate command counts, mesh memory and native RGB captures. Keep private game measurements with the receiving project.
 
-The private Unity asset library has two tabs on one page. Assets opens the original local and remote preview grids. Switch to [Suggestions](unity-game-assets-list-skill/references/visual-review.md) for side-by-side UI groups, consolidation, Shader and VFX options. Cards identify whole duplicates, matching atlas regions and similar parts. Open a group to see what to keep. The preview selector switches between packages and all source images. Read sizes from left to right, from source files to the platform build. Browsing is read-only.
+The private Unity asset library has two tabs on one page. Assets opens the original local and remote preview grids. Switch to [Suggestions](unity-game-assets-list-skill/references/visual-review.md) for side-by-side UI groups, consolidation, Shader and VFX options. Priority highlights material leads. Review whole duplicates, matching regions and shared UI parts. Compare source and packed sizes, import and display dimensions and possible unused files. Small effects stay under Reference. Open a group to see what to keep. The preview selector switches between packages and all source images. Read sizes from left to right, from source files to the platform build. Browsing is read-only.
 
 Git installations [check for updates](scripts/companion_update.py) on first Skill use each local day. Qin Unity and direct Skill use share one check. A new commit on the official `main` advances a clean checkout by fast-forward only. Unchanged or offline installations keep working locally. Set `QIN_SKILLS_OFFLINE=1` to skip checks.
 

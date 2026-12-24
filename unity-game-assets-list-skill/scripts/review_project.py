@@ -15,13 +15,15 @@ import sys
 import time
 from uuid import uuid4
 
-from audit_assets import audit, exact_path, git, read, save
+from audit_assets import IMAGES, audit, exact_path, git, read, save, unique
 from texture_budget import attach
 from texture_review import analyze
 from hidden_process import hidden_process_options
-from player_gallery import project_view, write_review
-from live_gallery import Gallery
-from player_assets import EDITOR_SOURCES, capture, publish_complete_report, source_fingerprint
+from player_gallery import project_view, render_page, write_review
+from live_gallery import Gallery, read_review
+import visual_review
+from review_priorities import LAYOUT_VERSION
+from player_assets import EDITOR_SOURCES, capture, publish_complete_report, source_fingerprint, web_profile
 import webgl_delivery
 from scene_assets import META_GUID, scene_guids
 
@@ -128,7 +130,7 @@ def serve(page, summary, gallery=None, *, idle_timeout=3600):
             revision = gallery is not None and self.path == route + "revision"
             if gallery is not None:
                 with gallery.lock:
-                    gallery.refresh()
+                    gallery.refresh(check_graph=revision or self.path == route)
                     if snapshot is not gallery.page:
                         snapshot = gallery.page
                         html, images = browser_page(snapshot)
@@ -204,7 +206,7 @@ def reconcile_serialized_sizes(project, isolated, receipt):
         receipt["isolatedImportBytes"] = changes
 
 
-def local_inventory(project, task, policy, build_target=None):
+def local_inventory(project, task, policy, build_target=None, build_profile=None):
     """Run the local Unity exporter in a disposable copy without registry lookups."""
     import unity_task_workspace as workspace
     launcher = [sys.executable, "-B", str(policy.resolve(strict=True))] if policy else ["unity"]
@@ -216,7 +218,8 @@ def local_inventory(project, task, policy, build_target=None):
             if build_target == "WebGL":
                 sources = {name: Path(__file__).with_name(name).read_bytes() for name in EDITOR_SOURCES}
                 sources["UnityPlayerAssetReport.cs"] = b"#define QIN_WEBGL_REVIEW\n" + sources["UnityPlayerAssetReport.cs"]
-            receipt = capture(project, work, launcher, editor_sources=sources, build_target=build_target)
+            receipt = capture(project, work, launcher, editor_sources=sources, build_target=build_target,
+                              build_profile=build_profile)
             if build_target and receipt.get("target") != build_target:
                 raise ValueError(f"Requested {build_target}, but Unity reported {receipt.get('target')}.")
             reconcile_serialized_sizes(project, work / "Project", receipt)
@@ -253,6 +256,8 @@ def review_player(args, report, local=None):
         view["sceneGuids"] = scene_guids(receipt, project)
     report["player"] = {k: view[k] for k in ("projectId", "target", "editorVersion", "capturedAt", "scenes", "sceneGuids")}
     report["player"]["addressableScenes"] = view.get("addressableScenes", [])
+    if receipt.get("profilePath"):
+        report["player"]["profilePath"] = view["profilePath"] = receipt["profilePath"]
     if "webgl" in receipt:
         report["player"]["coreBytes"] = webgl_delivery.validate(receipt["webgl"], receipt)
         report["player"]["webgl"] = view["webgl"] = receipt["webgl"]
@@ -274,6 +279,128 @@ def review_player(args, report, local=None):
                         if owner not in related:
                             related.append(owner)
     return view, "current"
+
+
+def measure_layout(project, args, report):
+    """Collect imported sizes, reverse edges and two prefab views without entering the game."""
+    from probe_asset_use import capture as probe
+    import unity_task_workspace as workspace
+
+    paths = [r["path"] for r in report["rows"] if r["path"].startswith("Assets/")
+             and Path(r["path"]).suffix.lower() in IMAGES]
+    if not paths:
+        return None
+    task = args.task_id + "-layout"
+    with review_directory(project, task, False) as work:
+        workspace.begin(project, work.parent, task)
+        options = argparse.Namespace(project=project, work=work, path=paths, layouts=True, full_graph=True,
+                                     previews=0, frames=90, play_scene=None, camera=None, viewport=(540, 960),
+                                     native_hash=False,
+                                     inventory=False, build_target=report["target"], build_profile=report.get("player", {}).get("profilePath"),
+                                     timeout=1500,
+                                     unity_policy=args.unity_policy)
+        return probe(options)
+
+
+def attach_layout(report, probe):
+    """Never import a different project's reverse graph, an incomplete scan or a stale GUID."""
+    rows = {r["path"]: r for r in report["rows"] if r["path"].startswith("Assets/")
+            and Path(r["path"]).suffix.lower() in IMAGES}
+    native = unique(probe["rows"])
+    if (probe.get("schema") != "unity-asset-probe/1" or probe.get("layoutProbe") != LAYOUT_VERSION
+            or probe.get("fullGraph") is not True or probe.get("project") != report["project"]
+            or probe.get("sourceInputsFingerprint") != report["sourceInputsFingerprint"]
+            or probe.get("target") != report["target"] or probe.get("version") != report["player"]["editorVersion"]
+            or probe.get("profilePath") != report["player"].get("profilePath")
+            or native.keys() != rows.keys() or any(not r.get("guid") or r["guid"] != native[p].get("guid")
+                                                   for p, r in rows.items())):
+        raise ValueError("Need a current complete layout probe for this project, platform, Editor and GUID set.")
+    for path, row in rows.items():
+        record = native[path]
+        # Never let a layout-only scan erase gameplay observations.
+        previous = row.get("unity", {})
+        observed = previous.get("observations", [])
+        row["unity"] = dict(record, observations=observed + [o for o in record["observations"] if o not in observed])
+        row["incoming"] = sorted(set(row["incoming"]).union(record["incoming"]))
+    report["layoutProbe"] = dict(version=LAYOUT_VERSION, skipped=probe.get("skippedLayouts", 0),
+                                 images=sum(bool(r.get("layouts")) for r in native.values()))
+
+
+def add_layout(project, args, report):
+    if args.probe:
+        supplied = read(args.probe)
+        if supplied.get("layoutProbe") == LAYOUT_VERSION:
+            attach_layout(report, supplied)
+            return True
+        return False
+    if not args.layout_probe or report.get("layoutProbe", {}).get("version") == LAYOUT_VERSION:
+        return False
+    try:
+        probe = measure_layout(project, args, report)
+        if not probe:
+            return False
+        attach_layout(report, probe)
+        return True
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
+        # A failed optional probe must not turn an unmeasured image into an unused one.
+        print(f"Layout probe unavailable. Keeping verified inventory only: {error}", file=sys.stderr)
+        return False
+
+
+def attach_play(report, probe):
+    """Use a Play Mode receipt as sampled display evidence, never as full coverage."""
+    scene = probe.get("scene")
+    rows = {r["path"]: r for r in report["rows"]}
+    native = unique(probe["rows"])
+    if (probe.get("schema") != "unity-asset-probe/1" or not scene or not scene.endswith(".unity")
+            or scene not in rows or not native or probe.get("sampledFrames", 0) < 1
+            or probe.get("project") != report["project"] or probe.get("target") != report["target"]
+            or probe.get("sourceInputsFingerprint") != report["sourceInputsFingerprint"]
+            or probe.get("version") != report["player"]["editorVersion"]
+            or probe.get("profilePath") != report["player"].get("profilePath")
+            or any(p not in rows or not r.get("guid") or r["guid"] != rows[p].get("guid") for p, r in native.items())):
+        raise ValueError("Need a current Play Mode capture for this project, scene, target and GUIDs.")
+    for path, row in native.items():
+        current = rows[path].get("unity") or {}
+        if current and any(current.get(k) != row.get(k) for k in ("width", "height", "role")):
+            raise ValueError(f"Play Mode import differs from the layout probe for {path}.")
+    for path, row in native.items():
+        target = rows[path]
+        existing = target.get("unity") or row
+        samples = existing.get("observations", [])
+        target["unity"] = dict(existing, observations=samples + [o for o in row["observations"] if o not in samples])
+        target["incoming"] = sorted(set(target["incoming"]).union(row["incoming"]))
+    report.setdefault("playSamples", {})[scene] = probe["sampledFrames"]
+
+
+def add_measurements(project, args, report):
+    changed = add_layout(project, args, report)
+    for path in args.play_probe:
+        attach_play(report, read(path))
+        changed = True
+    return changed
+
+
+def upgrade_layout(project, args, output, gallery):
+    if not args.probe and not args.play_probe and (
+            not args.layout_probe or gallery.view.get("layoutProbe", {}).get("version") == LAYOUT_VERSION):
+        return output, gallery
+    report, view = read_review(output, project, verify_snapshot=True)
+    if not add_measurements(project, args, report):
+        return output, gallery
+    for key in ("layoutProbe", "playSamples"):
+        if key in report:
+            view[key] = report[key]
+    view["uiSharing"] = gallery.view["uiSharing"]
+    view["visualReview"] = visual_review.build(project, report["rows"], view)
+    if source_fingerprint(project, direct=True) != report["sourceInputsFingerprint"]:
+        raise ValueError("Game changed during layout checks. Reopen the asset review.")
+    # Save a new three-file review. Leave the previous review intact for its current readers.
+    with review_directory(project, args.task_id, True) as upgraded:
+        args.out = upgraded
+        save(args, report)
+        render_page(upgraded / "index.html", view)
+        return upgraded, Gallery(project, upgraded, args.initial_scene, idle_timeout=args.idle_timeout)
 
 
 def saved_gallery(project, args):
@@ -298,6 +425,8 @@ def saved_gallery(project, args):
                               expected=(fingerprint, args.build_target, args.title, args.language))
         except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError):
             continue
+        if gallery.view.get("profilePath") != getattr(args, "build_profile", None):
+            continue
         if source_fingerprint(project, direct=True) == fingerprint:
             return review, gallery
         break
@@ -307,12 +436,17 @@ def saved_gallery(project, args):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project", type=Path, required=True, help="Root containing Assets, Packages and ProjectSettings")
+    parser.add_argument("--layout-probe", action=argparse.BooleanOptionalAction, default=None,
+                        help="Inspect screen-space prefabs and dependencies in isolation (default for live WebGL)")
     parser.add_argument("--probe", type=Path, help="Native texture probes from these same Unity inputs and target")
+    parser.add_argument("--play-probe", type=Path, action="append", default=[],
+                        help="Add a matching Play Mode receipt, repeat for other scenes and device sizes")
     parser.add_argument("--bounds", type=Path, help="Compute texture budgets from current consumer measurements")
     parser.add_argument("--usage", type=Path, help="Snapshot-bound game review of peak display and zoom")
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--local", action="store_true", help="Capture fresh scenes and Addressables from this project (default)")
     source.add_argument("--live", action="store_true", help="Open the whole platform, reusing matching build evidence")
+    parser.add_argument("--build-profile", help="Use a specific WebGL Build Profile under Assets")
     parser.add_argument("--build-target", help="Unity build target in the isolated copy, for example Android")
     parser.add_argument("--idle-timeout", type=int, default=3600, help="Seconds without a page request or heartbeat")
     parser.add_argument("--unity-policy", type=Path, help="Project Unity CLI launcher for --local")
@@ -336,6 +470,10 @@ def main(argv=None):
         args.build_target = "WebGL"
     if args.live:
         args.serve = args.keep = True
+    if args.layout_probe is None:
+        args.layout_probe = args.live and args.build_target == "WebGL"
+    if args.play_probe and not args.local:
+        parser.error("--play-probe needs a complete local or live review.")
     if args.sources_only and args.serve:
         parser.error("A source-only audit has no verified scene page. Use --live to open the game.")
     if args.idle_timeout <= 0:
@@ -349,24 +487,31 @@ def main(argv=None):
         project = args.project.resolve(strict=True)
         if not (project / "ProjectSettings/ProjectVersion.txt").is_file():
             parser.error("Select a Unity project root containing ProjectSettings/ProjectVersion.txt.")
+        if args.build_profile and (not args.local or args.build_target != "WebGL"):
+            parser.error("--build-profile requires a local WebGL review.")
+        if args.build_profile or (args.live and args.build_target == "WebGL"):
+            args.build_profile = web_profile(project, args.build_profile)
         if args.unity_policy and not args.local:
             parser.error("--unity-policy requires --local.")
         if args.initial_scene and not args.serve:
             parser.error("--initial-scene requires --serve.")
-        if (args.live and not (args.probe or args.bounds or args.usage)
+        if (args.live and not (args.bounds or args.usage)
+                and (not args.probe or read(args.probe).get("layoutProbe") == LAYOUT_VERSION)
                 and args.max_bytes == 1000000 and args.edge == 4092):
             existing = saved_gallery(project, args)
             if existing:
-                output, gallery = existing
+                output, gallery = upgrade_layout(project, args, *existing)
                 summary = dict(output=str(output), index=str(output / "index.html"), kept=True,
                                playerStatus="current", playerBytes=gallery.player_bytes, coreBytes=gallery.core_bytes,
-                               deliveryBytes=gallery.delivery_bytes, reused=True,
+                               profile=gallery.view.get("profile"), playSamples=gallery.view.get("playSamples"),
+                               deliveryBytes=gallery.delivery_bytes, reused=True, layoutProbe=gallery.view.get("layoutProbe"),
                                uiSharing=gallery.view.get("uiSharing", {}).get("counts"),
                                visualReview=gallery.view.get("visualReview", {}).get("counts"),
                                target=gallery.view["target"], previews=sum("preview" in a for a in gallery.assets.values()))
                 serve(b"", summary, gallery, idle_timeout=args.idle_timeout)
                 return 0
-        local = local_inventory(project, args.task_id, args.unity_policy, args.build_target) if args.local else None
+        local = local_inventory(project, args.task_id, args.unity_policy, args.build_target,
+                                args.build_profile) if args.local else None
         keep = args.keep or not args.serve
         with review_directory(project, args.task_id, keep) as output:
             os.environ.update(TMP=str(output.parent), TEMP=str(output.parent), TMPDIR=str(output.parent))
@@ -376,6 +521,10 @@ def main(argv=None):
             if probe_target and player and probe_target != player["target"]:
                 raise ValueError("Probe and Player inventory targets differ")
             report["playerStatus"] = state
+            if player and args.player_inventory is None and add_measurements(project, args, report):
+                for key in ("layoutProbe", "playSamples"):
+                    if key in report:
+                        player[key] = report[key]
             findings = analyze(report, read(args.usage), graph_ready=not args.quick)
             if args.bounds:
                 attach(report, read(args.bounds))
@@ -389,7 +538,9 @@ def main(argv=None):
             page = b"" if gallery else index.read_bytes()
             summary.update(uiSharing=player.get("uiSharing", {}).get("counts") if player else None,
                            visualReview=player.get("visualReview", {}).get("counts") if player else None,
-                           target=report.get("target"), reused=False, textures=findings, index=str(index), previews=previews, kept=keep, playerStatus=state,
+                           layoutProbe=report.get("layoutProbe"), playSamples=report.get("playSamples"),
+                           profile=player.get("profile") if player else None, target=report.get("target"),
+                           reused=False, textures=findings, index=str(index), previews=previews, kept=keep, playerStatus=state,
                            playerBytes=report.get("player", {}).get("bytes"),
                            coreBytes=report.get("player", {}).get("coreBytes"),
                            deliveryBytes=report.get("player", {}).get("deliveryBytes"))

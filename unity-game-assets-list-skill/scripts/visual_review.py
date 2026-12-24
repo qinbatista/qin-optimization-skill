@@ -12,6 +12,7 @@ from PIL import Image
 
 from audit_assets import IMAGES, digest, exact_path
 import visual_regions
+import review_priorities
 
 SCHEMA = "unity-visual-review/1"
 N = 32
@@ -366,6 +367,7 @@ def build(project, rows, view, *, project_wide=True):
     sources = sorted(p for p in paths if Path(p).suffix.lower() in IMAGES and (project_wide or p in packed))
     atlases = visual_regions.pages(project, paths)
     entries, samples, strips = [], [], []
+    region_pixels = {}
     skipped = 0
     for name in sources:
         file = project / exact_path(name)
@@ -376,6 +378,7 @@ def build(project, rows, view, *, project_wide=True):
         try:
             if file.resolve() != file or not file.is_file():
                 raise ValueError(name)
+            item["bytes"] = file.stat().st_size
             with Image.open(file) as source:
                 item["dimensions"] = list(source.size)
                 if source.width * source.height > 32_000_000:
@@ -391,6 +394,7 @@ def build(project, rows, view, *, project_wide=True):
                 if part.size == image.size and rect[:2] == [0, 0] and name not in atlases:
                     continue
                 count += 1
+                region_pixels[name, label] = part.width * part.height
                 region = dict(path=name, packed=item["packed"], region=label, bounds=rect,
                               dimensions=list(part.size))
                 value = sample(part, region)
@@ -454,7 +458,12 @@ def build(project, rows, view, *, project_wide=True):
     check_duplicate_files(project, proposals)
     proposals.sort(key=lambda p: (not any(x["packed"] for x in p["members"]), PRIORITY.index(p["kind"]),
                                   -len(p["members"]), -(p["score"] or 0), p["members"][0]["path"]))
-    counts = dict(images=len(entries), packed=sum(x["packed"] for x in entries),
+    recommended = review_priorities.prioritize(entries, proposals, rows, view, project_wide=project_wide,
+                                               atlases=atlases, regions=region_pixels)
+    counts = dict(recommended=recommended, images=len(entries), packed=sum(x["packed"] for x in entries),
                   regions=sum(x.get("regions", 0) for x in entries), skipped=skipped,
-                  clusters=sum(len(p["members"]) > 1 for p in proposals), suggestions=len(proposals))
-    return dict(schema=SCHEMA, projectWide=project_wide, counts=counts, sources=entries, proposals=proposals)
+                  clusters=sum(len(p["members"]) > 1 and p["kind"] != "cleanup" for p in proposals),
+                  resize=sum(p["kind"] == "resize" for p in proposals),
+                  cleanup=sum(len(p["members"]) for p in proposals if p["kind"] == "cleanup"),
+                  suggestions=len(proposals))
+    return dict(schema=SCHEMA, ranking=review_priorities.REVISION, projectWide=project_wide, counts=counts, sources=entries, proposals=proposals)

@@ -9,8 +9,10 @@ from threading import Lock
 
 from player_gallery import json_script, page_template, project_view, thumbnail
 from webgl_delivery import validate
+from player_assets import source_fingerprint
 import ui_sharing
 import visual_review
+import review_priorities
 
 
 WATCH = """
@@ -96,6 +98,7 @@ class Gallery:
         analysis = self.view.get("visualReview", {})
         # Older snapshots cannot establish file equality. Recheck the admitted inventory in memory.
         if expected and (analysis.get("schema") != visual_review.SCHEMA or not analysis.get("projectWide")
+                         or analysis.get("ranking") != review_priorities.REVISION
                          or any(row.get("kind") == "exact" and "sameBytes" not in row
                                 for row in analysis.get("proposals", []))):
             self.view["visualReview"] = visual_review.build(root, report["rows"], self.view)
@@ -136,6 +139,8 @@ class Gallery:
                     for path in (name, name + ".meta"):
                         if name not in self.assets and (root / path).resolve() == root / path:
                             self.visual_sources[path] = self.ui_stamp(path)
+        # New scripts, bundles and metadata can invalidate a previously empty reverse graph.
+        self.graph_snapshot = report.get("sourceInputsFingerprint") if (self.view.get("layoutProbe") or self.view.get("playSamples")) else None
         self.build_changed = False
         self.page = None
         self.refresh()
@@ -147,9 +152,21 @@ class Gallery:
         except OSError:
             return None
 
-    def refresh(self):
+    def refresh(self, *, check_graph=True):
         """Update known Assets entries. Scene membership always comes from the native scan."""
         dirty = self.page is None
+        if check_graph and self.graph_snapshot and self.page is not None:
+            try:
+                current = source_fingerprint(self.root, direct=True)
+            except (ValueError, OSError):
+                current = None
+            if current != self.graph_snapshot:
+                self.graph_snapshot = None
+                self.view.pop("layoutProbe", None)
+                self.view.pop("playSamples", None)
+                self.view.pop("visualReview", None)
+                self.view.pop("uiSharing", None)
+                self.build_changed = dirty = True
         if self.ui_sources and any(self.ui_stamp(name) != stamp for name, stamp in self.ui_sources.items()):
             self.ui_sources.clear()
             self.view.pop("uiSharing", None)

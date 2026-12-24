@@ -567,11 +567,33 @@ for (const id of ["site", "remote"])
             review = Path(json.loads(output.call_args.args[0])["output"])
         with patch("review_project.saved_gallery", return_value=(review, Gallery(self.project, review))) as saved, \
                 patch("review_project.serve"):
-            main(["--project", str(self.project), "--live"])
+            main(["--project", str(self.project), "--live", "--no-layout-probe"])
             self.assertEqual(saved.call_args.args[1].build_target, "WebGL")
         expected = (self.inventory["sourceInputsFingerprint"], "WebGL", None, "zh")
         _, view = read_review(review, self.project, expected=expected)
         self.assertEqual(len(view["assets"]), 3)
+        report = json.loads((review / "audit.json").read_bytes())
+        rows = [dict(path=r["path"], guid=r["guid"], observations=[], incoming=[], layouts=[], width=48, height=48)
+                for r in report["rows"] if r["path"].startswith("Assets/") and Path(r["path"]).suffix in audit.IMAGES]
+        probe = dict(schema="unity-asset-probe/1", project=str(self.project), version=report["player"]["editorVersion"],
+                     target="WebGL", sourceInputsFingerprint=expected[0], rows=rows, fullGraph=True, layoutProbe=3)
+        with patch("review_project.WORKFLOW", self.root / "absent"), \
+                patch("review_project.measure_layout", return_value=probe) as scan, patch("review_project.serve") as serve:
+            main(["--project", str(self.project), "--live"])
+            upgraded = Path(serve.call_args.args[1]["output"])
+            self.assertNotEqual(review, upgraded)
+            self.assertTrue((review / "index.html").exists())
+            main(["--project", str(self.project), "--live"])
+            scan.assert_called_once()
+            live = serve.call_args.args[2]
+            self.assertIn(b'"layoutProbe"', live.page)
+            loader = self.project / "Assets/NewLoader.cs"
+            loader.write_text("class NewLoader {}")
+            live.refresh()
+            self.assertNotIn(b'"visualReview":', live.page)
+            self.assertNotIn(b'"layoutProbe":', live.page)
+            self.assertIn(b'"buildChanged":true', live.page)
+            loader.unlink()
         html = (review / "index.html").read_text(encoding="utf-8")
         for marker in ('id="platform"', 'id="site"', 'id="remote"', 'id="source-size"', 'id="build-size"'):
             self.assertIn(marker, html)

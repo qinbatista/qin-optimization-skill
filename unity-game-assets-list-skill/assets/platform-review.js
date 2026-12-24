@@ -152,6 +152,14 @@ function inspect(a, side) {
   line(tr("Unity source", "Unity 原文件"), exact(a.bytes));
   line(tr("Packed", "平台包内"), exact(amount(a, side)));
   if (a.dimensions) line(tr("Dimensions", "原图尺寸"), a.dimensions.join(" × ") + " px");
+  const image = data.visualReview?.sources?.find(m => m.path === a.path);
+  if (image?.imported) line(tr("Platform import", "平台导入"), image.imported.join(" × ") + " px");
+  if (image?.layoutSize) line(tr("Prefab box", "预制体预览"), image.layoutSize.join(" × ") + " px");
+  if (image?.playSize) line(tr("Play sample", "游戏内采样"), image.playSize.join(" × ") + " px"
+    + (image.playViews?.length ? " @ " + image.playViews.join(" / ") : ""));
+  if (image?.layoutSize || image?.playSize)
+    line(tr("Coverage", "采样范围"), tr("Largest sampled bounds per axis. Other states can be larger.",
+      "横、纵各取采样最大值。未覆盖的状态和放大动画可能更大。"));
   line(tr("Path", "文件路径"), a.path);
   if (a.sceneIndices?.length) line(tr("Scenes", "场景"), a.sceneIndices.map(i => scenes[i]).join("\n"));
   const groups = delivery?.groups?.[a.path] ?? [];

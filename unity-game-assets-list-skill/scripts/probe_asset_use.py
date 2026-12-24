@@ -38,6 +38,9 @@ def capture(args):
         raise ValueError("Select paths, 1..3600 frames and 0..256 previews.")
     if args.camera and (not scene or not all(1 <= n <= 4096 for n in args.viewport)):
         raise ValueError("Camera capture requires Play Mode and a viewport up to 4096 per side.")
+    layouts = getattr(args, "layouts", False)
+    if layouts and (scene or args.native_hash or not args.full_graph):
+        raise ValueError("Prefab layout checks require an isolated reverse graph without Play Mode or reimport.")
     if args.native_hash and scene:
         raise ValueError("Keep native hashing separate from Play Mode observations.")
     before = player_assets.source_fingerprint(project, direct=True)
@@ -51,6 +54,8 @@ def capture(args):
         player_assets.stage(project, receiver, sources)
     else:
         player_assets.copy_project_inputs(project, receiver)
+        if layouts:
+            player_assets.seed_import_cache(project, receiver)
         player_assets.embed_resolved_packages(project, receiver / "Packages")
         editor.mkdir(parents=True)
     if scene:
@@ -67,7 +72,7 @@ def capture(args):
     if before != player_assets.source_fingerprint(project, direct=True):
         raise ValueError("Project inputs changed during staging.")
     request = work / "request.json"
-    request.write_text(json.dumps(dict(paths=paths, scene=scene, frames=args.frames, previews=args.previews,
+    request.write_text(json.dumps(dict(paths=paths, scene=scene, frames=args.frames, previews=args.previews, layouts=layouts,
                                        camera=args.camera, frameWidth=args.viewport[0], frameHeight=args.viewport[1],
                                        graph=args.full_graph, inventory=args.inventory, nativeHash=args.native_hash)), encoding="utf-8")
     output = work / "native.json"
@@ -82,12 +87,17 @@ def capture(args):
     command = [*launcher, "run", str(receiver), "--timeout", str(args.timeout), "--no-tail",
                "--non-interactive", "--log-file", str(work / "unity.log"), "--", "-muteaudio",
                "-executeMethod", "Qin.UnityAssets.UnityAssetUseProbe.Run"]
+    if layouts:
+        command[command.index("--") + 1:command.index("--") + 1] = ["-nographics", "-job-worker-count", "2"]
     test = "Qin.UnityAssets.UnityAssetUseProbe.Capture"
     if scene:
         command = [*launcher, "test", str(receiver), "--timeout", str(args.timeout), "--non-interactive",
                    "--mode", "EditMode", "--filter", test, "--output", str(work / "tests.xml"), "--",
                    "-muteaudio", "-logFile", str(work / "unity.log")]
-    player_assets.select_target(command, args.build_target)
+    profile = getattr(args, "build_profile", None)
+    if profile:
+        player_assets.web_profile(project, profile)
+    player_assets.select_target(command, args.build_target, profile)
     with (work / "launcher.log").open("wb") as log:
         status = subprocess.run(command, cwd=work, env=env, stdout=log, stderr=subprocess.STDOUT,
                                 **hidden_process_options())
@@ -101,12 +111,15 @@ def capture(args):
     if (native["schema"] != "unity-asset-probe/1" or native["scene"] != scene
             or (args.build_target and native["target"] != args.build_target)
             or sorted(row["path"] for row in native["rows"]) != paths
+            or (layouts and native.get("layoutProbe") != 3)
             or native["fullGraph"] != args.full_graph or (scene and native["sampledFrames"] < args.frames)):
         raise ValueError("Unity did not finish the requested observations.")
     if before != player_assets.source_fingerprint(project, direct=True):
         raise ValueError("Source changed while Unity was running. Re-capture.")
     native["sourceInputsFingerprint"] = before
     native["project"] = str(project)
+    if profile:
+        native["profilePath"] = profile
     for row in native["rows"]:
         if row.get("preview") and not (work / row["preview"]).is_file():
             raise ValueError(f"Missing preview for {row['path']}")
@@ -121,7 +134,7 @@ def capture(args):
         player_assets.publish_complete_report(plan_file, plan)
         native["inventorySha256"] = hashlib.sha256(plan_file.read_bytes()).hexdigest()
     (work / "probe.json").write_text(json.dumps(native, indent=2), encoding="utf-8")
-    print(json.dumps(dict(result=str(work / "probe.json"), count=len(paths), frames=native["sampledFrames"])))
+    return native
 
 
 def main():
@@ -133,6 +146,8 @@ def main():
     parser.add_argument("--native-hash", action="store_true", help="Hash single-mip RGBA32 imports in isolation")
     parser.add_argument("--path", required=True, action="append")
     parser.add_argument("--previews", type=int, default=12)
+    parser.add_argument("--build-profile", help="Matching WebGL Build Profile path under Assets")
+    parser.add_argument("--layouts", action="store_true", help="Measure screen-space prefab layouts in both orientations with --full-graph")
     parser.add_argument("--inventory", action="store_true", help="Also collect current Player inputs")
     parser.add_argument("--full-graph", action="store_true", help="Inspect reverse dependencies across Assets and Packages")
     parser.add_argument("--play-scene", help="Opt in to Play Mode in an authorized offline entry scene")
@@ -142,7 +157,8 @@ def main():
     parser.add_argument("--timeout", type=int, default=900)
     args = parser.parse_args()
     try:
-        capture(args)
+        native = capture(args)
+        print(json.dumps(dict(result=str(args.work.resolve() / "probe.json"), count=len(native["rows"]), frames=native["sampledFrames"])))
     except (ET.ParseError, ValueError, RuntimeError, OSError, KeyError, subprocess.SubprocessError) as error:
         parser.exit(2, f"{error}\n")
 
