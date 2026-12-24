@@ -20,6 +20,7 @@
         <span id="plan-label"></span>
       </button>
     </nav>
+    <input type="search" id="preview-query" autocomplete="off" aria-controls="library">
     <select id="platform"></select>
     <button id="total" aria-haspopup="dialog">
       <span class="size-source">
@@ -34,11 +35,6 @@
     </button>
   </header>
   <div id="preview-panel" role="tabpanel" aria-labelledby="library-mode" class="review-panel">
-    <div class="gallery-toolbar">
-      <select id="preview-scope" hidden></select>
-      <div class="review-filters" id="image-filters" hidden></div>
-      <input type="search" id="preview-query" autocomplete="off">
-    </div>
     <main id="library">
       <section aria-labelledby="local-title">
         <button class="heading" id="local-title" aria-haspopup="dialog"></button>
@@ -49,7 +45,6 @@
         <div id="remote" class="grid"></div>
       </section>
     </main>
-    <div id="images" class="review-grid" tabindex="0" hidden></div>
   </div>
   <div id="plan-panel" role="tabpanel" aria-labelledby="plan-mode" class="review-panel" hidden>
     <div class="gallery-toolbar">

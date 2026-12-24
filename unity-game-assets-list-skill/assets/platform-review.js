@@ -6,10 +6,15 @@ const tr = (en, cn) => zh ? cn : en;
 const delivery = data.webgl;
 const files = delivery?.files ?? [];
 const scenes = [...data.scenes, ...(data.addressableScenes ?? [])];
+// Fail closed for stale or incomplete WebGL evidence. A recorded zero is still a member.
+const sides = delivery?.byLocation;
+if (data.target === "WebGL") {
+  data.assets = data.assets.filter(a => sides?.site?.[a.path] != null || sides?.remote?.[a.path] != null);
+}
 const assets = new Map(data.assets.map(a => [a.path, a]));
 const dialog = el("details");
 const hasVisual = data.visualReview?.schema === "unity-visual-review/1";
-let previewSize, suggestionAction, showVisual, searchImages;
+let previewSize, suggestionAction, showVisual;
 const sourceName = a => a.path.split("/").at(-1);
 const sum = rows => rows.reduce((n, a) => n + a.bytes, 0);
 const size = (n, compact = false) => {
@@ -35,7 +40,7 @@ const route = a => {
 };
 
 function belongs(a, side) {
-  if (delivery?.byLocation && ["site", "remote"].some(s => amount(a, s) != null)) return amount(a, side) != null;
+  if (data.target === "WebGL") return amount(a, side) != null;
   if (side === "remote") return a.includedBy.includes("remote-addressables");
   return a.includedBy.some(s => s !== "remote-addressables");
 }
@@ -207,7 +212,7 @@ document.documentElement.lang = zh ? "zh-CN" : "en";
 document.title = data.title + " · " + data.target;
 el("platform").setAttribute("aria-label", tr("Platform", "平台"));
 el("platform").add(new Option(data.target, data.target));
-const sourceBytes = sum(data.assets);
+const sourceBytes = data.buildChanged ? null : sum(data.assets);
 const buildBytes = delivery ? sum(files) : null;
 const total = el("total");
 el("source-label").textContent = tr("Project", "工程素材");
@@ -245,7 +250,9 @@ for (const side of ["site", "remote"]) {
   }
   const divider = node("hr", "divider");
   divider.setAttribute("aria-label", tr("Other files", "其他文件"));
-  const empty = node("p", "visual-empty", tr("No matches", "没有匹配的素材"));
+  const empty = node("p", "visual-empty", data.buildChanged
+    ? tr("Build changed. Reopen the asset review.", "构建输入已变化，请重新打开素材库。")
+    : tr("No matches", "没有匹配的素材"));
   grid.append(...images.map(i => i.button), divider, ...other.map(i => i.button), empty);
   function search(term) {
     const visible = entries => {
@@ -265,20 +272,13 @@ for (const side of ["site", "remote"]) {
   searchPackages.push(search);
 }
 
-// Keep package membership and all source images under one preview tab.
-const menu = el("review-modes"), scope = el("preview-scope");
+const menu = el("review-modes");
 const previewQuery = el("preview-query");
-const previews = new Map([["library", tr("Local / Remote", "本地 / 远程")]]);
-if (hasVisual) previews.set("images", tr("All images", "全部图片") + "  " + data.visualReview.counts.images);
-for (const [value, name] of previews) scope.add(new Option(name, value));
-scope.hidden = previews.size === 1;
-scope.setAttribute("aria-label", tr("Preview scope", "预览范围"));
 menu.hidden = !hasVisual;
 menu.setAttribute("aria-label", tr("Asset library", "素材库"));
 el("library-label").textContent = tr("Assets", "素材预览");
 el("plan-label").textContent = tr("Suggestions", "优化建议");
-const previewTerms = {library: "", images: ""};
-let previewMode = "library", suggestionMode = "plan";
+let suggestionMode = "plan";
 function navigate(key) {
   if (location.hash === "#" + key) showPage();
   else location.hash = key;
@@ -287,7 +287,6 @@ function showPage() {
   const hash = location.hash.slice(1);
   const advice = hasVisual && (hash === "plan" || hash === "clusters");
   if (advice) suggestionMode = hash;
-  else previewMode = previews.has(hash) ? hash : "library";
   if (dialog.open) dialog.close();
   if (el("comparison").open) el("comparison").close();
   for (const [key, active] of [["library", !advice], ["plan", advice]]) {
@@ -297,17 +296,10 @@ function showPage() {
   }
   el("preview-panel").hidden = advice;
   el("plan-panel").hidden = !advice;
-  if (advice) {
-    showVisual(hash);
-    return;
-  }
-  scope.value = previewMode;
-  el("library").hidden = previewMode !== "library";
-  el("images").hidden = el("image-filters").hidden = previewMode !== "images";
-  previewQuery.value = previewTerms[previewMode] || "";
-  if (previewMode === "images") showVisual(previewMode);
+  previewQuery.hidden = advice;
+  if (advice) showVisual(hash);
 }
-el("library-mode").onclick = () => navigate(previewMode);
+el("library-mode").onclick = () => navigate("library");
 el("plan-mode").onclick = () => navigate(suggestionMode);
 menu.onkeydown = event => {
   const keys = ["ArrowRight", "ArrowLeft", "Home", "End"];
@@ -318,12 +310,9 @@ menu.onkeydown = event => {
   tab.focus();
   tab.onclick();
 };
-scope.onchange = () => navigate(scope.value);
 previewQuery.placeholder = tr("Search assets", "搜索素材");
 previewQuery.setAttribute("aria-label", previewQuery.placeholder);
 previewQuery.oninput = () => {
-  previewTerms[previewMode] = previewQuery.value;
-  if (previewMode === "images") searchImages();
-  else for (const search of searchPackages) search(previewQuery.value.trim().toLowerCase());
+  for (const search of searchPackages) search(previewQuery.value.trim().toLowerCase());
 };
 window.addEventListener("hashchange", showPage);

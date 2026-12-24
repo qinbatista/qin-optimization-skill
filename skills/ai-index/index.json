@@ -390,7 +390,7 @@
           "file": "unity-game-assets-list-skill/assets/platform-review.js",
           "symbol": "showPage",
           "anchor": "function showPage() {",
-          "summary": "Select the preview scope or the visual comparison tab, restore filters and fall back to the measured grids if optional evidence is absent."
+          "summary": "Switch between package grids and comparisons while preserving searches. Fall back to the grids for old inventory links."
         },
         {
           "id": "visual-comparison",
@@ -403,8 +403,8 @@
           "id": "visual-review",
           "file": "unity-game-assets-list-skill/scripts/visual_review.py",
           "symbol": "build",
-          "anchor": "def build(project, rows, view, *, project_wide=True):",
-          "summary": "Compare full source images and atlas regions and prioritize read-only proposals independently of saved UI bindings."
+          "anchor": "def build(project, rows, view, *, project_wide=False):",
+          "summary": "Compare only final package images and atlas regions by default. Separate the explicit project audit."
         },
         {
           "id": "ui-sharing",
@@ -453,7 +453,7 @@
           "file": "unity-game-assets-list-skill/scripts/player_gallery.py",
           "symbol": "write_review",
           "anchor": "view = player or dict(standalone=True, title=title or project.name, locale=language,",
-          "summary": "Attach the visual checklist to the private viewer while keeping package membership and source counts distinct."
+          "summary": "Restrict previews, UI placements, and suggestions to a single verified delivery set."
         },
         {
           "id": "open-project-website",
@@ -481,7 +481,7 @@
           "file": "unity-game-assets-list-skill/scripts/live_gallery.py",
           "symbol": "Gallery.__init__",
           "anchor": "def __init__(self, root, review, scene=None, *, expected=None, idle_timeout=3600):",
-          "summary": "Re-evaluate older verified reviews that lack file-level evidence in memory."
+          "summary": "Rebuild legacy groups with package-only membership before opening the live viewer."
         },
         {
           "id": "check-file-bytes",
@@ -537,7 +537,7 @@
           "file": "unity-game-assets-list-skill/scripts/player_gallery.py",
           "symbol": "page_template",
           "anchor": "def page_template(view):",
-          "summary": "Assemble the private preview with only package grids and all images as preview scopes."
+          "summary": "Use the package preview header and one Suggestions pane without an inventory selector."
         },
         {
           "id": "size-header",
@@ -550,7 +550,7 @@
           "id": "preview-sizes",
           "file": "unity-game-assets-list-skill/assets/platform-review.js",
           "symbol": "sourceBytes",
-          "anchor": "const sourceBytes = sum(data.assets);",
+          "anchor": "const sourceBytes = data.buildChanged ? null : sum(data.assets);",
           "summary": "Count each admitted input once and sum final local plus remote files separately."
         },
         {
@@ -685,6 +685,27 @@
           "symbol": "web_profile",
           "anchor": "def web_profile(project, path=None):",
           "summary": "Resolve the game-declared local WebGL profile for consistent packaging and layout evidence."
+        },
+        {
+          "id": "package-paths",
+          "file": "unity-game-assets-list-skill/scripts/webgl_delivery.py",
+          "symbol": "package_paths",
+          "anchor": "def package_paths(view):",
+          "summary": "Admit each recorded local or remote asset, including explicit zero-byte entries."
+        },
+        {
+          "id": "package-gate",
+          "file": "unity-game-assets-list-skill/scripts/player_gallery.py",
+          "symbol": "restrict_to_packages",
+          "anchor": "def restrict_to_packages(view):",
+          "summary": "Project verified membership onto the two-tab website before accessing image pixels."
+        },
+        {
+          "id": "test-package-groups",
+          "file": "tests/test_visual_review.py",
+          "symbol": "VisualReviewTests.test_final_package_groups_exclude_loose_identical_pixels_before_ranking",
+          "anchor": "def test_final_package_groups_exclude_loose_identical_pixels_before_ranking(self):",
+          "summary": "Reject a matching unshipped copy, repeated cross-location membership and missing delivery evidence."
         }
       ],
       "features": [
@@ -693,6 +714,8 @@
           "action": "Open Suggestions and distinguish whole duplicates, shared crops and similar parts.",
           "steps": [
             "review-project",
+            "package-paths",
+            "package-gate",
             "reopen-visual-review",
             "visual-review",
             "check-file-bytes",
@@ -700,7 +723,8 @@
             "label-match",
             "visual-comparison",
             "comparison-guide",
-            "exercise-visual-labels"
+            "exercise-visual-labels",
+            "test-package-groups"
           ],
           "result": "A card lists its sources, comparison scope and proposed reuse. Details identify variations and verification. Game files remain untouched.",
           "verify": "Run test_visual_review with byte-identical, re-encoded and rotated fixtures, then compare both locales and a reopened inventory.",
@@ -724,7 +748,7 @@
             "measure-cards"
           ],
           "result": "Each row retains the full art and the visible recommendation. The pane scrolls.",
-          "verify": "Run the offscreen macOS test with 36 cards at 950, 390 and 320 pixels wide.",
+          "verify": "Run the offscreen macOS test with 36 cards at 1280, 950, 768, 390 and 320 pixels. Check header search and complete captions.",
           "pitfalls": [
             {
               "symptom": "Only the top of each picture is visible and the caption disappears.",
@@ -741,6 +765,8 @@
             "private-review-guide",
             "read-preview-sizes",
             "review-project",
+            "package-paths",
+            "package-gate",
             "render-source-review",
             "preview-template",
             "asset-tabs",
@@ -754,23 +780,30 @@
             "test-grid",
             "measure-cards",
             "trace-placements",
-            "verify-card-sizes"
+            "verify-card-sizes",
+            "test-package-groups"
           ],
-          "result": "Only packages and all images appear in the selector. Source bytes lead into the platform total and the file dialog preserves that order.",
+          "result": "Assets searches the final local and remote grids directly. Suggestions analyzes the same package. Distinct input bytes lead into the final platform total.",
           "verify": "Run test_visual_review and test_asset_audit. Check both languages, legacy binding links, an unmeasured build and the two delivery columns.",
           "pitfalls": [
             {
               "symptom": "Bindings appear as a third asset set and the unlabeled totals reverse or lose a value on phones.",
               "cause": "The page registered saved control evidence as a scope and reused the packed-first card layout with the source hidden on phones.",
-              "guard": "Restrict preview modes to library and images. Keep bindings in comparison details and show folder, input, arrow, package and build in order.",
-              "check": "Exercise a snapshot with bindings and assert both scope values and the distinct source and delivery totals. Measure all three icons and both numbers at 320, 390 and 950 pixels."
+              "guard": "Keep bindings in details. Show both delivery columns directly and preserve the folder, source size, arrow, package and build total.",
+              "check": "Check package search and totals without an inventory selector in fresh and reopened reviews."
+            },
+            {
+              "symptom": "Loose project images reappear in Suggestions or through a legacy image link.",
+              "cause": "The visual scan covered every project image while the preview offered a second source inventory.",
+              "guard": "Use final delivery records before grouping. Rebuild legacy comparisons. Keep source removal audits separate.",
+              "check": "Open both tabs with a loose duplicate and verify that it appears in neither, including search and restored links."
             }
           ]
         },
         {
           "id": "prioritize-asset-review",
-          "action": "Open Suggestions and check which assets justify work after the project scan.",
-          "result": "Priority separates substantial matches from small effects. Compare source and platform costs, verify display and check possible removals without changing the game.",
+          "action": "Check high-value suggestions for the selected final package.",
+          "result": "Rank packaged images by material cost, matched area and display coverage. Keep loose-file removal checks in the separate source audit.",
           "verify": "Reopen two games. Compare pixel matches and local plus remote bytes. Check both orientations, sampled runtime bounds and a new loader that invalidates removal leads.",
           "pitfalls": [
             {
@@ -790,6 +823,8 @@
             "private-review-guide",
             "rank-guide",
             "review-project",
+            "package-paths",
+            "package-gate",
             "web-release-profile",
             "layout-capture",
             "preview-layouts",
@@ -804,7 +839,8 @@
             "reopen-visual-review",
             "verify-ranking",
             "upgrade-evidence",
-            "exercise-visual-labels"
+            "exercise-visual-labels",
+            "test-package-groups"
           ]
         }
       ]

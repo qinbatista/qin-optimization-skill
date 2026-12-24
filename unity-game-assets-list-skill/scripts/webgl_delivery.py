@@ -91,6 +91,16 @@ def validate(evidence, inventory):
     return sum(item["bytes"] for item in evidence["files"] if item["role"] in ROLES)
 
 
+def package_paths(view):
+    """Use recorded membership, including explicit zero-byte records, before any visual grouping."""
+    if view.get("target") != "WebGL":
+        return {item["path"] for item in view["assets"]}
+    sides = view.get("webgl", {}).get("byLocation")
+    if not sides or set(sides) != {"site", "remote"} or not any(sides.values()):
+        raise ValueError("Capture the final WebGL build with local and remote asset records first.")
+    return set(sides["site"]) | set(sides["remote"])
+
+
 def validate_sides(evidence, inventory):
     """A single source can have different physical records in the two downloads."""
     if "byLocation" not in evidence:

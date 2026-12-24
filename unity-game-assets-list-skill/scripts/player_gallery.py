@@ -14,6 +14,7 @@ from player_assets import capture, publish_complete_report, source_fingerprint
 from scene_assets import scene_paths, scene_guids
 import ui_sharing
 import visual_review
+from webgl_delivery import package_paths
 
 
 ART = Path(__file__).resolve().parents[1] / "assets"
@@ -212,11 +213,20 @@ def write_site(report, output, *, project=None, title=None, language="en", testf
     return len(view["assets"]), sum(asset["bytes"] for asset in view["assets"])
 
 
-def write_review(report, output, *, title, language, player=None, project_wide=True):
-    """Keep every admitted platform input, including files without scene attribution."""
+def restrict_to_packages(view):
+    """Keep the complete input audit separate from the two tabs of the delivery viewer."""
+    paths = package_paths(view)
+    view["assets"] = [a for a in view["assets"] if a["path"] in paths]
+    view["packageOnly"] = True
+
+
+def write_review(report, output, *, title, language, player=None):
+    """Use the same delivery set for previews, placements and suggestions."""
     project = Path(report["project"])
     view = player or dict(standalone=True, title=title or project.name, locale=language,
                           scenes=[], issues=[], assets=[])
+    if player:
+        restrict_to_packages(view)
     sources = {}
     for row in report["rows"]:
         if row["bytes"] is None:
@@ -232,7 +242,7 @@ def write_review(report, output, *, title, language, player=None, project_wide=T
         previews += int("preview" in item)
     if player:
         view["uiSharing"] = ui_sharing.for_gallery(project, view)
-        view["visualReview"] = visual_review.build(project, report["rows"], view, project_wide=project_wide)
+        view["visualReview"] = visual_review.build(project, report["rows"], view)
     if source_fingerprint(project, direct=True) != report["sourceInputsFingerprint"]:
         raise ValueError("The saved inputs changed while preparing previews. Run the review again.")
     render_page(output, dict(view, platformReview=True) if player else dict(view, sceneOnly=True))

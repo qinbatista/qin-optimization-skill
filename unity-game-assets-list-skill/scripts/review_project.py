@@ -382,17 +382,22 @@ def add_measurements(project, args, report):
 
 
 def upgrade_layout(project, args, output, gallery):
-    if not args.probe and not args.play_probe and (
-            not args.layout_probe or gallery.view.get("layoutProbe", {}).get("version") == LAYOUT_VERSION):
+    measure = (args.probe or args.play_probe or
+               (args.layout_probe and gallery.view.get("layoutProbe", {}).get("version") != LAYOUT_VERSION))
+    if not measure and not gallery.upgraded:
         return output, gallery
     report, view = read_review(output, project, verify_snapshot=True)
-    if not add_measurements(project, args, report):
+    changed = measure and add_measurements(project, args, report)
+    if not changed and not gallery.upgraded:
         return output, gallery
-    for key in ("layoutProbe", "playSamples"):
-        if key in report:
-            view[key] = report[key]
-    view["uiSharing"] = gallery.view["uiSharing"]
-    view["visualReview"] = visual_review.build(project, report["rows"], view)
+    # Persist the installed package-only template as well as its re-ranked results.
+    view = dict(gallery.view)
+    view.pop("initialScene", None)
+    if changed:
+        for key in ("layoutProbe", "playSamples"):
+            if key in report:
+                view[key] = report[key]
+        view["visualReview"] = visual_review.build(project, report["rows"], view)
     if source_fingerprint(project, direct=True) != report["sourceInputsFingerprint"]:
         raise ValueError("Game changed during layout checks. Reopen the asset review.")
     # Save a new three-file review. Leave the previous review intact for its current readers.
@@ -531,8 +536,7 @@ def main(argv=None):
             args.out = output
             summary = save(args, report)
             index = output / FILES[0]
-            previews = write_review(report, index, title=args.title, language=args.language, player=player,
-                                    project_wide=args.player_inventory is None)
+            previews = write_review(report, index, title=args.title, language=args.language, player=player)
             gallery = (Gallery(project, output, args.initial_scene, idle_timeout=args.idle_timeout)
                        if args.serve and player else None)
             page = b"" if gallery else index.read_bytes()
@@ -541,7 +545,7 @@ def main(argv=None):
                            layoutProbe=report.get("layoutProbe"), playSamples=report.get("playSamples"),
                            profile=player.get("profile") if player else None, target=report.get("target"),
                            reused=False, textures=findings, index=str(index), previews=previews, kept=keep, playerStatus=state,
-                           playerBytes=report.get("player", {}).get("bytes"),
+                           playerBytes=sum(a["bytes"] for a in player["assets"]) if player else None,
                            coreBytes=report.get("player", {}).get("coreBytes"),
                            deliveryBytes=report.get("player", {}).get("deliveryBytes"))
             if not keep:

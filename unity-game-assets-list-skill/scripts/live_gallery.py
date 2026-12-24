@@ -7,8 +7,8 @@ import re
 import secrets
 from threading import Lock
 
-from player_gallery import json_script, page_template, project_view, thumbnail
-from webgl_delivery import validate
+from player_gallery import json_script, page_template, project_view, restrict_to_packages, thumbnail
+from webgl_delivery import package_paths, validate
 from player_assets import source_fingerprint
 import ui_sharing
 import visual_review
@@ -77,7 +77,13 @@ def read_review(review, root=None, *, expected=None, verify_snapshot=False):
         sources.update({a["path"]: (a["bytes"], a.get("sceneIndices", []), a["includedBy"])
                         for a in player["packages"] if a["path"].startswith("Packages/")})
         cards = {a["path"]: (a["bytes"], a.get("sceneIndices", []), a["includedBy"]) for a in view["assets"]}
-        if cards != sources or sum(a[0] for a in cards.values()) != player["bytes"]:
+        # The audit retains all build inputs. New galleries publish only the recorded subset.
+        if sum(a[0] for a in sources.values()) != player["bytes"]:
+            raise ValueError("The Player input total does not match its audit.")
+        if view.get("packageOnly"):
+            paths = package_paths(view)
+            sources = {name: row for name, row in sources.items() if name in paths}
+        if cards != sources:
             raise ValueError("The saved platform cards do not match their audit.")
         if view.get("webgl") != player.get("webgl") or (expected and target == "WebGL" and
                 not view.get("webgl", {}).get("byLocation")):
@@ -92,18 +98,30 @@ class Gallery:
     def __init__(self, root, review, scene=None, *, expected=None, idle_timeout=3600):
         self.poll_ms = min(4000, idle_timeout * 400)
         report, self.view = read_review(review, root, expected=expected)
-        if (expected and self.view.get("platformReview")
-                and self.view.get("uiSharing", {}).get("schema") != ui_sharing.SCHEMA):
-            self.view["uiSharing"] = ui_sharing.for_gallery(root, self.view)
-        analysis = self.view.get("visualReview", {})
-        # Older snapshots cannot establish file equality. Recheck the admitted inventory in memory.
-        if expected and (analysis.get("schema") != visual_review.SCHEMA or not analysis.get("projectWide")
-                         or analysis.get("ranking") != review_priorities.REVISION
-                         or any(row.get("kind") == "exact" and "sameBytes" not in row
-                                for row in analysis.get("proposals", []))):
-            self.view["visualReview"] = visual_review.build(root, report["rows"], self.view)
+        self.upgraded = False
+        if self.view.get("platformReview"):
+            legacy = not self.view.get("packageOnly")
+            restrict_to_packages(self.view)
+            paths = {a["path"] for a in self.view["assets"]}
+            ui = self.view.get("uiSharing", {})
+            if (legacy or ui.get("schema") != ui_sharing.SCHEMA
+                    or any(group["path"] not in paths for group in ui.get("groups", []))):
+                self.view["uiSharing"] = ui_sharing.for_gallery(root, self.view)
+                self.upgraded = True
+            analysis = self.view.get("visualReview", {})
+            if (self.upgraded or analysis.get("schema") != visual_review.SCHEMA
+                    or analysis.get("projectWide") is not False
+                    or analysis.get("ranking") != review_priorities.REVISION
+                    or any(not item.get("packed") or item["path"] not in paths for item in analysis["sources"])
+                    or any((row["kind"] == "exact" and "sameBytes" not in row)
+                           or row["kind"] == "cleanup"
+                           or any(not m.get("packed") or m["path"] not in paths for m in row["members"])
+                           for row in analysis["proposals"])):
+                # Recompute groups before ranking. Dropping individual members changes the evidence.
+                self.view["visualReview"] = visual_review.build(root, report["rows"], self.view)
+                self.upgraded = True
         marker = DATA_MARKER
-        self.player_bytes = report.get("player", {}).get("bytes")
+        self.player_bytes = sum(a["bytes"] for a in self.view["assets"])
         self.core_bytes = report.get("player", {}).get("coreBytes")
         self.delivery_bytes = report.get("player", {}).get("deliveryBytes")
         # Only data crosses the cache boundary. Serve the installed template and scripts.
@@ -129,13 +147,12 @@ class Gallery:
                 if (name not in self.assets and name not in self.ui_sources and name.startswith("Assets/")
                         and ".." not in Path(name).parts and (root / name).resolve() == root / name):
                     self.ui_sources[name] = self.ui_stamp(name)
-        # The proposal index also covers source-only files, importer rectangles and atlas layouts.
+        # Unpacked atlas descriptors can supply crop coordinates for packed images.
         self.visual_sources = {}
         if self.view.get("visualReview"):
             for name in self.files:
                 if (name.startswith("Assets/") and ".." not in Path(name).parts and (root / name).resolve() == root / name
-                        and (Path(name).suffix.lower() in visual_review.IMAGES or
-                             name.lower().endswith((".atlas.txt", ".atlas", ".atlas-source.txt")))):
+                        and name.lower().endswith((".atlas.txt", ".atlas", ".atlas-source.txt"))):
                     for path in (name, name + ".meta"):
                         if name not in self.assets and (root / path).resolve() == root / path:
                             self.visual_sources[path] = self.ui_stamp(path)
@@ -226,6 +243,8 @@ class Gallery:
                 current.pop("webgl", None)
                 current.pop("uiSharing", None)
                 current.pop("visualReview", None)
+                if current.get("packageOnly") and current.get("target") == "WebGL":
+                    current["assets"] = []
                 current["buildChanged"] = True
             data = json_script(current)
             script = WATCH.replace("__REV__", self.revision).replace("__POLL__", str(self.poll_ms))

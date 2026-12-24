@@ -33,23 +33,19 @@ function exercise(input, directory, initialHash = "") {
     for (const fn of listeners) fn();
   };
   const go = mode => change(fields[mode + "-mode"].onclick);
-  const preview = key => change(() => {
-    fields["preview-scope"].value = key;
-    fields["preview-scope"].onchange();
-  });
   const cards = () => fields["visual-results"].children;
   const filter = index => fields["visual-filters"].children[index];
   const press = index => change(filter(index).onclick);
   const type = (field, text) => { field.value = text; field.oninput(); };
   const selected = mode => fields[mode + "-mode"].attrs["aria-selected"] === "true";
-  const active = key => fields["preview-scope"].value === key && selected("library");
-  const options = fields["preview-scope"].children.map(option => option.value);
-  assert.deepEqual(options, input.visualReview ? ["library", "images"] : ["library"]);
+  assert.equal(fields["preview-scope"], undefined);
+  assert.equal(fields["image-filters"], undefined);
+  assert.equal(fields.images, undefined);
   assert.equal(fields.sharing, undefined);
   assert.match(fields.total.attrs["aria-label"], / → /);
   if (!input.webgl) assert.equal(fields["build-size"].textContent, "—");
   if (!input.visualReview) {
-    assert.ok(active("library"));
+    assert.ok(selected("library"));
     assert.equal(fields["review-modes"].hidden, true);
     return;
   }
@@ -61,7 +57,7 @@ function exercise(input, directory, initialHash = "") {
     assert.equal(location.hash, "#plan");
     return;
   }
-  assert.ok(active("library"));
+  assert.ok(selected("library"));
   assert.equal(fields["preview-panel"].hidden, false);
   assert.equal(fields["plan-panel"].hidden, true);
   assert.equal(fields["plan-label"].textContent, input.locale === "zh" ? "优化建议" : "Suggestions");
@@ -77,21 +73,22 @@ function exercise(input, directory, initialHash = "") {
   assert.equal(fields["preview-panel"].hidden, true);
   assert.equal(fields["plan-panel"].hidden, false);
   if (input.visualReview.ranking) {
-    const groups = input.visualReview.proposals;
+    const groups = input.visualReview.proposals.filter(row =>
+      row.kind !== "cleanup" && row.members.every(m => m.packed && input.assets.some(a => a.path === m.path)));
+    assert.equal(fields["visual-filters"].children.length, 9);
     const count = () => cards().filter(c => c.className === "visual-card").length;
     for (const [index, include] of [
       [0, r => r.priority], [1, r => r.kind !== "cleanup" && r.members.length > 1],
-      [2, r => r.kind === "resize"], [3, r => r.kind === "cleanup"], [9, r => !r.priority]
+      [2, r => r.kind === "resize"], [8, r => !r.priority]
     ]) {
       const rows = groups.filter(include);
       press(index);
-      const expected = index === 3 ? rows.reduce((n, row) => n + row.members.length, 0) : rows.length;
+      const expected = rows.length;
       assert.equal(parseInt(filter(index).children[1].textContent, 10), expected);
       assert.equal(count(), Math.min(36, rows.length));
       if (!rows.length) continue;
       const caption = cards()[0].children[1];
       assert.match(caption.children[2].children[0].textContent, / → /);
-      if (index === 3) assert.match(caption.children[2].children[0].textContent, /未入包|Outside build/);
       if (index === 2) assert.match(caption.children[1].textContent, /×/);
       cards()[0].onclick();
       const details = fields["comparison-body"].children;
@@ -132,31 +129,30 @@ function exercise(input, directory, initialHash = "") {
   const zh = input.locale === "zh";
   const labels = () => cards().filter(c => c.className === "visual-card").map(c => c.children[1].children[0].textContent);
   const summary = () => cards()[0].children[1].children[1].textContent;
-  press(4);
+  press(3);
   assert.deepEqual(new Set(labels()), new Set(zh ? ["文件相同", "整图像素相同"] : ["Identical files", "Same pixels"]));
   assert.match(summary(), zh ? /2 张图，核对能否共用 1 份/ : /2 images · check shared source/);
-  press(5);
+  press(4);
   assert.match(summary(), zh ? /张图集 · 只共用 .*横框/ : /atlases · Reuse only the .*strip/);
   assert.ok(labels().every(t => (zh ? ["局部相同", "部分帧相同"] : ["Same region", "Matching frames"]).includes(t)));
-  press(6);
+  press(5);
   assert.ok(labels().every(t => (zh ? /相似/ : /Similar/).test(t)));
   const search = fields["visual-query"];
   type(search, zh ? "底座" : "base");
   assert.ok(cards().some(c => c.className === "visual-card"));
   type(search, "");
-  for (const [idx, method] of [[7, "Shader"], [8, "VFX"]]) {
+  for (const [idx, method] of [[6, "Shader"], [7, "VFX"]]) {
     press(idx);
     assert.ok(labels().includes(method));
   }
   go("library");
   assert.equal(fields.site.scrollTop, 42);
-  preview("images");
-  assert.ok(active("images"));
-  assert.equal(fields.images.children[0].className, "visual-part");
+  change(() => { location.hash = "#images"; });
+  assert.ok(selected("library"));
+  assert.equal(previewQuery.hidden, false);
   type(previewQuery, first.members[0].path);
-  assert.equal(fields.images.children[0].children[1].className, "visual-link");
   go("plan");
-  assert.equal(filter(8).attrs["aria-pressed"], "true");
+  assert.equal(filter(7).attrs["aria-pressed"], "true");
   press(1);
   assert.equal(location.hash, "#clusters");
   type(search, first.members[0].path);
@@ -164,16 +160,18 @@ function exercise(input, directory, initialHash = "") {
   type(search, "_absent_");
   assert.equal(cards()[0].className, "visual-empty");
   go("library");
-  assert.ok(active("images"));
+  assert.ok(selected("library"));
   assert.equal(previewQuery.value, first.members[0].path);
-  change(fields.images.children[0].children[1].onclick);
+  const card = [...fields.site.children, ...fields.remote.children].find(c => c.className === "card" && !c.hidden);
+  card.onclick();
+  const actions = fields.body.children.find(c => c.className === "asset-bar").children.at(-1);
+  change(actions.children.find(c => c.title === (zh ? "查看相关建议" : "Related suggestions")).onclick);
   assert.equal(location.hash, "#plan");
   assert.equal(search.value, first.members[0].path);
   go("library");
   change(() => { location.hash = "#ui"; });
-  assert.ok(active("library"));
-  assert.equal(fields.library.hidden, false);
-  assert.equal(previewQuery.value, "");
+  assert.ok(selected("library"));
+  assert.equal(previewQuery.value, first.members[0].path);
   fields.total.onclick();
   assert.equal(fields.details.open, true);
   fields.details.close();
@@ -198,10 +196,16 @@ if (require.main === module) {
           {kind: "particles", method: "vfx", members: [parts[3]], frames: []}
         ]}
     };
-    const webgl = {files: [
+    const webgl = {byLocation: {site: {"Assets/b.png": 10, "Assets/d.png": 0},
+      remote: {"Assets/a.png": 20, "Assets/c.png": 30}}, files: [
       {name: "app", location: "site", bytes: 41}, {name: "bundle", location: "remote", bytes: 32}
     ]};
-    const rendered = exercise({...input, webgl}, process.argv[2]);
+    input.webgl = webgl;
+    const draft = {...assets[0], path: "Assets/draft.png", bytes: 1800000};
+    const rendered = exercise({...input, assets: [...assets, draft]}, process.argv[2]);
+    for (const side of ["site", "remote"]) {
+      assert.equal(rendered[side].children.filter(c => c.className === "card").length, 2);
+    }
     assert.equal(rendered["source-size"].textContent, "400 B");
     assert.equal(rendered["build-size"].textContent, "73 B");
     const summary = rendered.body.children[0].children;
@@ -215,11 +219,13 @@ if (require.main === module) {
       {kind: "cleanup", method: "cleanup", members: parts.slice(1, 3).map(m => ({...m, packed: false})),
         frames: [], priority: true, reason: "unused", cost: {...cost, files: 2, packedBytes: null}},
       {...input.visualReview.proposals[0], priority: false, reason: "small", cost},
+      {...input.visualReview.proposals[0], members: [large, draft], priority: true, reason: "commonPart", cost},
     ];
     exercise({...input, visualReview: {...input.visualReview, ranking: 3, proposals: ranked}}, process.argv[2]);
     exercise(input, process.argv[2], "#ui");
     exercise({...input, uiSharing: null}, process.argv[2], "#clusters");
     exercise({...input, visualReview: null}, process.argv[2], "#plan");
+    exercise({...input, target: "Android", webgl: null, visualReview: null}, process.argv[2]);
   }
 }
 module.exports = exercise;

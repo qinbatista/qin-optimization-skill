@@ -13,6 +13,7 @@ from PIL import Image
 from audit_assets import IMAGES, digest, exact_path
 import visual_regions
 import review_priorities
+from webgl_delivery import package_paths
 
 SCHEMA = "unity-visual-review/1"
 N = 32
@@ -360,10 +361,13 @@ def check_duplicate_files(project, proposals):
             continue  # Preserve the pixel-level finding if original bytes are unavailable.
 
 
-def build(project, rows, view, *, project_wide=True):
-    """Review every inventoried Assets image. Never add a source to the measured Player set."""
+def build(project, rows, view, *, project_wide=False):
+    """Group delivered images only. Loose-file analysis requires a separate project audit."""
     paths = {row["path"] for row in rows if row["path"].startswith("Assets/")}
     packed = {a["path"]: a for a in view["assets"]}
+    if not project_wide:
+        allowed = package_paths(view)
+        packed = {name: item for name, item in packed.items() if name in allowed}
     sources = sorted(p for p in paths if Path(p).suffix.lower() in IMAGES and (project_wide or p in packed))
     atlases = visual_regions.pages(project, paths)
     entries, samples, strips = [], [], []

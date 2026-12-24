@@ -55,12 +55,31 @@ class VisualReviewTests(unittest.TestCase):
             draw.polygon([(50, 0), (99, 50), (50, 99), (0, 50)], fill="navy" if i else "yellow")
             draw.rectangle((34 + i*4, 32, 66, 69), fill="white" if i else "black")
             self.add(f"x{i}.png", image)
-        result = self.review()
+        result = self.review(project_wide=True)
         self.assertEqual(result["counts"]["packed"], 6)
         self.assertEqual(len(self.view["assets"]), 6)
         self.assertEqual({r["kind"]:len(r["members"]) for r in result["proposals"]
                           if r["kind"] in ("corners", "plate")}, {"corners": 3, "plate": 4})
-        self.assertNotIn("Assets/p2.png", json.dumps(self.review(project_wide=False)))
+        self.assertNotIn("Assets/p2.png", json.dumps(self.review()))
+
+    def test_final_package_groups_exclude_loose_identical_pixels_before_ranking(self):
+        picture = Image.new("RGBA", (140, 180), "tomato")
+        a, b, draft = (self.add(name + ".png", picture) for name in ("local", "remote", "draft"))
+        loose = self.add("copy.png", picture, False)
+        self.view.update(target="WebGL", webgl=dict(byLocation=dict(site={a: 90000}, remote={a: 0, b: 81000})))
+        result = self.review()
+        self.assertEqual({s["path"] for s in result["sources"]}, {a, b})
+        self.assertNotIn(loose, json.dumps(result))
+        self.assertNotIn(draft, json.dumps(result))
+        group, = (p for p in result["proposals"] if p["kind"] == "exact")
+        self.assertEqual(len(group["members"]), 2)
+        self.assertEqual(group["cost"]["packedBytes"], 171000)
+        self.assertEqual(result["counts"]["cleanup"], 0)
+        self.view["webgl"]["byLocation"]["remote"].pop(b)
+        self.assertFalse(any(p["kind"] == "exact" for p in self.review()["proposals"]))
+        self.view.pop("webgl")
+        with self.assertRaisesRegex(ValueError, "final WebGL"):
+            self.review()
 
     def test_repeated_strip_preserves_icons_and_ignores_single_sprite_alias(self):
         image = Image.new("RGBA", (500, 80))
@@ -119,6 +138,7 @@ class VisualReviewTests(unittest.TestCase):
         self.add("spark_blank.png", Image.new("RGBA", (90, 90)))
         (self.root / "Assets/bad.png").write_bytes(b"incomplete")
         self.rows.append({"path": "Assets/bad.png"})
+        self.view["assets"].append({"path": "Assets/bad.png"})
         result = self.review()
         self.assertEqual(result["counts"]["skipped"], 1)
         self.assertEqual({p["method"] for p in result["proposals"]}, {"shader", "vfx"})
@@ -165,12 +185,13 @@ class VisualReviewTests(unittest.TestCase):
         group = dict(kind="plate", method="ui", members=members, score=99, frames=[], priority=True,
                      cost=dict(files=4, sourceBytes=90000000, packedBytes=400000), reason="commonPart")
         art = dict(schema=visual_review.SCHEMA, counts=dict(images=4), sources=members, proposals=[group] * 36)
-        for locale, width, height in (("zh", 950, 968), ("zh", 390, 844), ("en", 320, 568)):
+        for locale, width, height in (("zh", 1280, 800), ("zh", 950, 968), ("en", 768, 1024), ("zh", 390, 844), ("en", 320, 568)):
             with self.subTest(locale=locale, width=width):
-                asset = dict(members[0], bytes=70_770_000, includedBy=["resources"])
-                build = dict(files=[dict(name="local", location="site", bytes=10_340_000),
+                assets = [dict(m, bytes=17_692_500, includedBy=["resources"]) for m in members]
+                build = dict(byLocation=dict(site={m["path"]: 100000 for m in members}, remote={}),
+                             files=[dict(name="local", location="site", bytes=10_340_000),
                                     dict(name="remote", location="remote", bytes=12_290_000)])
-                view = dict(platformReview=True, assets=[asset], scenes=[], visualReview=art, title="Fixture",
+                view = dict(platformReview=True, assets=assets, scenes=[], visualReview=art, title="Fixture",
                             target="WebGL", locale=locale, webgl=build)
                 html = page_template(view).replace("<script>", '<script>location.hash="plan";', 1)
                 page = self.root / "fixture.html"

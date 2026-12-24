@@ -6,7 +6,7 @@ import re
 
 from audit_assets import LEAVES, PROTECTED
 
-REVISION = 6
+REVISION = 7
 LAYOUT_VERSION = 3
 # Triage defaults, not size budgets. Use bytes before display rounding.
 KIB = 1024
@@ -192,6 +192,13 @@ def prioritize(entries, proposals, rows, view, *, project_wide, atlases, regions
             group["matchingPixels"] = (sum(regions.get((first["path"], f[0]), 0) for f in frames)
                                        if frames else prod(first["dimensions"]))
         group["reason"] = visual_reason(group, sources, by_path)
+    # Display measurements belong to shipped images even when the loose-file audit is off.
+    for path, item in sources.items():
+        if item["packed"] and not item.get("unreadable"):
+            info = resolution(item, by_path[path], owners[path])
+            if info:
+                proposals.append(dict(kind="resize", method="resize", members=[item], frames=[], score=None,
+                                      cost=metrics([item]), **info))
     if project_wide:
         # Restrict loose-file checks to folders that actually supply game artwork.
         runtime_folders = {Path(p).parent for p, s in sources.items() if s["packed"] and not s.get("utility")}
@@ -210,11 +217,6 @@ def prioritize(entries, proposals, rows, view, *, project_wide, atlases, regions
                 if matches:
                     item["keepNamesakes"] = sorted(matches)
                 cleanup[Path(path).parent].append(item)
-                continue
-            info = resolution(item, row, owners[path])
-            if info:
-                proposals.append(dict(kind="resize", method="resize", members=[item], frames=[], score=None,
-                                      cost=metrics([item]), **info))
         for folder, members in cleanup.items():
             members.sort(key=lambda m: -m["bytes"])
             proposals.append(dict(kind="cleanup", method="cleanup", members=members, frames=[], score=None,
