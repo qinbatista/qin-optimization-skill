@@ -1,5 +1,6 @@
 """Portable fixtures. All names, pixels and bindings are synthetic."""
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -134,6 +135,43 @@ class VisualReviewTests(unittest.TestCase):
         subprocess.run(["node", str(ROOT / "tests/visual_review_fixture.cjs"),
                         str(ROOT / "unity-game-assets-list-skill/assets")],
                        cwd=self.root, check=True, timeout=15, **hidden_process_options())
+
+    def test_file_equality_is_distinct_from_identical_pixels_and_similar_designs(self):
+        a = Image.new("RGBA", (56, 56), "tomato")
+        self.add("a.png", a)
+        self.add("b.png", a)
+        b = Image.new("RGBA", (64, 64), "orange")
+        self.add("c.png", b)
+        path = self.add("d.png", b)
+        b.save(self.root / path, compress_level=0)
+        groups = self.review()["proposals"]
+        exact = [row for row in groups if row["kind"] == "exact"]
+        self.assertEqual([row["sameBytes"] for row in exact], [True, False])
+        self.assertTrue(all(row["score"] == 100 for row in exact))
+        self.assertFalse(any("sameBytes" in row for row in groups if row["kind"] != "exact"))
+
+    @unittest.skipUnless(sys.platform == "darwin" and shutil.which("clang"), "Requires macOS WebKit and clang")
+    def test_dense_suggestion_grid_keeps_every_caption_below_its_images(self):
+        from player_gallery import page_template
+
+        probe = self.root / "measure"
+        env = dict(os.environ, TMPDIR=str(self.root), TEMP=str(self.root), TMP=str(self.root))
+        subprocess.run(["clang", "-fobjc-arc", "-fblocks", "-framework", "Cocoa", "-framework", "WebKit",
+                        str(ROOT / "tests/visual_review_layout.m"), "-o", str(probe)],
+                       cwd=self.root, env=env, check=True, timeout=60)
+        icon = visual_review.thumb(Image.new("RGBA", (48, 48), "orange"))
+        members = [dict(path=f"Assets/button{i}.png", dimensions=[48, 48], preview=icon) for i in range(4)]
+        group = dict(kind="plate", method="ui", members=members, score=99, frames=[])
+        art = dict(schema=visual_review.SCHEMA, counts=dict(images=4), sources=members, proposals=[group] * 36)
+        for locale, width, height in (("zh", 950, 968), ("zh", 390, 844), ("en", 320, 568)):
+            with self.subTest(locale=locale, width=width):
+                view = dict(platformReview=True, assets=[], scenes=[], visualReview=art, title="Fixture",
+                            target="WebGL", locale=locale)
+                html = page_template(view).replace("<script>", '<script>location.hash="plan";', 1)
+                page = self.root / "fixture.html"
+                page.write_text(html, encoding="utf-8")
+                subprocess.run([str(probe), str(page), str(width), str(height)],
+                               cwd=self.root, env=env, check=True, timeout=20)
 
     def test_advice_covers_all_detectors(self):
         ui = (ROOT / "unity-game-assets-list-skill/assets/visual-review.js").read_text(encoding="utf-8")

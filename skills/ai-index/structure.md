@@ -10,6 +10,10 @@ The four `GUIDE.md` menus are read by the host’s installed `SKILL.md` entries.
 
 For small Unity WebGL releases, boot recovery, transfer selection, stripping and actual payload checks, use the [isolated player adapter](../../unity-performance-skill/references/web-player.md). The receiving game owns events, content and release authorization.
 
+## Inspect a visual comparison
+
+Open Suggestions in the private review. The [comparison labels](../../unity-game-assets-list-skill/assets/visual-review.js) use detector evidence, item counts and region names. The [grid](../../unity-game-assets-list-skill/assets/visual-review.css) sizes each row to its contents. Automatic rows previously shrank to fit a fixed scroll pane and clipped both images and captions. The [layout test](../../tests/visual_review_layout.m) checks the actual bounds. The [comparison guide](../../unity-game-assets-list-skill/references/visual-review.md#read-a-comparison) distinguishes matching files, matching RGBA, atlas crops and visual similarity.
+
 ## Recheck a sharing candidate
 
 Start at [inventory.scan](../../unity-game-assets-list-skill/scripts/inventory.py) for physical packed objects. Use [review_usage.review](../../unity-game-assets-list-skill/scripts/review_usage.py) for observed use and [ui_sharing.build](../../unity-game-assets-list-skill/scripts/ui_sharing.py) for existing bindings and pair evidence. Keep the selected player and source revision together. A matching name or a shared thumbnail alone cannot justify deletion.

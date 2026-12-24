@@ -10,7 +10,7 @@ import re
 import numpy as np
 from PIL import Image
 
-from audit_assets import IMAGES, exact_path
+from audit_assets import IMAGES, digest, exact_path
 import visual_regions
 
 SCHEMA = "unity-visual-review/1"
@@ -345,6 +345,20 @@ METHOD = {"banner": "merge", "sequence": "vfx", "region": "merge", "exact": "mer
           "glow": "shader", "ramp": "shader", "gradient": "shader", "stroke": "shader"}
 
 
+def check_duplicate_files(project, proposals):
+    """Byte equality is stronger than equality of the decoded image. Never infer it for a crop."""
+    for row in proposals:
+        if row["kind"] != "exact" or "sameBytes" in row:
+            continue
+        files = [project / exact_path(part["path"]) for part in row["members"]]
+        try:
+            if len(files) < 2 or any(f.resolve() != f or not f.is_file() for f in files):
+                continue
+            row["sameBytes"] = len({digest(f) for f in files}) == 1
+        except OSError:
+            continue  # Preserve the pixel-level finding if original bytes are unavailable.
+
+
 def build(project, rows, view, *, project_wide=True):
     """Review every inventoried Assets image. Never add a source to the measured Player set."""
     paths = {row["path"] for row in rows if row["path"].startswith("Assets/")}
@@ -437,6 +451,7 @@ def build(project, rows, view, *, project_wide=True):
                     part["preview"] = thumb(crop.convert("RGBA"))
         except (OSError, ValueError, Image.DecompressionBombError):
             continue
+    check_duplicate_files(project, proposals)
     proposals.sort(key=lambda p: (not any(x["packed"] for x in p["members"]), PRIORITY.index(p["kind"]),
                                   -len(p["members"]), -(p["score"] or 0), p["members"][0]["path"]))
     counts = dict(images=len(entries), packed=sum(x["packed"] for x in entries),

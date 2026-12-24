@@ -80,7 +80,9 @@ function exercise(input, directory, initialHash = "") {
   assert.equal(fields.comparison.open, true);
   const details = () => fields["comparison-body"].children;
   assert.equal(details()[0].children.length, first.members.length);
-  assert.equal(details()[1].children.filter(c => c.tag === "p").length, 3);
+  assert.equal(details()[1].children.filter(c => c.tag === "p").length, 4);
+  assert.ok(details()[1].children[1].children[1].textContent);
+  assert.equal(cards()[0].children[0].children[0].children.at(-1).className, "member-name");
   details()[0].children[0].children[0].onclick();
   assert.equal(fields.details.open, true);
   fields.details.close();
@@ -91,9 +93,24 @@ function exercise(input, directory, initialHash = "") {
   assert.match(fields["group-index"].textContent, /^1 /);
   fields.dismiss.onclick();
   assert.equal(fields.comparison.open, false);
-  for (const [idx, method] of [[4, "Shader"], [5, "VFX"]]) {
+  const zh = input.locale === "zh";
+  const labels = () => cards().filter(c => c.className === "visual-card").map(c => c.children[1].children[0].textContent);
+  const summary = () => cards()[0].children[1].children[1].textContent;
+  press(2);
+  assert.deepEqual(new Set(labels()), new Set(zh ? ["文件相同", "整图像素相同"] : ["Identical files", "Same pixels"]));
+  assert.match(summary(), zh ? /2 张图可共用 1 份源图/ : /2 images can use one source/);
+  press(3);
+  assert.match(summary(), zh ? /张图集 · 只共用 .*横框/ : /atlases · Reuse only the .*strip/);
+  assert.ok(labels().every(t => (zh ? ["局部相同", "部分帧相同"] : ["Same region", "Matching frames"]).includes(t)));
+  press(4);
+  assert.ok(labels().every(t => (zh ? /相似/ : /Similar/).test(t)));
+  const search = fields["visual-query"];
+  type(search, zh ? "底座" : "base");
+  assert.ok(cards().some(c => c.className === "visual-card"));
+  type(search, "");
+  for (const [idx, method] of [[5, "Shader"], [6, "VFX"]]) {
     press(idx);
-    assert.equal(cards()[0].children[1].children[0].textContent, method);
+    assert.ok(labels().includes(method));
   }
   go("library");
   assert.equal(fields.site.scrollTop, 42);
@@ -103,10 +120,9 @@ function exercise(input, directory, initialHash = "") {
   type(previewQuery, first.members[0].path);
   assert.equal(fields.images.children[0].children[1].className, "visual-link");
   go("plan");
-  assert.equal(filter(5).attrs["aria-pressed"], "true");
+  assert.equal(filter(6).attrs["aria-pressed"], "true");
   press(1);
   assert.equal(location.hash, "#clusters");
-  const search = fields["visual-query"];
   type(search, first.members[0].path);
   assert.ok(cards().some(c => c.className === "visual-card"));
   type(search, "_absent_");
@@ -136,9 +152,12 @@ if (require.main === module) {
     const input = {
       title: "Fixture", locale, target: "WebGL", assets, scenes: [],
       uiSharing: {schema: "unity-ui-sharing/1", groups: [], pairs: [], counts: {}},
-      visualReview: {schema: "unity-visual-review/1", counts: {images: 4, packed: 4, clusters: 1, suggestions: 3},
+      visualReview: {schema: "unity-visual-review/1", counts: {images: 4, packed: 4, clusters: 4, suggestions: 6},
         sources: parts, proposals: [
           {kind: "plate", method: "ui", members: parts.slice(0, 2), score: 98, frames: []},
+          {kind: "exact", method: "merge", members: parts.slice(0, 2), score: 100, sameBytes: true, frames: []},
+          {kind: "exact", method: "merge", members: parts.slice(2), score: 100, sameBytes: false, frames: []},
+          {kind: "banner", method: "merge", members: parts.map(p => ({...p, region: "border"})), score: 100, frames: []},
           {kind: "ramp", method: "shader", members: [parts[2]], frames: []},
           {kind: "particles", method: "vfx", members: [parts[3]], frames: []}
         ]}

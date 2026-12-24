@@ -114,7 +114,8 @@
         "tests/test_image_use.py",
         "tests/test_visual_review.py",
         "tests/test_asset_audit.py",
-        "tests/visual_review_fixture.cjs"
+        "tests/visual_review_fixture.cjs",
+        "tests/visual_review_layout.m"
       ],
       "dependencies": [],
       "code_targets": [
@@ -215,6 +216,110 @@
           "symbol": "scan",
           "anchor": "def scan(package, out):",
           "summary": "Enumerate the selected physical archive, read its serialized objects and reconcile package coverage."
+        },
+        {
+          "id": "reopen-visual-review",
+          "file": "unity-game-assets-list-skill/scripts/live_gallery.py",
+          "symbol": "Gallery.__init__",
+          "anchor": "def __init__(self, root, review, scene=None, *, expected=None, idle_timeout=3600):",
+          "summary": "Re-evaluate older verified reviews that lack file-level evidence in memory."
+        },
+        {
+          "id": "check-file-bytes",
+          "file": "unity-game-assets-list-skill/scripts/visual_review.py",
+          "symbol": "check_duplicate_files",
+          "anchor": "def check_duplicate_files(project, proposals):",
+          "summary": "Verify original file content only for whole-image RGBA matches."
+        },
+        {
+          "id": "label-match",
+          "file": "unity-game-assets-list-skill/assets/visual-review.js",
+          "symbol": "describe",
+          "anchor": "function describe(row) {",
+          "summary": "Describe the compared unit and proposed reference or component in the selected language."
+        },
+        {
+          "id": "fit-captions",
+          "file": "unity-game-assets-list-skill/assets/visual-review.css",
+          "symbol": ".review-grid",
+          "anchor": ".review-grid {",
+          "summary": "Keep enough height for both image strips and captions inside the scrolling pane."
+        },
+        {
+          "id": "comparison-guide",
+          "file": "unity-game-assets-list-skill/references/visual-review.md",
+          "symbol": "Read a comparison",
+          "anchor": "## Read a comparison",
+          "summary": "Explain the difference between duplicate sources, matching parts and visual similarity."
+        },
+        {
+          "id": "exercise-visual-labels",
+          "file": "tests/visual_review_fixture.cjs",
+          "symbol": "exercise",
+          "anchor": "function exercise(input, directory, initialHash = \"\") {",
+          "summary": "Verify both locale labels, comparison filters, member names, dialog and state restoration."
+        },
+        {
+          "id": "test-grid",
+          "file": "tests/test_visual_review.py",
+          "symbol": "VisualReviewTests.test_dense_suggestion_grid_keeps_every_caption_below_its_images",
+          "anchor": "def test_dense_suggestion_grid_keeps_every_caption_below_its_images(self):",
+          "summary": "Render synthetic data through the current template at three sizes."
+        },
+        {
+          "id": "measure-cards",
+          "file": "tests/visual_review_layout.m",
+          "symbol": "SheetProbe.webView:didFinishNavigation:",
+          "anchor": "- (void)webView:(WKWebView *)view didFinishNavigation:(WKNavigation *)navigation {",
+          "summary": "Check every card contains the complete image strip and caption without needing an external browser."
+        }
+      ],
+      "features": [
+        {
+          "id": "compare-ui-parts",
+          "action": "Open Suggestions and distinguish whole duplicates, shared crops and similar parts.",
+          "steps": [
+            "review-project",
+            "reopen-visual-review",
+            "visual-review",
+            "check-file-bytes",
+            "asset-tabs",
+            "label-match",
+            "visual-comparison",
+            "comparison-guide",
+            "exercise-visual-labels"
+          ],
+          "result": "A card lists its sources, comparison scope and proposed reuse. Details identify variations and verification. Game files remain untouched.",
+          "verify": "Run test_visual_review with byte-identical, re-encoded and rotated fixtures, then compare both locales and a reopened inventory.",
+          "pitfalls": [
+            {
+              "symptom": "A repeated strip or similar icon looks like a duplicate file.",
+              "cause": "The former consolidation filter grouped different comparison units under one method.",
+              "guard": "Use detector kind and file evidence independently of score and technique.",
+              "check": "Filter exact, region and scale rows separately and check their source counts and actions."
+            }
+          ]
+        },
+        {
+          "id": "fit-suggestion-cards",
+          "action": "Scroll a long list of comparison groups at desktop or phone width.",
+          "steps": [
+            "asset-tabs",
+            "label-match",
+            "fit-captions",
+            "test-grid",
+            "measure-cards"
+          ],
+          "result": "Each row retains the full art and the visible recommendation. The pane scrolls.",
+          "verify": "Run the offscreen macOS test with 36 cards at 950, 390 and 320 pixels wide.",
+          "pitfalls": [
+            {
+              "symptom": "Only the top of each picture is visible and the caption disappears.",
+              "cause": "Grid rows could shrink below the strip height in a bounded scroll pane.",
+              "guard": "Size rows and cards to their maximum content and wrap the action text.",
+              "check": "Measure the caption bottom against the card bottom for every row."
+            }
+          ]
         }
       ]
     },
@@ -365,6 +470,17 @@
           "symbol": "check_daily",
           "anchor": "def check_daily(root, name, *, cloned=False):",
           "summary": "Share one check per local day with Qin Unity and preserve local edits."
+        }
+      ],
+      "features": [
+        {
+          "id": "refresh-companion",
+          "action": "Use an installed optimization operation with an existing checkout.",
+          "steps": [
+            "daily-update"
+          ],
+          "result": "Eligible clean checkouts advance to the published viewer. Dirty checkouts retain local changes.",
+          "verify": "Check the release label against VERSION and confirm the installed operation reads the matching templates."
         }
       ]
     }

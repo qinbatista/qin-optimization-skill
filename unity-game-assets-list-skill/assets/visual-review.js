@@ -1,10 +1,13 @@
 // Proposals are intentionally independent of measured bytes and saved control counts.
 if (hasVisual) {
   const {sources, proposals} = data.visualReview;
-  const methods = {ui: tr("Shared parts", "拆分共用"), merge: tr("Consolidate", "合并素材"), shader: "Shader", vfx: "VFX"};
+  const methods = {
+    whole: tr("Whole images", "整图重复"), part: tr("Matching regions", "局部重复"),
+    similar: tr("Similar designs", "外观相似"), shader: "Shader", vfx: "VFX"
+  };
   const advice = {
     corners: [
-      tr("Share a nine-slice border", "共用九宫格边框"),
+      tr("Share the border, keep each fill", "共用九宫格边框，底纹分开"),
       tr("Share the corners and rails as a nine-slice border, extending just the rails.", "四角装饰和直边接近，可共用一套九宫格边框。固定角花，边线随窗口延长。"),
       tr("Keep the fill, size, title and actions separate.", "各自保留底纹明暗、窗口宽高、标题和操作区。"),
       tr("Check corner radius, seams and texture stretching in both orientations.", "横竖屏都要检查圆角半径、接缝和底纹拉伸。")],
@@ -20,7 +23,7 @@ if (hasVisual) {
       tr("Compare centers, contrast and small size readability.", "核对中心对齐和小尺寸辨识度，不能整张替换。")],
     banner: [
       tr("Reuse the whole strip", "共用整条横框"),
-      tr("The unrotated regions match pixel for pixel. Reuse the entire strip.", "横向区域还原到显示方向后，像素完全一致。可以共用整条底图。"),
+      tr("Reference one shared strip from each screen.", "可以让这些界面引用同一张横框底图。"),
       tr("Keep titles, digits, ornaments and motion per screen.", "各界面分别保留标题、数字、周围装饰和动画。"),
       tr("Check slot offsets, blending and atlas residency.", "核对插槽偏移、透明混合和跨图集加载成本。")],
     hollow: [
@@ -29,12 +32,12 @@ if (hasVisual) {
       tr("Keep content, highlights and anchors separate.", "数字、中心内容、高亮和锚点分别保留。"),
       tr("Check fine strokes and transparency.", "核对最大尺寸清晰度、小尺寸细线和透明边缘。")],
     switch: [
-      tr("Share the switch track", "共用滑槽，切换状态"),
+      tr("Share the shell, keep state colors", "共用外壳，保留开关状态"),
       tr("Share the shell and track. Move the thumb or change the fill.", "可共用外壳与凹槽，切换状态时移动滑块或更换内部填色。"),
       tr("Keep state text, reflections and distinct on/off colors.", "保留位置、文字、反光和开关状态色。"),
       tr("Compare pressed states and extra layers.", "对照按下和禁用状态，检查拆层后是否增加绘制。")],
     rim: [
-      tr("Share the round rim", "共用圆形外圈"),
+      tr("Share the rim, keep each icon", "共用圆形外圈，替换图标"),
       tr("Share the rim and shadow only if trim differences are acceptable.", "如果能统一分段和顶饰，可共用一套圆形外圈与阴影。"),
       tr("Keep the center icon, primary button fill and pressed highlights.", "保留中央图标、主按钮独特底色和按下高光。"),
       tr("If the ornaments identify different actions, keep both designs.", "若外圈纹样是功能辨识的一部分，建议继续分开。")],
@@ -44,7 +47,7 @@ if (hasVisual) {
       tr("Vary the base, tint, shadow, padding and size by screen.", "按界面切换底座、配色、投影与留白。"),
       tr("Compare thin strokes at the smallest size.", "对照小尺寸下的细线、孔洞与背景对比度。")],
     tiles: [
-      tr("Reuse one tile", "共用单元底板"),
+      tr("Share the base, keep each marking", "共用底板，保留各格内容"),
       tr("Consider reusing one tile with different numbers, symbols or highlights.", "各单元底板相近，可共用一个底板，替换数字、图标或高亮格。"),
       tr("Keep order, spacing, connections and highlighted paths.", "保留原有顺序、位置、连接线和高亮路径。"),
       tr("Regions are inferred from gaps. Compare extra draws against the sheet.", "区域按透明间隔推测。若增加太多控件或绘制，建议保留原图。")],
@@ -54,12 +57,12 @@ if (hasVisual) {
       tr("Keep other sprites, offsets and animation tracks.", "保留其他子图、插槽位置和动画轨道。"),
       tr("Check pivots, padding, alpha and texture lifetime.", "核对中心点、留边、预乘透明与图集加载成本。")],
     exact: [
-      tr("Use a single source", "合并相同源图"),
-      tr("Sizes and decoded pixels match. Consider one source.", "尺寸和解码后的像素一致，可考虑合并为一份源图。"),
+      tr("Point uses to one source", "可让多处引用同一张图"),
+      tr("Check each use first. Compatible controls can reference one image without combining the pictures.", "先核对各处引用。用途兼容时，可让它们指向同一张源图，无需拼成大图。"),
       tr("Respect localization, import settings and delivery boundaries.", "多语言、导入设置或加载时机不一致时保留独立资源。"),
       tr("Check sprite IDs, samplers, bundles and runtime lookups.", "核对 Sprite ID、材质采样、动态取图和发布分组。")],
     scale: [
-      tr("Scale one source", "共用主体，分别缩放"),
+      tr("Try scaling one source", "可尝试用一张大图分别缩放"),
       tr("Try one detailed source with a separate scale per use.", "缩放后主要图案相近，可用一份清晰的主体图，各处单独设置大小。"),
       tr("Keep crop, padding, aspect and animation.", "保留各处的裁切、留白、比例和动画。"),
       tr("Compare text and small details before reusing.", "放大对照文字和边缘。小图若经过专门修绘，建议保留。")],
@@ -105,7 +108,7 @@ if (hasVisual) {
       tr("Check target support, overdraw and particle counts.", "对照动画、透明叠绘和粒子数量。选择 VFX Graph 前需确认平台支持。")],
     sequence: [
       tr("Share effect frames", "共用重复特效帧"),
-      tr("Share matching frames first. For scattered motion evaluate a particle system with one sprite.", "优先共用图集中相同的帧，散射类运动可评估用小贴图配合粒子系统。"),
+      tr("Reuse only the matching frames. For scattered motion evaluate sprite particles.", "只共用匹配的帧，保留各自动画。散射类运动再考虑用小贴图配合粒子系统。"),
       tr("Keep playback order, timing, offsets and key poses.", "保留顺序、时间、位移和关键造型。"),
       tr("Only matched frames were compared. Replay full motion and profile CPU and overdraw.", "仅核实了相同帧，仍需回放完整动作，核对透明叠绘与 CPU 耗时。")],
     solid: [
@@ -176,7 +179,7 @@ if (hasVisual) {
     if (asset) line(tr("Atlas", "图集"), tool(fileName(part.path), tr("View original", "查看原图"),
       () => inspect(asset, belongs(asset, "site") ? "site" : "remote")));
   }
-  function thumbnail(part) {
+  function thumbnail(part, caption) {
     const stage = node("span", "visual-stage");
     const preview = part.preview || (!part.region && assets.get(part.path)?.preview);
     if (preview) {
@@ -187,6 +190,7 @@ if (hasVisual) {
       image.src = preview;
       stage.append(image);
     } else stage.append(node("span", "file", tr("Unavailable", "未解析")));
+    if (caption) stage.append(node("span", "member-name", caption));
     stage.title = [part.path, part.region, part.dimensions?.join("×"), channel(part)].filter(Boolean).join(" · ");
     return stage;
   }
@@ -195,6 +199,7 @@ if (hasVisual) {
     const stage = thumbnail(part);
     const button = tool("", stage.title, () => inspectPart(part));
     const name = node("span", "name", part.region ? fileName(part.path).replace(/\.[^.]*$/, "") + " / " + part.region : fileName(part.path));
+    if (!inventory && part.dimensions) name.append(" · " + part.dimensions.join("×"));
     button.append(stage, name);
     block.append(button);
     if (inventory && links.has(part.path)) {
@@ -217,32 +222,83 @@ if (hasVisual) {
     if (row.frames.length) for (const frame of row.frames) details.append(node("div", "", frame.join(" ↔ ")));
     return details;
   }
+  // Classify from the compared unit, never from a percentage or the suggested technique.
+  function describe(row) {
+    const {kind, members, frames, method} = row;
+    const n = members.length;
+    const sources = new Set(members.map(m => m.path)).size;
+    const count = tr(n + " images", n + " 张图");
+    const action = advice[kind][0];
+    if (kind === "exact") {
+      const bytes = row.sameBytes;
+      return {
+        group: "whole", badge: bytes ? tr("Identical files", "文件相同") : tr("Same pixels", "整图像素相同"),
+        summary: tr(n + " images can use one source", n + " 张图可共用 1 份源图"),
+        fact: bytes ? tr("The entire files and all pixels match.", "文件内容和整张图的像素都相同。")
+          : bytes === false ? tr("Same size and pixels, different files.", "尺寸和全部像素相同，文件内容有差异。")
+          : tr("The full images match. File bytes are unverified.", "尺寸和全部像素相同，未核实原始文件是否完全一致。")
+      };
+    }
+    if (kind === "banner" || kind === "region" || kind === "sequence") {
+      const atlases = members.every(m => m.region);
+      const scope = atlases ? tr(sources + " atlases", sources + " 张图集") : tr(sources + " sources", sources + " 份素材");
+      const label = members[0].region;
+      const common = label && label.length <= 22 && members.every(m => m.region === label) ? label + " " : "";
+      const area = common + (kind === "banner" ? tr("strip", "横框") : tr("region", "子图"));
+      const groups = frames.length;
+      return {
+        group: "part", badge: groups ? tr("Matching frames", "部分帧相同") : tr("Same region", "局部相同"),
+        summary: scope + " · " + (groups ? tr("Reuse " + groups + " matched frames", "只共用 " + groups + " 帧")
+          : tr("Reuse only the " + area, "只共用" + (common ? " " : "这块") + area)),
+        fact: groups ? tr("Only the listed frames match. Keep each atlas.", "只确认了列出的帧像素相同，各张图集仍需保留。")
+          : tr("Only the pictured region matches. Keep each atlas.", "仅图中这块区域的像素相同，其余内容和整张图集都要保留。")
+      };
+    }
+    if (kind === "tiles") return {
+      group: "similar", badge: tr("Similar cells", "同图内相似"),
+      summary: tr(n + " cells", "1 张图内 " + n + " 格") + " · " + action,
+      fact: tr("These cells belong to one image.", "这是同一张图里的多个格子，只有一个源文件。")
+    };
+    if (n > 1) {
+      const badge = kind === "scale" ? tr("Similar design", "图案相似") : tr("Similar parts", "部件相似");
+      return {
+        group: "similar", badge, summary: count + " · " + action,
+        fact: tr("Visual match only. Do not replace entire images.", "仅外观相似，不能直接用一张替换其余整图。")
+      };
+    }
+    return {
+      group: method, badge: methods[method] || tr("UI fill", "控件填色"), summary: action,
+      fact: tr("Single-image technique, no duplicate detected here.", "这是单张图的实现建议，不涉及多张图合并。")
+    };
+  }
+  const descriptions = new Map(proposals.map(row => [row, describe(row)]));
   function methodTag(row) {
-    return node("span", "visual-method " + row.method, methods[row.method]);
+    const {group, badge} = descriptions.get(row);
+    return node("span", "visual-method " + group, badge);
   }
   function similarity(row) {
-    if (row.score === 100) return tr("Same pixels", "像素一致");
-    if (row.score == null) return "";
-    return tr("Part ", "局部 ") + row.score + "%";
+    if (row.score == null || descriptions.get(row).group !== "similar") return "";
+    return tr("Part similarity ", "对比部位相似度 ") + row.score + "%";
   }
   function proposal(row, index) {
     const card = node("button", "visual-card");
     card.setAttribute("aria-haspopup", "dialog");
     card.onclick = () => inspectGroup(index);
     const strip = node("span", "visual-strip");
-    const shown = row.members.slice(0, 4);
-    // Give a wide border the width of two square icons. Never crop original artwork.
-    if (shown.length > 2 && shown.every(m => m.dimensions?.[0] > 2 * m.dimensions?.[1]))
+    const shown = row.members.slice(0, 6);
+    if (shown.length > 4) strip.classList.add("many");
+    else if (shown.length > 2 && shown.every(m => m.dimensions?.[0] > 2 * m.dimensions?.[1]))
       strip.classList.add("wide");
-    for (const part of shown) strip.append(thumbnail(part));
+    for (const part of shown) {
+      const name = row.kind === "tiles" ? part.region : fileName(part.path).replace(/\.[^.]*$/, "");
+      strip.append(thumbnail(part, name));
+    }
     if (shown.length < row.members.length)
       strip.append(node("span", "visual-extra", "+" + (row.members.length - shown.length)));
     const caption = node("span", "visual-caption");
-    const title = node("strong", "", advice[row.kind][0]);
-    title.title = title.textContent;
-    const score = node("span", "visual-score", similarity(row));
-    score.title = tr("Similarity of the compared part", "对比部位的相似度");
-    caption.append(methodTag(row), title, score);
+    const {summary, fact} = descriptions.get(row);
+    caption.append(methodTag(row), node("strong", "", summary));
+    caption.title = [fact, similarity(row)].filter(Boolean).join(" ");
     card.append(strip, caption);
     return card;
   }
@@ -256,6 +312,7 @@ if (hasVisual) {
     el("previous-group").disabled = index === 0;
     el("next-group").disabled = index + 1 === plan.rows.length;
     const gallery = node("div", "visual-gallery");
+    if (row.members.every(m => m.dimensions?.[0] > 2 * m.dimensions?.[1])) gallery.classList.add("wide");
     for (const part of row.members) gallery.append(figure(part));
     const body = node("div", "visual-body");
     const caption = node("div", "visual-caption");
@@ -266,8 +323,8 @@ if (hasVisual) {
       p.append(node("b", "", key), node("span", "", text));
       body.append(p);
     }
-    const prefix = row.frames.length ? row.frames.length + tr(" identical frame pairs. ", " 组相同帧。") : "";
-    line(tr("Proposal", "建议"), prefix + use);
+    line(tr("Match", "判断"), descriptions.get(row).fact);
+    line(tr("Proposal", "建议"), use);
     line(tr("Keep", "保留"), keep);
     line(tr("Verify", "核对"), check);
     body.append(evidence(row));
@@ -310,10 +367,17 @@ if (hasVisual) {
     const match = m => [m.path, m.region, ...(owners.get(m.path) || [])]
       .some(text => text?.toLowerCase().includes(term));
     const records = inventory ? sources.filter(match) : proposals.filter(row =>
-      !term || row.members.some(match) || [methods[row.method], ...advice[row.kind]].some(t => t.toLowerCase().includes(term)));
-    const select = (row, key) => key === "all" || (inventory ? {
-      packed: row.packed, other: !row.packed, found: links.has(row.path), rest: !links.has(row.path)
-    }[key] : key === "clusters" ? row.members.length > 1 : row.method === key);
+      !term || row.members.some(match) || [tabs[descriptions.get(row).group], descriptions.get(row).summary, descriptions.get(row).badge,
+          methods[row.method], ...advice[row.kind]].some(t => t?.toLowerCase().includes(term)));
+    function select(row, key) {
+      if (key === "all") return true;
+      if (inventory) return {
+        packed: row.packed, other: !row.packed, found: links.has(row.path), rest: !links.has(row.path)
+      }[key];
+      if (key === "clusters") return row.members.length > 1;
+      if (key === "shader" || key === "vfx") return row.method === key;
+      return descriptions.get(row).group === key;
+    }
     if (!view.buttons) {
       view.buttons = new Map();
       for (const key of view.keys) {

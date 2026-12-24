@@ -94,7 +94,10 @@ class Gallery:
                 and self.view.get("uiSharing", {}).get("schema") != ui_sharing.SCHEMA):
             self.view["uiSharing"] = ui_sharing.for_gallery(root, self.view)
         analysis = self.view.get("visualReview", {})
-        if expected and (analysis.get("schema") != visual_review.SCHEMA or not analysis.get("projectWide")):
+        # Older snapshots cannot establish file equality. Recheck the admitted inventory in memory.
+        if expected and (analysis.get("schema") != visual_review.SCHEMA or not analysis.get("projectWide")
+                         or any(row.get("kind") == "exact" and "sameBytes" not in row
+                                for row in analysis.get("proposals", []))):
             self.view["visualReview"] = visual_review.build(root, report["rows"], self.view)
         marker = DATA_MARKER
         self.player_bytes = report.get("player", {}).get("bytes")
