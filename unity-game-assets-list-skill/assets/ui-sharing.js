@@ -1,7 +1,6 @@
 // The same placement index drives the offline page and the private live gallery.
-if (data.uiSharing?.schema === "unity-ui-sharing/1") {
-  const {groups, pairs, counts} = data.uiSharing;
-  const menu = el("review-modes");
+if (hasBindings) {
+  const {groups, pairs} = data.uiSharing;
   const list = el("sharing-list");
   const info = el("sharing-info");
   const query = el("sharing-query");
@@ -181,18 +180,6 @@ if (data.uiSharing?.schema === "unity-ui-sharing/1") {
   owner.onchange = query.oninput = () => { list.scrollTop = 0; render(); };
   query.placeholder = tr("Search art, controls, files", "搜索素材、控件、文件");
   query.setAttribute("aria-label", query.placeholder);
-  const title = tr("Bindings", "已共用");
-  el("library-mode").textContent = tr("Packages", "本地 / 远程");
-  el("sharing-mode").textContent = title + " " + counts.shared;
-  el("sharing-title").textContent = tr("Shared UI artwork", "UI 素材共用");
-  el("sharing-note").textContent = tr("Saved bindings only. Sizes are layout values. Check runtime use and savings separately.",
-    "按保存的控件绑定统计。尺寸为布局值，动态取图和实际收益需另行验证。");
-  for (const [count, text] of [[counts.shared, tr("shared", "共用资源")],
-      [counts.controls, tr("placements", "控件位置")], [counts.pairs, tr("candidate pairs", "候选对")]]) {
-    const stat = node("span", "", text);
-    stat.prepend(node("b", "", count));
-    el("sharing-counts").append(stat);
-  }
   sharingAction = path => {
     if (location.hash === "#ui") return;
     const group = related(path)[0];
@@ -206,22 +193,10 @@ if (data.uiSharing?.schema === "unity-ui-sharing/1") {
       owner.value = "";
       query.value = base(path);
       list.scrollTop = 0;
-      location.hash = "ui";
+      el("comparison").close();
+      navigate("ui");
     });
   };
-  menu.hidden = false;
   info.tabIndex = -1;
-  function switchPage() {
-    const active = location.hash === "#ui";
-    const visual = !!data.visualReview && !active && location.hash !== "#library";
-    el("library").hidden = active || visual;
-    el("sharing").hidden = !active;
-    el("sharing-mode").setAttribute("aria-pressed", String(active));
-    el("library-mode").setAttribute("aria-pressed", String(!active && !visual));
-    if (active) render();
-  }
-  el("library-mode").onclick = () => { location.hash = "library"; };
-  el("sharing-mode").onclick = () => { location.hash = "ui"; };
-  window.addEventListener("hashchange", switchPage);
-  switchPage();
+  showBindings = render;
 }

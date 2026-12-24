@@ -126,6 +126,20 @@
           "summary": "Trace selected images through controls, dynamic routes, native imports and alternatives before considering any build or encoding."
         },
         {
+          "id": "asset-tabs",
+          "file": "unity-game-assets-list-skill/assets/platform-review.js",
+          "symbol": "showPage",
+          "anchor": "function showPage() {",
+          "summary": "Select the preview scope or the visual comparison tab, restore filters and fall back to the measured grids if optional evidence is absent."
+        },
+        {
+          "id": "visual-comparison",
+          "file": "unity-game-assets-list-skill/assets/visual-review.js",
+          "symbol": "inspectGroup",
+          "anchor": "function inspectGroup(index) {",
+          "summary": "Keep group thumbnails on the sheet and open per-part advice, sources and verification in a navigable dialog."
+        },
+        {
           "id": "visual-review",
           "file": "unity-game-assets-list-skill/scripts/visual_review.py",
           "symbol": "build",
@@ -144,7 +158,7 @@
           "file": "unity-game-assets-list-skill/scripts/review_project.py",
           "symbol": "main",
           "anchor": "def main(argv=None):",
-          "summary": "Refresh older verified galleries in memory and open the visual checklist before package cards and bindings."
+          "summary": "Refresh older verified galleries in memory and default to the native package grids. Keep Suggestions on the same page."
         },
         {
           "id": "webgl-delivery",

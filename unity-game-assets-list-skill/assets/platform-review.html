@@ -10,51 +10,65 @@
 </head>
 <body>
   <header>
+    <nav id="review-modes" role="tablist" hidden>
+      <button id="library-mode" role="tab" aria-controls="preview-panel">
+        <svg aria-hidden="true" viewBox="0 0 20 20"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><rect x="12" y="12" width="6" height="6" rx="1"/></svg>
+        <span id="library-label"></span>
+      </button>
+      <button id="plan-mode" role="tab" aria-controls="plan-panel">
+        <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2 1.5 6 10 10 18.5 6Z M2 10l8 4 8-4 M2 14l8 4 8-4"/></svg>
+        <span id="plan-label"></span>
+      </button>
+    </nav>
     <select id="platform"></select>
     <button id="total" class="pair" aria-haspopup="dialog"></button>
-    <nav id="review-modes" hidden>
-      <button id="plan-mode" aria-controls="visual" hidden></button>
-      <button id="clusters-mode" aria-controls="visual" hidden></button>
-      <button id="images-mode" aria-controls="visual" hidden></button>
-      <button id="library-mode" aria-controls="library"></button>
-      <button id="sharing-mode" aria-controls="sharing"></button>
-    </nav>
   </header>
-  <main id="library">
-    <section aria-labelledby="local-title">
-      <button class="heading" id="local-title" aria-haspopup="dialog"></button>
-      <div id="site" class="grid"></div>
-    </section>
-    <section aria-labelledby="remote-title">
-      <button class="heading" id="remote-title" aria-haspopup="dialog"></button>
-      <div id="remote" class="grid"></div>
-    </section>
-  </main>
-  <div id="visual" hidden>
-    <div class="visual-bar">
-      <div class="visual-summary">
-        <div><h1 id="visual-title"></h1><p id="visual-note"></p></div>
-        <input type="search" id="visual-query" autocomplete="off">
+  <div id="preview-panel" role="tabpanel" aria-labelledby="library-mode" class="review-panel">
+    <div class="gallery-toolbar">
+      <select id="preview-scope" hidden></select>
+      <div class="review-filters" id="image-filters" hidden></div>
+      <input type="search" id="preview-query" autocomplete="off">
+    </div>
+    <main id="library">
+      <section aria-labelledby="local-title">
+        <button class="heading" id="local-title" aria-haspopup="dialog"></button>
+        <div id="site" class="grid"></div>
+      </section>
+      <section aria-labelledby="remote-title">
+        <button class="heading" id="remote-title" aria-haspopup="dialog"></button>
+        <div id="remote" class="grid"></div>
+      </section>
+    </main>
+    <div id="images" class="review-grid" tabindex="0" hidden></div>
+    <div id="sharing" hidden>
+      <div class="sharing-tools">
+        <div id="sharing-tabs"></div>
+        <select id="sharing-owner"></select>
+        <input type="search" id="sharing-query" autocomplete="off">
       </div>
-      <div id="visual-filters"></div>
-    </div>
-    <div id="visual-results" tabindex="0"></div>
-  </div>
-  <div id="sharing" hidden>
-    <div class="sharing-summary">
-      <div><h1 id="sharing-title"></h1><p id="sharing-note"></p></div>
-      <div id="sharing-counts"></div>
-    </div>
-    <div class="sharing-tools">
-      <div id="sharing-tabs"></div>
-      <select id="sharing-owner"></select>
-      <input type="search" id="sharing-query" autocomplete="off">
-    </div>
-    <div class="sharing-work">
-      <div id="sharing-list"></div>
-      <div id="sharing-info"></div>
+      <div class="sharing-work">
+        <div id="sharing-list"></div>
+        <div id="sharing-info"></div>
+      </div>
     </div>
   </div>
+  <div id="plan-panel" role="tabpanel" aria-labelledby="plan-mode" class="review-panel" hidden>
+    <div class="gallery-toolbar">
+      <div class="review-filters" id="visual-filters"></div>
+      <input type="search" id="visual-query" autocomplete="off">
+    </div>
+    <div id="visual-results" class="review-grid" tabindex="0"></div>
+  </div>
+  <dialog id="comparison" aria-labelledby="comparison-title">
+    <div class="dialog-title">
+      <h2 id="comparison-title"></h2>
+      <div class="stepper">
+        <button id="previous-group">‹</button><span id="group-index"></span><button id="next-group">›</button>
+        <button id="dismiss">×</button>
+      </div>
+    </div>
+    <div id="comparison-body"></div>
+  </dialog>
   <dialog id="details">
     <div class="dialog-title"><h2></h2><button id="close">×</button></div>
     <div id="body"></div>

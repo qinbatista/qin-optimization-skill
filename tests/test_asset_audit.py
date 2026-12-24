@@ -454,6 +454,7 @@ function element(tag) {
 const fields = {};
 global.document = {documentElement: {}, createElement: element, getElementById: id => fields[id] ??= element(id)};
 global.Option = class {};
+global.window = {addEventListener() {}};
 document.getElementById("data").textContent = JSON.stringify({
   target: "WebGL", scenes: [], locale: process.argv[2],
   assets: [{path: "a.png", type: "Texture2D", includedBy: ["resources", "remote-addressables"],
@@ -494,6 +495,7 @@ const fields = {};
 global.document = { documentElement: {}, createElement: element,
   getElementById: id => fields[id] ??= element() };
 global.Option = class {};
+global.window = {addEventListener() {}};
 document.getElementById("data").textContent = JSON.stringify({
   target: "WebGL", scenes: [],
   assets: ["small.png", "large.png", "tie.png", "zero", "unknown", "sound", "shader"].map((path, i) => ({
@@ -572,7 +574,10 @@ for (const id of ["site", "remote"])
         html = (review / "index.html").read_text(encoding="utf-8")
         for marker in ('id="platform"', 'id="site"', 'id="remote"', '｜'):
             self.assertIn(marker, html)
-        self.assertNotIn('type="search"', html.split('</main>')[0])
+        self.assertEqual(html.count('role="tab"'), 2)
+        self.assertEqual(html.count('role="tabpanel"'), 2)
+        self.assertIn('id="preview-scope"', html)
+        self.assertNotIn('type="search"', html.split('<main id="library">')[1].split('</main>')[0])
         self.assertIn('id="sharing-query"', html.split('</main>')[1])
         self.assertEqual(view["uiSharing"]["schema"], "unity-ui-sharing/1")
         for obsolete in ('id="asset-categories"', "createTransferControls"):
@@ -589,7 +594,9 @@ for (const id of ["site", "remote"])
         self.assertEqual(gallery.view["uiSharing"], existing)
         self.assertTrue(gallery.view["visualReview"]["projectWide"])
         self.assertNotIn("visualReview", read_review(review)[1])
-        self.assertIn(b'id="clusters-mode"', gallery.page)
+        self.assertIn(b'id="plan-mode"', gallery.page)
+        self.assertIn(b'id="visual-filters"', gallery.page)
+        self.assertNotIn(b'id="clusters-mode"', gallery.page)
         self.assertNotIn("uiSharing", read_review(review)[1])
         self.assertIn("fullImage", gallery.assets[ART])
         self.assertFalse(gallery.build_changed)

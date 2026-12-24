@@ -8,7 +8,9 @@ const files = delivery?.files ?? [];
 const scenes = [...data.scenes, ...(data.addressableScenes ?? [])];
 const assets = new Map(data.assets.map(a => [a.path, a]));
 const dialog = el("details");
-let previewSize, sharingAction;
+const hasVisual = data.visualReview?.schema === "unity-visual-review/1";
+const hasBindings = data.uiSharing?.schema === "unity-ui-sharing/1";
+let previewSize, sharingAction, suggestionAction, showBindings, showVisual, searchImages;
 const sourceName = a => a.path.split("/").at(-1);
 const sum = rows => rows.reduce((n, a) => n + a.bytes, 0);
 const size = (n, compact = false) => {
@@ -132,6 +134,8 @@ function assetView(a, side) {
   });
   info.setAttribute("aria-expanded", "false");
   const sharing = sharingAction?.(a.path);
+  const suggestions = suggestionAction?.(a.path);
+  if (suggestions) actions.append(suggestions);
   if (sharing) actions.append(sharing);
   actions.append(info, tool("×", tr("Close", "关闭"), () => dialog.close()));
   bar.append(filename, stats, actions);
@@ -211,6 +215,7 @@ dialog.onclose = () => {
   el("body").replaceChildren();
 };
 dialog.onclick = event => { if (event.target === dialog) dialog.close(); };
+const searchPackages = [];
 for (const side of ["site", "remote"]) {
   const heading = el(side === "site" ? "local-title" : "remote-title");
   const list = files.filter(f => f.location === side);
@@ -220,12 +225,97 @@ for (const side of ["site", "remote"]) {
     a.sceneIndices?.includes(scenes.indexOf(data.initialScene))));
   rows.sort((a, b) => (amount(b, side) ?? -1) - (amount(a, side) ?? -1)
     || b.bytes - a.bytes || a.path.localeCompare(b.path));
+  const grid = el(side);
   const images = [], other = [];
-  for (const a of rows) (isImage(a) ? images : other).push(card(a, side));
-  if (images.length && other.length) {
-    const divider = node("hr", "divider");
-    divider.setAttribute("aria-label", tr("Other files", "其他文件"));
-    images.push(divider);
+  for (const asset of rows) {
+    const entry = {button: card(asset, side), key: asset.path.toLowerCase()};
+    (isImage(asset) ? images : other).push(entry);
   }
-  el(side).append(...images, ...other);
+  const divider = node("hr", "divider");
+  divider.setAttribute("aria-label", tr("Other files", "其他文件"));
+  const empty = node("p", "visual-empty", tr("No matches", "没有匹配的素材"));
+  grid.append(...images.map(i => i.button), divider, ...other.map(i => i.button), empty);
+  function search(term) {
+    const visible = entries => {
+      let found = false;
+      for (const entry of entries) {
+        entry.button.hidden = !entry.key.includes(term);
+        if (!entry.button.hidden) found = true;
+      }
+      return found;
+    };
+    const art = visible(images), files = visible(other);
+    divider.hidden = !art || !files;
+    empty.hidden = art || files;
+    grid.scrollTop = 0;
+  }
+  search("");
+  searchPackages.push(search);
 }
+
+// Keep package membership, source images and saved bindings under one preview tab.
+const menu = el("review-modes"), scope = el("preview-scope");
+const previewQuery = el("preview-query");
+const previews = new Map([["library", tr("Local / Remote", "本地 / 远程")]]);
+if (hasVisual) previews.set("images", tr("All images", "全部图片") + "  " + data.visualReview.counts.images);
+if (hasBindings) previews.set("ui", tr("UI bindings", "UI 引用"));
+for (const [value, name] of previews) scope.add(new Option(name, value));
+scope.hidden = previews.size === 1;
+scope.setAttribute("aria-label", tr("Preview scope", "预览范围"));
+menu.hidden = !hasVisual;
+menu.setAttribute("aria-label", tr("Asset library", "素材库"));
+el("library-label").textContent = tr("Assets", "素材预览");
+el("plan-label").textContent = tr("Suggestions", "优化建议");
+const previewTerms = {library: "", images: ""};
+let previewMode = "library", suggestionMode = "plan";
+function navigate(key) {
+  if (location.hash === "#" + key) showPage();
+  else location.hash = key;
+}
+function showPage() {
+  const hash = location.hash.slice(1);
+  const advice = hasVisual && (hash === "plan" || hash === "clusters");
+  if (advice) suggestionMode = hash;
+  else previewMode = previews.has(hash) ? hash : "library";
+  if (dialog.open) dialog.close();
+  if (el("comparison").open) el("comparison").close();
+  for (const [key, active] of [["library", !advice], ["plan", advice]]) {
+    const tab = el(key + "-mode");
+    tab.setAttribute("aria-selected", String(active));
+    tab.tabIndex = active ? 0 : -1;
+  }
+  el("preview-panel").hidden = advice;
+  el("plan-panel").hidden = !advice;
+  if (advice) {
+    showVisual(hash);
+    return;
+  }
+  scope.value = previewMode;
+  el("library").hidden = previewMode !== "library";
+  el("images").hidden = el("image-filters").hidden = previewMode !== "images";
+  el("sharing").hidden = previewMode !== "ui";
+  previewQuery.hidden = previewMode === "ui";
+  previewQuery.value = previewTerms[previewMode] || "";
+  if (previewMode === "ui") showBindings();
+  if (previewMode === "images") showVisual(previewMode);
+}
+el("library-mode").onclick = () => navigate(previewMode);
+el("plan-mode").onclick = () => navigate(suggestionMode);
+menu.onkeydown = event => {
+  const keys = ["ArrowRight", "ArrowLeft", "Home", "End"];
+  if (!keys.includes(event.key)) return;
+  event.preventDefault();
+  const plan = event.key === "End" || (event.key !== "Home" && event.target === el("library-mode"));
+  const tab = el(plan ? "plan-mode" : "library-mode");
+  tab.focus();
+  tab.onclick();
+};
+scope.onchange = () => navigate(scope.value);
+previewQuery.placeholder = tr("Search assets", "搜索素材");
+previewQuery.setAttribute("aria-label", previewQuery.placeholder);
+previewQuery.oninput = () => {
+  previewTerms[previewMode] = previewQuery.value;
+  if (previewMode === "images") searchImages();
+  else for (const search of searchPackages) search(previewQuery.value.trim().toLowerCase());
+};
+window.addEventListener("hashchange", showPage);
