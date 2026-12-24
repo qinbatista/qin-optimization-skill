@@ -572,18 +572,26 @@ for (const id of ["site", "remote"])
         html = (review / "index.html").read_text(encoding="utf-8")
         for marker in ('id="platform"', 'id="site"', 'id="remote"', '｜'):
             self.assertIn(marker, html)
-        for obsolete in ('type="search"', 'id="asset-categories"', "createTransferControls"):
+        self.assertNotIn('type="search"', html.split('</main>')[0])
+        self.assertIn('id="sharing-query"', html.split('</main>')[1])
+        self.assertEqual(view["uiSharing"]["schema"], "unity-ui-sharing/1")
+        for obsolete in ('id="asset-categories"', "createTransferControls"):
             self.assertNotIn(obsolete, html)
         self.assertEqual(audit.unique(view["assets"])[ART]["includedBy"], ["resources", "remote-addressables"])
+        # Upgrade an old verified snapshot in memory without overwriting its files.
+        existing = view.pop("uiSharing")
         # Reopening an old thumbnail-only review should fill in native pixels.
         audit.unique(view["assets"])[ART].pop("fullImage", None)
         render_page(review / "index.html", view)
         gallery = Gallery(self.project, review, expected=expected)
+        self.assertEqual(gallery.view["uiSharing"], existing)
+        self.assertNotIn("uiSharing", read_review(review)[1])
         self.assertIn("fullImage", gallery.assets[ART])
         self.assertFalse(gallery.build_changed)
         Image.new("RGBA", (25, 33), "blue").save(self.project / ART)
         gallery.refresh()
         self.assertIn(b'"buildChanged":true', gallery.page)
+        self.assertNotIn(b'"uiSharing":', gallery.page)
         self.assertEqual(gallery.assets[ART]["dimensions"], [25, 33])
         full = gallery.assets[ART]["fullImage"]
         self.assertEqual(base64.b64decode(full.split(",")[1]), (self.project / ART).read_bytes())

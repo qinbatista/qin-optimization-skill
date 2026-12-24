@@ -8,6 +8,8 @@ Use the directory containing this `GUIDE.md` as `<skill>`. Keep generated invent
 
 For an existing image or an optimization question, [review game use first](#review-and-optimize-textures). For a size discrepancy, identify whether the question concerns source files, potential build inputs or bytes in one shipped archive. Preserve that distinction when an asset appears in more than one scene or bundle.
 
+Every game artwork review includes [UI sharing](references/image-use.md#report-ui-sharing). Name the existing shared controls and files before listing potential replacements. For UI 共用 or UI 复用 on the private site, open the same live URL with `#ui`.
+
 ## Choose the size evidence
 
 | Question | Evidence |

@@ -119,15 +119,22 @@
           "id": "image-use",
           "file": "unity-game-assets-list-skill/scripts/review_usage.py",
           "symbol": "review",
-          "anchor": "def review(args):",
+          "anchor": "def review(args, *, gallery_paths=None):",
           "summary": "Trace selected images through controls, dynamic routes, native imports and alternatives before considering any build or encoding."
+        },
+        {
+          "id": "ui-sharing",
+          "file": "unity-game-assets-list-skill/scripts/ui_sharing.py",
+          "symbol": "build",
+          "anchor": "def build(project, rows):",
+          "summary": "Report existing UI placements by Sprite, prefab and control separately from state references and source reuse candidates."
         },
         {
           "id": "review-project",
           "file": "unity-game-assets-list-skill/scripts/review_project.py",
           "symbol": "main",
           "anchor": "def main(argv=None):",
-          "summary": "Reuse matching WebGL measurements and show images first in each column, ranking each group by descending packed bytes."
+          "summary": "Reuse matching WebGL measurements and show ranked source cards and the private UI sharing view."
         },
         {
           "id": "webgl-delivery",

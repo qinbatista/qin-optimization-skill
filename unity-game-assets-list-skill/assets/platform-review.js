@@ -8,7 +8,7 @@ const files = delivery?.files ?? [];
 const scenes = [...data.scenes, ...(data.addressableScenes ?? [])];
 const assets = new Map(data.assets.map(a => [a.path, a]));
 const dialog = el("details");
-let previewSize;
+let previewSize, sharingAction;
 const sourceName = a => a.path.split("/").at(-1);
 const sum = rows => rows.reduce((n, a) => n + a.bytes, 0);
 const size = (n, compact = false) => {
@@ -131,6 +131,8 @@ function assetView(a, side) {
     info.setAttribute("aria-expanded", String(!fields.hidden));
   });
   info.setAttribute("aria-expanded", "false");
+  const sharing = sharingAction?.(a.path);
+  if (sharing) actions.append(sharing);
   actions.append(info, tool("×", tr("Close", "关闭"), () => dialog.close()));
   bar.append(filename, stats, actions);
   fields.before(picture);

@@ -9,6 +9,7 @@ from threading import Lock
 
 from player_gallery import json_script, page_template, project_view, thumbnail
 from webgl_delivery import validate
+import ui_sharing
 
 
 WATCH = """
@@ -88,6 +89,9 @@ class Gallery:
     def __init__(self, root, review, scene=None, *, expected=None, idle_timeout=3600):
         self.poll_ms = min(4000, idle_timeout * 400)
         report, self.view = read_review(review, root, expected=expected)
+        if (expected and self.view.get("platformReview")
+                and self.view.get("uiSharing", {}).get("schema") != ui_sharing.SCHEMA):
+            self.view["uiSharing"] = ui_sharing.for_gallery(root, self.view)
         marker = DATA_MARKER
         self.player_bytes = report.get("player", {}).get("bytes")
         self.core_bytes = report.get("player", {}).get("coreBytes")
@@ -107,13 +111,32 @@ class Gallery:
         self.assets = {a["path"]: a for a in self.view["assets"]}
         self.root = root
         self.states = {}
+        # A saved UI owner need not be present as a separate Player entry.
+        self.ui_sources = {}
+        for group in self.view.get("uiSharing", {}).get("groups", []):
+            for use in group["uses"]:
+                name = use["file"]
+                if (name not in self.assets and name not in self.ui_sources and name.startswith("Assets/")
+                        and ".." not in Path(name).parts and (root / name).resolve() == root / name):
+                    self.ui_sources[name] = self.ui_stamp(name)
         self.build_changed = False
         self.page = None
         self.refresh()
 
+    def ui_stamp(self, name):
+        try:
+            stat = (self.root / name).stat()
+            return stat.st_mtime_ns, stat.st_ctime_ns, stat.st_size
+        except OSError:
+            return None
+
     def refresh(self):
         """Update known Assets entries. Scene membership always comes from the native scan."""
         dirty = self.page is None
+        if self.ui_sources and any(self.ui_stamp(name) != stamp for name, stamp in self.ui_sources.items()):
+            self.ui_sources.clear()
+            self.view.pop("uiSharing", None)
+            dirty = True
         for entry in self.view["assets"]:
             name = entry["path"]
             if not name.startswith("Assets/"):
@@ -160,7 +183,9 @@ class Gallery:
             self.revision = secrets.token_hex(12)
             current = dict(self.view, assets=[self.assets[a["path"]] for a in self.view["assets"]
                                               if a["path"] in self.assets])
-            if self.build_changed and current.pop("webgl", None):
+            if self.build_changed:
+                current.pop("webgl", None)
+                current.pop("uiSharing", None)
                 current["buildChanged"] = True
             data = json_script(current)
             script = WATCH.replace("__REV__", self.revision).replace("__POLL__", str(self.poll_ms))

@@ -18,6 +18,7 @@ sys.path.insert(0, str(PACK / "unity-code-skill/scripts"))
 from hidden_process import hidden_process_options
 from player_assets import source_fingerprint
 import review_usage
+import ui_sharing
 
 ART = "Assets/Art/Icon.png"
 OTHER = "Assets/Shared.png"
@@ -123,6 +124,69 @@ MonoBehaviour:
         self.assertEqual(sites["Icon3"]["field"], "m_PressedSprite")
         self.assertEqual(sites[None]["field"], "m_Localized")
         self.assertEqual(row["sizeCheck"], "measure-peak")
+
+    def test_ui_sharing_counts_unique_controls_and_keeps_other_evidence_separate(self):
+        def graphic(i, label, parent, *fields):
+            uses = "".join(f"  {key}: {{fileID: {local}, guid: {self.ids[ART]}, type: 3}}\n"
+                           for key, local in fields)
+            return f"""--- !u!1 &{i}
+GameObject:
+  m_Name: {label}
+--- !u!224 &{i+10}
+RectTransform:
+  m_GameObject: {{fileID: {i}}}
+  m_Father: {{fileID: {parent}}}
+--- !u!114 &{i+20}
+MonoBehaviour:
+  m_GameObject: {{fileID: {i}}}
+  m_Color: {{r: 1, g: 0, b: 1, a: 1}}
+{uses}  m_Type: 1
+"""
+        direct = ("m_Sprite", -71)
+        body = graphic(1, "Root", 0) + graphic(2, "Same", 11, direct, direct, ("m_PressedSprite", -71))
+        self.asset("Assets/Wide.prefab", body + graphic(3, "Same", 11, ("m_Texture", -71),
+                                                        ("m_Sprite", 99), ("bonusIcon", 99)))
+        self.asset("Assets/Tall.prefab", body)
+        self.asset("Assets/Main.unity", "m_Sprite: {fileID: -71, guid: " + self.ids[ART] + "}")
+        self.asset("Assets/Page.uss", "x { background-image: url('Art/Icon.png'); }")
+        self.asset("Assets/Icons.spriteatlasv2", "packable: {fileID: -71, guid: " + self.ids[ART] + "}")
+        report = self.trace("--all-images")
+        sharing = report["uiSharing"]
+        self.assertEqual(sharing["counts"], dict(images=1, shared=1, acrossFiles=1,
+                                                  controls=3, pairs=1, indirect=4))
+        by_id = {item["localId"]: item for item in sharing["groups"]}
+        group = by_id["-71"]
+        self.assertEqual((group["controls"], group["owners"]), (3, 2))
+        self.assertEqual(by_id["99"]["controls"], 1)
+        self.assertEqual(by_id[None]["uses"][0]["kind"], "style")
+        use = group["uses"][0]
+        self.assertEqual(use["control"], "Root/Same")
+        self.assertEqual(use["component"]["m_Type"], "1")
+        self.assertIn("g: 0", use["component"]["m_Color"])
+        self.assertEqual(sharing["pairs"], [dict(left=ART, right=OTHER, match="bytes", differences=["wrapU", "atlas"])])
+        admitted = ui_sharing.for_gallery(self.game, dict(assets=[dict(path=ART)], target="WebGL"))
+        self.assertEqual(admitted["groups"], sharing["groups"])
+        self.assertFalse(admitted["pairs"])
+        self.assertFalse(ui_sharing.for_gallery(self.game, dict(assets=[], target="WebGL"))["groups"])
+
+    def test_matching_nine_slice_requires_identical_protected_samples(self):
+        def panel(name, height, corner):
+            image = Image.new("RGBA", (60, height), (42, 23, 0, 255))
+            image.putpixel((0, 0), (42, 23, 0, corner))
+            image.putpixel((59, height - 1), (42, 23, 0, 97))
+            image.save(self.game / name)
+        panel(ART, 22, 96)
+        panel(OTHER, 32, 96)
+        self.asset("Assets/Panel.uss", "a { background-image: url('Art/Icon.png'); }\n"
+                                      "b { background-image: url('Shared.png'); }")
+        result = self.trace("--all-images")["uiSharing"]
+        self.assertEqual(result["counts"]["shared"], 0)
+        pair, = result["pairs"]
+        self.assertEqual(pair["match"], "slice")
+        self.assertEqual(pair["sample"], dict(size=[5, 5], border=[2, 2, 2, 2]))
+        panel(OTHER, 32, 95)
+        changed = self.trace("--all-images")["uiSharing"]
+        self.assertFalse(any(p["match"] == "slice" for p in changed["pairs"]))
 
     def test_routes_keep_fallback_and_authoring_and_missing_hits_never_mean_delete(self):
         self.image("Assets/Resources/Loose.png")

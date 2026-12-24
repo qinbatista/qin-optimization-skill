@@ -12,6 +12,7 @@ import sys
 from gallery import json_script, write_text_atomic
 from player_assets import capture, publish_complete_report, source_fingerprint
 from scene_assets import scene_paths, scene_guids
+import ui_sharing
 
 
 ART = Path(__file__).resolve().parents[1] / "assets"
@@ -228,6 +229,8 @@ def write_review(report, output, *, title, language, player=None):
         item["dimensions"] = [row["image"]["width"], row["image"]["height"]]
         item.update(thumbnail(project / row["path"], row["bytes"], compact=True, native=bool(player)) or {})
         previews += int("preview" in item)
+    if player:
+        view["uiSharing"] = ui_sharing.for_gallery(project, view)
     if source_fingerprint(project, direct=True) != report["sourceInputsFingerprint"]:
         raise ValueError("The saved inputs changed while preparing previews. Run the review again.")
     render_page(output, dict(view, platformReview=True) if player else dict(view, sceneOnly=True))
@@ -239,14 +242,14 @@ def page_template(view):
         return (ART / name).read_text(encoding="utf-8")
 
     platform = view.get("platformReview")
-    scripts = ["platform-review.js"] if platform else ["player-assets.js", "scene-toolbar.js"]
+    scripts = ["platform-review.js", "ui-sharing.js"] if platform else ["player-assets.js", "scene-toolbar.js"]
     if not (view.get("sceneOnly") or view.get("platformReview")):
         scripts.extend(["package-members.js", "project-browser.js"])
     # Only complete scene reviews are eligible for a read-only link from a game folder.
     ready = view.get("platformReview") and view.get("assets") and (view.get("scenes") or view.get("addressableScenes"))
     marker = '<meta name="qin-unity-scene-review" content="1">' if ready else ""
     slots = {
-        "/*__GALLERY_CSS__*/": read("platform-review.css") if platform else read("gallery.css") + "\n" + read("project-browser.css"),
+        "/*__GALLERY_CSS__*/": read("platform-review.css") + "\n" + read("ui-sharing.css") if platform else read("gallery.css") + "\n" + read("project-browser.css"),
         "/*__PLAYER_ASSET_JS__*/": "\n".join(read(name) for name in scripts),
         "__PLAYER_ASSET_JSON__": json_script(view),
         "<head>": "<head>" + marker + """

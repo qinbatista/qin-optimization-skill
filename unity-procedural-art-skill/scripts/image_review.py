@@ -32,6 +32,8 @@ def inspection_hints(row):
         yield "check data channels and sampler"
     if row["spinePageHints"] or row["frameHosts"] or row["effectHosts"]:
         yield "trace motion, poses and masks"
+    if row.get("sharedControls"):
+        yield "report existing UI sharing by Sprite ID, files and controls before nominating new pairs"
     if row.get("sharedSpineRegions"):
         yield "compare repeated Spine regions, page residency, PMA, offsets, blend materials and motion"
         yield "force source reimport in scratch and recheck every live atlas, material binding and shipped page"
@@ -157,6 +159,7 @@ def prepare(project, output, audit=None, before=None, *, assets=()):
     save(output / "decisions.json", dict(sweepSHA256=digest(output / "sweep.json"),
                                           overview=dict.fromkeys(report["pages"], ""), rows=entries))
     return dict(images=len(images), independentHosts=len(independent), removed=len(report.get("removed", [])),
+                uiSharing=report["images"].get("uiSharing", {}).get("counts"),
                 sheets=list(report["pages"]), focus=report["focus"], methods=METHODS,
                 previewNotes=sum("previewNote" in row for row in rows), pending=len(entries),
                 delivery=report["delivery"], directory=str(output))
@@ -220,7 +223,7 @@ def check(project, directory):
             outstanding[path] = reasons
     return dict(scope="focused" if report.get("focus") else "whole", images=len(images),
                 sheets=len(report["pages"]), reviewed=len(expected) - len(outstanding),
-                total=len(expected), decisions=counts,
+                total=len(expected), decisions=counts, uiSharing=report["images"].get("uiSharing", {}).get("counts"),
                 overviewMissing=missing_pages, methods=methods, complete=not missing_pages and not outstanding,
                 outstanding=outstanding, scanLimitations=report["images"]["coverageGaps"])
 

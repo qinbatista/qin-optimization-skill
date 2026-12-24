@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23152130'/%3E%3Cpath fill='%2378edbd' d='M6 6h9v9H6zM17 6h9v9h-9zM6 17h9v9H6zM17 17h9v9h-9z'/%3E%3C/svg%3E">
   <title>Unity</title>
   <style>/*__GALLERY_CSS__*/</style>
 </head>
@@ -11,8 +12,12 @@
   <header>
     <select id="platform"></select>
     <button id="total" class="pair" aria-haspopup="dialog"></button>
+    <nav id="review-modes" hidden>
+      <button id="library-mode" aria-controls="library"></button>
+      <button id="sharing-mode" aria-controls="sharing"></button>
+    </nav>
   </header>
-  <main>
+  <main id="library">
     <section aria-labelledby="local-title">
       <button class="heading" id="local-title" aria-haspopup="dialog"></button>
       <div id="site" class="grid"></div>
@@ -22,6 +27,21 @@
       <div id="remote" class="grid"></div>
     </section>
   </main>
+  <div id="sharing" hidden>
+    <div class="sharing-summary">
+      <div><h1 id="sharing-title"></h1><p id="sharing-note"></p></div>
+      <div id="sharing-counts"></div>
+    </div>
+    <div class="sharing-tools">
+      <div id="sharing-tabs"></div>
+      <select id="sharing-owner"></select>
+      <input type="search" id="sharing-query" autocomplete="off">
+    </div>
+    <div class="sharing-work">
+      <div id="sharing-list"></div>
+      <div id="sharing-info"></div>
+    </div>
+  </div>
   <dialog id="details">
     <div class="dialog-title"><h2></h2><button id="close">×</button></div>
     <div id="body"></div>

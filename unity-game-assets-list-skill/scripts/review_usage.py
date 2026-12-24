@@ -10,6 +10,7 @@ import sys
 from PIL import Image
 
 import asset_routes
+import ui_sharing
 from audit_assets import IMAGES, PROTECTED, digest, exact_path, read, receipts, sources, unique
 from player_assets import source_fingerprint
 from texture_budget import attach
@@ -65,7 +66,7 @@ def single_axis_trial(image):
     return None
 
 
-def inspect_image(file, selected, samples, thumbs, groups, name):
+def inspect_image(file, selected, samples, thumbs, groups, name, *, quick=False):
     """Use full decoded PNG samples only within the lossless comparison scope."""
     groups["bytes", digest(file)].append(name)
     info = {}
@@ -99,6 +100,16 @@ def inspect_image(file, selected, samples, thumbs, groups, name):
                              pixels=pixels, mask=mask, transparent=lo < 255)
         thumbs[name] = signature(image)
         if selected:
+            try:
+                part, border = compact(image, "slice")
+            except ValueError:
+                pass
+            else:
+                info["stretchBands"] = True
+                info["sliceSample"] = dict(size=list(part.size), border=border)
+                groups["slice", part.size, tuple(border), fingerprint(part)].append(name)
+            if quick:
+                return info
             if image.width == 1 or image.height == 1:
                 info["line"] = dict(axis="U" if image.width == 1 else "V", size=list(image.size))
             elif info["mode"] in ("RGB", "RGBA"):
@@ -126,26 +137,23 @@ def inspect_image(file, selected, samples, thumbs, groups, name):
                 info["period"] = list(cell.size)
             except ValueError:
                 pass
-            try:
-                compact(image, "slice")
-                info["stretchBands"] = True
-            except ValueError:
-                if caps == [0, 0, 0, 0] and not any(k in info for k in ("line", "gradient", "period")):
-                    trial = single_axis_trial(image)
-                    if trial:
-                        info["singleAxisTrial"] = trial
+            if (not info.get("stretchBands") and caps == [0, 0, 0, 0]
+                    and not any(k in info for k in ("line", "gradient", "period"))):
+                trial = single_axis_trial(image)
+                if trial:
+                    info["singleAxisTrial"] = trial
     except (ValueError, OSError, SyntaxError, Image.DecompressionBombError) as error:
         info["limitation"] = str(error)
     return info
 
 
-def alternatives(project, names, selected):
+def alternatives(project, names, selected, *, quick=False):
     samples, thumbs, groups, images = {}, {}, defaultdict(list), {}
     matches = {name: {} for name in selected}
     for name in sorted(names):
-        images[name] = inspect_image(project / name, name in selected, samples, thumbs, groups, name)
+        images[name] = inspect_image(project / name, name in selected, samples, thumbs, groups, name, quick=quick)
     # Strongest match first. A match is evidence for investigation, never interchangeability.
-    for key, members in sorted(groups.items(), key=lambda item: ("bytes", "rgba", "alpha", "solid").index(item[0][0])):
+    for key, members in sorted(groups.items(), key=lambda item: ("bytes", "rgba", "slice", "alpha", "solid").index(item[0][0])):
         for name in selected.intersection(members):
             for other in members:
                 if other != name:
@@ -220,11 +228,15 @@ def evaluate(row):
             row["formatCheck"] = "inspect-source-channels"
 
 
-def review(args):
+def review(args, *, gallery_paths=None):
     project = args.project.resolve(strict=True)
     before = source_fingerprint(project, direct=True)
     files = sorted(sources(project))
     names = {p for p in files if p.startswith("Assets/") and Path(p).suffix.lower() in IMAGES}
+    if gallery_paths is not None:
+        names &= gallery_paths
+        if not names:
+            return dict(uiSharing=ui_sharing.build(project, []))
     selected = {exact_path(p) for p in args.path} if args.path else names
     if not selected or selected - names:
         raise ValueError(f"Require existing project images under Assets. Missing {sorted(selected - names)}")
@@ -260,7 +272,7 @@ def review(args):
         gaps.append("Import only. No Play frames sampled.")
     elif probe.get("resolvedOverflowAvailable") is False:
         gaps.append("Verify UI Toolkit stylesheet clipping on the mounted panel.")
-    images, matches = alternatives(project, names, selected)
+    images, matches = alternatives(project, names, selected, quick=gallery_paths is not None)
     related = selected.union(*(peers.keys() for peers in matches.values()))
     imports = {path: importer(project / path) for path in related}
     graph = trace_owners(related, parents, hints)
@@ -294,6 +306,7 @@ def review(args):
         attach(report, read(args.bounds))
     for row in rows:
         evaluate(row)
+    report["uiSharing"] = ui_sharing.build(project, rows)
     if before != source_fingerprint(project, direct=True):
         raise ValueError("Saved inputs changed during review. Repeat the trace.")
     return report

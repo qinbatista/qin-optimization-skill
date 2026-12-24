@@ -361,6 +361,7 @@ def main(argv=None):
                 summary = dict(output=str(output), index=str(output / "index.html"), kept=True,
                                playerStatus="current", playerBytes=gallery.player_bytes, coreBytes=gallery.core_bytes,
                                deliveryBytes=gallery.delivery_bytes, reused=True,
+                               uiSharing=gallery.view.get("uiSharing", {}).get("counts"),
                                target=gallery.view["target"], previews=sum("preview" in a for a in gallery.assets.values()))
                 serve(b"", summary, gallery, idle_timeout=args.idle_timeout)
                 return 0
@@ -384,7 +385,8 @@ def main(argv=None):
             gallery = (Gallery(project, output, args.initial_scene, idle_timeout=args.idle_timeout)
                        if args.serve and player else None)
             page = b"" if gallery else index.read_bytes()
-            summary.update(target=report.get("target"), reused=False, textures=findings, index=str(index), previews=previews, kept=keep, playerStatus=state,
+            summary.update(uiSharing=player.get("uiSharing", {}).get("counts") if player else None,
+                           target=report.get("target"), reused=False, textures=findings, index=str(index), previews=previews, kept=keep, playerStatus=state,
                            playerBytes=report.get("player", {}).get("bytes"),
                            coreBytes=report.get("player", {}).get("coreBytes"),
                            deliveryBytes=report.get("player", {}).get("deliveryBytes"))
