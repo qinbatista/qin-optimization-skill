@@ -168,7 +168,7 @@
           "id": "render-source-review",
           "file": "unity-game-assets-list-skill/scripts/player_gallery.py",
           "symbol": "write_review",
-          "anchor": "def write_review(report, output, *, title, language, player=None):",
+          "anchor": "view = player or dict(standalone=True, title=title or project.name, locale=language,",
           "summary": "Render all platform inputs and keep full source findings in the separate audit files."
         },
         {

@@ -9,3 +9,9 @@ The shared Unity launcher, uGUI control reader, world sprite and UI templates an
 The four `GUIDE.md` menus are read by the host’s installed `SKILL.md` entries. Only the top-level Qin Optimization Skill is a new user-facing name. This avoids duplicate domain identities when Codex scans the installation Cache.
 
 For small Unity WebGL releases, boot recovery, transfer selection, stripping and actual payload checks, use the [isolated player adapter](../../unity-performance-skill/references/web-player.md). The receiving game owns events, content and release authorization.
+
+## Recheck a sharing candidate
+
+Start at [inventory.scan](../../unity-game-assets-list-skill/scripts/inventory.py) for physical packed objects. Use [review_usage.review](../../unity-game-assets-list-skill/scripts/review_usage.py) for observed use and [ui_sharing.build](../../unity-game-assets-list-skill/scripts/ui_sharing.py) for candidates. Keep the selected player and source revision together. A matching name or a shared thumbnail alone cannot justify deletion.
+
+For a reported saving, trace the source and each consumer, then compare the same target and UI state after rebuilding. Check local bundles separately from streaming traffic. Use [verify_native](../../unity-game-assets-list-skill/scripts/optimize_textures.py) before accepting a pixel comparison. Keep the private gallery outside the public case viewer.
