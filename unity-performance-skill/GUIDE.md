@@ -66,7 +66,7 @@ For platform packaging, WebGL download, network or CPU verification, [select a p
 
 For game art optimization and continuations, [open every sheet before reviewing individual images](../unity-procedural-art-skill/references/image-review.md#work-through-the-whole-game). Automatically repeat this on texture or importer additions and edits with `--asset` or `--changed`. Verify all eight methods and check the final review with `--check`. Keep the current framework and respect explicit read-only scope.
 
-For the optimization website or optimization examples, open [the interactive comparisons](https://qinbatista.github.io/qin-optimization-skill/). For game-specific websites, keep using the [local game review](../unity-game-assets-list-skill/GUIDE.md#open-asset-review-mode).
+For the optimization website or examples, open the installed [local library guide](../references/README.md). For game-specific websites, use the [local game review](../unity-game-assets-list-skill/GUIDE.md#open-asset-review-mode).
 
 | When reviewing | Read |
 | --- | --- |

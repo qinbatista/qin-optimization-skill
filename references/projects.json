@@ -3,8 +3,7 @@
   "owners": {
     "optimization": {
       "repo": "qinbatista/qin-optimization-skill",
-      "ref": "main",
-      "site": "https://qinbatista.github.io/qin-optimization-skill/"
+      "ref": "main"
     },
     "unity": {
       "repo": "qinbatista/qin-unity-skills",
@@ -17,8 +16,47 @@
     },
     "lantern": {
       "repo": "qinbatista/Unity2DLightingLab",
-      "ref": "955aff9044715370e562ddc6741740f018df4301",
-      "site": "https://qinbatista.github.io/Unity2DLightingLab/"
+      "ref": "1f2ae4ec97af38201066b1259f430bcbb19868b8"
+    },
+    "library": {
+      "repo": "qinbatista/qin-unity-skills",
+      "ref": "master"
+    },
+    "texture": {
+      "repo": "qinbatista/UnityTextureSizeLab",
+      "ref": "a6ee4ed30b58f838b5ab1623659da61ca9989e72"
+    },
+    "slice": {
+      "repo": "qinbatista/UnityNineSliceLab",
+      "ref": "9b693be81cb4fb41950f78aadfabf2dc3ed34fca"
+    },
+    "ripple": {
+      "repo": "qinbatista/UnityRippleShaderLab",
+      "ref": "93b9f02ba1e5a848fd2aacb326b1c65fddafa3ec"
+    },
+    "atlas": {
+      "repo": "qinbatista/UnityAnimationAtlasLab",
+      "ref": "25bc1c5f002d6a7d4c854ab929edb0cb346a5a01"
+    },
+    "gradient": {
+      "repo": "qinbatista/UnityGradientLab",
+      "ref": "e9448dc0aaf54327c64a919a4abeabac59c0d8ea"
+    },
+    "caps": {
+      "repo": "qinbatista/UnitySingleAxisSliceLab",
+      "ref": "e409987416f224289132f5e8d4cf51450e8f5e53"
+    },
+    "draws": {
+      "repo": "qinbatista/UnityDrawCallLab",
+      "ref": "b6d237a69be58d39d93c0e77a24b144f4cd1aa87"
+    },
+    "canvas": {
+      "repo": "qinbatista/UnityCanvasBatchingLab",
+      "ref": "804741312a5de6e8932312cbc71872bb31dd2a18"
+    },
+    "sprites": {
+      "repo": "qinbatista/UnitySpriteAtlasLab",
+      "ref": "192e99fd4215a8841f03e8ef27961c4112bf02a1"
     }
   },
   "demos": [
@@ -33,7 +71,6 @@
         "LightingBench/Runtime",
         "LightingBench/Editor"
       ],
-      "site": "https://qinbatista.github.io/qin-optimization-skill/examples/car-lighting/",
       "views": {
         "car": "#case=showroom",
         "native": "#case=native",
@@ -47,7 +84,8 @@
         "#case=grade",
         "#case=each"
       ],
-      "renderer": "examples/car-lighting/index.html"
+      "renderer": "examples/car-lighting/index.html",
+      "pack_entry": "unity-performance-skill/assets/CaseLibrary/projects/car/index.html"
     },
     {
       "id": "lighting-2d",
@@ -61,7 +99,6 @@
         "docs/art",
         "docs/maps"
       ],
-      "site": "https://qinbatista.github.io/Unity2DLightingLab/",
       "views": {
         "lighting-2d": "?case=all",
         "material": "?case=material",
@@ -70,21 +107,16 @@
         "hdr": "?case=hdr"
       },
       "cover": "site/catalog/tea-house.webp",
-      "sha256": "172d9a85de7e653fab639c6cacb915f58e0acb8bc1bec7904e94bb9d89eb34ba",
+      "sha256": "063d9b606d094692e155aa8e987e3c2c735b313cb51ab3c59c537cbc56a714ad",
       "links": [
         "?case=normal",
         "?case=mask",
         "?case=hdr"
-      ]
+      ],
+      "pack_entry": "unity-shader-skill/assets/LightingLab/preview/index.html"
     }
   ],
   "pages": [
-    [
-      "optimization",
-      "index.html",
-      "",
-      "site/"
-    ],
     [
       "unity",
       "unity-ui-skill/references/adaptation-guide.md",
@@ -108,12 +140,6 @@
       "docs/ui-guide/videos.html",
       "videos/",
       "docs/ui-guide/videos.py"
-    ],
-    [
-      "optimization",
-      "references/index.html",
-      "references/",
-      "scripts/reference_index.py"
     ]
   ],
   "examples": {
@@ -197,18 +223,6 @@
       "scripts/case_library.py"
     ],
     [
-      "optimization",
-      "site/shell.css",
-      "lantern",
-      "docs/shell.css"
-    ],
-    [
-      "optimization",
-      "site/shell.js",
-      "lantern",
-      "docs/shell.js"
-    ],
-    [
       "unity",
       "unity-shader-skill/assets/LightingLab/",
       "lantern",
@@ -285,6 +299,150 @@
       "site/cases.js",
       "optimization",
       "references/index.html"
+    ],
+    [
+      "texture",
+      "index.html",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/texture/index.html"
+    ],
+    [
+      "texture",
+      "source/",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/texture/source/"
+    ],
+    [
+      "slice",
+      "index.html",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/slice/index.html"
+    ],
+    [
+      "slice",
+      "source/",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/slice/source/"
+    ],
+    [
+      "ripple",
+      "index.html",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/ripple/index.html"
+    ],
+    [
+      "ripple",
+      "source/",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/ripple/source/"
+    ],
+    [
+      "atlas",
+      "index.html",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/atlas/index.html"
+    ],
+    [
+      "atlas",
+      "source/",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/atlas/source/"
+    ],
+    [
+      "gradient",
+      "index.html",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/gradient/index.html"
+    ],
+    [
+      "gradient",
+      "source/",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/gradient/source/"
+    ],
+    [
+      "caps",
+      "index.html",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/caps/index.html"
+    ],
+    [
+      "caps",
+      "source/",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/caps/source/"
+    ],
+    [
+      "draws",
+      "index.html",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/draws/index.html"
+    ],
+    [
+      "draws",
+      "source/",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/draws/source/"
+    ],
+    [
+      "canvas",
+      "index.html",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/canvas/index.html"
+    ],
+    [
+      "canvas",
+      "source/",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/canvas/source/"
+    ],
+    [
+      "sprites",
+      "index.html",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/sprites/index.html"
+    ],
+    [
+      "sprites",
+      "source/",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/sprites/source/"
+    ],
+    [
+      "car",
+      "LightingBench/Results/media/",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/car/media/"
+    ],
+    [
+      "lantern",
+      "docs/",
+      "library",
+      "unity-shader-skill/assets/LightingLab/preview/"
+    ],
+    [
+      "optimization",
+      "examples/performance-cases/",
+      "library",
+      "docs/local-cases/build.py"
+    ],
+    [
+      "optimization",
+      "examples/webgl-floor/",
+      "library",
+      "docs/local-cases/build.py"
+    ],
+    [
+      "optimization",
+      "examples/webgl-delivery/",
+      "library",
+      "docs/local-cases/build.py"
+    ],
+    [
+      "library",
+      "docs/local-cases/build.py",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/"
     ]
   ]
 }

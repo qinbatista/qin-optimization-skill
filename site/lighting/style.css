@@ -212,3 +212,5 @@ th { font-weight:550 }
   .values { font-size:14px }
 }
 @media(prefers-reduced-motion:reduce) { * { transition:none!important } }
+
+.transport [hidden] { display:none }

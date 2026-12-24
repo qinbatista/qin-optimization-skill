@@ -126,7 +126,6 @@ def preview(target, files, case):
         return target / case["entry"], files
     template = ROOT / relative(case["renderer"])
     document = template.read_text(encoding="utf-8")
-    site = "https://qinbatista.github.io/qin-optimization-skill/"
     scripts = []
 
     def embed(match):
@@ -137,14 +136,14 @@ def preview(target, files, case):
         if path.suffix == ".css":
             return "<style>" + content + "</style>"
         if path.name == "shell.js":
-            content = content.replace("document.currentScript.src", json.dumps(site + "site/shell.js"))
+            return ""
         scripts.append("<script>" + content + "</script>")
         return ""
 
     document = re.sub(r'<link rel="icon" [^>]+>', '', document)
     document = re.sub(r'<(?:link rel="stylesheet" href|script defer src)="([^"]+)">(?:</script>)?', embed, document)
     document = document.replace('<html ', '<html data-media="' + escape(target.name) + '/media/" ', 1)
-    document = document.replace('href="../../references/', 'href="' + site + 'references/')
+    document = re.sub(r'<div id="qin"[^>]*></div>|<a href="../../references/[^>]*>[^<]*</a>', '', document)
     payload = document.replace("</body>", "\n".join(scripts) + "\n</body>").encode()
     entry = target.with_name(target.name + "-" + hashlib.sha256(payload).hexdigest()[:12] + ".html")
     if entry.is_symlink() or (entry.exists() and entry.read_bytes() != payload):
@@ -207,7 +206,7 @@ def main():
     args = parser.parse_args()
     if args.action == "list":
         for name, (case, owner, suffix) in routes.items():
-            print(name, owner["repo"], case["folder"] + "/" + case["entry"], case["site"] + suffix, sep="\t")
+            print(name, owner["repo"], case["folder"] + "/" + case["entry"], case["pack_entry"] + suffix, sep="\t")
         return
     if not args.view:
         parser.error("Select a view from list")

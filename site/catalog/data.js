@@ -2,8 +2,7 @@ const library = {
   "owners": {
     "optimization": {
       "repo": "qinbatista/qin-optimization-skill",
-      "ref": "main",
-      "site": "https://qinbatista.github.io/qin-optimization-skill/"
+      "ref": "main"
     },
     "unity": {
       "repo": "qinbatista/qin-unity-skills",
@@ -16,12 +15,47 @@ const library = {
     },
     "lantern": {
       "repo": "qinbatista/Unity2DLightingLab",
-      "ref": "955aff9044715370e562ddc6741740f018df4301",
-      "site": "https://qinbatista.github.io/Unity2DLightingLab/"
+      "ref": "1f2ae4ec97af38201066b1259f430bcbb19868b8"
     },
-    "qin-unity-skills@master": {
+    "library": {
       "repo": "qinbatista/qin-unity-skills",
       "ref": "master"
+    },
+    "texture": {
+      "repo": "qinbatista/UnityTextureSizeLab",
+      "ref": "a6ee4ed30b58f838b5ab1623659da61ca9989e72"
+    },
+    "slice": {
+      "repo": "qinbatista/UnityNineSliceLab",
+      "ref": "9b693be81cb4fb41950f78aadfabf2dc3ed34fca"
+    },
+    "ripple": {
+      "repo": "qinbatista/UnityRippleShaderLab",
+      "ref": "93b9f02ba1e5a848fd2aacb326b1c65fddafa3ec"
+    },
+    "atlas": {
+      "repo": "qinbatista/UnityAnimationAtlasLab",
+      "ref": "25bc1c5f002d6a7d4c854ab929edb0cb346a5a01"
+    },
+    "gradient": {
+      "repo": "qinbatista/UnityGradientLab",
+      "ref": "e9448dc0aaf54327c64a919a4abeabac59c0d8ea"
+    },
+    "caps": {
+      "repo": "qinbatista/UnitySingleAxisSliceLab",
+      "ref": "e409987416f224289132f5e8d4cf51450e8f5e53"
+    },
+    "draws": {
+      "repo": "qinbatista/UnityDrawCallLab",
+      "ref": "b6d237a69be58d39d93c0e77a24b144f4cd1aa87"
+    },
+    "canvas": {
+      "repo": "qinbatista/UnityCanvasBatchingLab",
+      "ref": "804741312a5de6e8932312cbc71872bb31dd2a18"
+    },
+    "sprites": {
+      "repo": "qinbatista/UnitySpriteAtlasLab",
+      "ref": "192e99fd4215a8841f03e8ef27961c4112bf02a1"
     },
     "UnityLightingSystem@master": {
       "repo": "qinbatista/UnityLightingSystem",
@@ -48,7 +82,6 @@ const library = {
         "LightingBench/Runtime",
         "LightingBench/Editor"
       ],
-      "site": "https://qinbatista.github.io/qin-optimization-skill/examples/car-lighting/",
       "views": {
         "car": "#case=showroom",
         "native": "#case=native",
@@ -62,7 +95,8 @@ const library = {
         "#case=grade",
         "#case=each"
       ],
-      "renderer": "examples/car-lighting/index.html"
+      "renderer": "examples/car-lighting/index.html",
+      "pack_entry": "unity-performance-skill/assets/CaseLibrary/projects/car/index.html"
     },
     {
       "id": "lighting-2d",
@@ -76,7 +110,6 @@ const library = {
         "docs/art",
         "docs/maps"
       ],
-      "site": "https://qinbatista.github.io/Unity2DLightingLab/",
       "views": {
         "lighting-2d": "?case=all",
         "material": "?case=material",
@@ -85,21 +118,16 @@ const library = {
         "hdr": "?case=hdr"
       },
       "cover": "site/catalog/tea-house.webp",
-      "sha256": "172d9a85de7e653fab639c6cacb915f58e0acb8bc1bec7904e94bb9d89eb34ba",
+      "sha256": "063d9b606d094692e155aa8e987e3c2c735b313cb51ab3c59c537cbc56a714ad",
       "links": [
         "?case=normal",
         "?case=mask",
         "?case=hdr"
-      ]
+      ],
+      "pack_entry": "unity-shader-skill/assets/LightingLab/preview/index.html"
     }
   ],
   "pages": [
-    [
-      "optimization",
-      "index.html",
-      "",
-      "site/"
-    ],
     [
       "unity",
       "unity-ui-skill/references/adaptation-guide.md",
@@ -123,17 +151,11 @@ const library = {
       "docs/ui-guide/videos.html",
       "videos/",
       "docs/ui-guide/videos.py"
-    ],
-    [
-      "optimization",
-      "references/index.html",
-      "references/",
-      "scripts/reference_index.py"
     ]
   ],
   "paths": [
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-code-skill/scripts/companion_update.py",
       "optimization",
       "AGENTS.md"
@@ -151,61 +173,61 @@ const library = {
       "examples/car-lighting/README.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-code-skill/references/unity-cli.md",
       "optimization",
       "unity-game-assets-list-skill/GUIDE.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-tech-explain-skill/SKILL.md",
       "optimization",
       "unity-game-assets-list-skill/GUIDE.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-code-skill/references/contributing.md",
       "optimization",
       "unity-game-assets-list-skill/GUIDE.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-code-skill/references/unity-cli.md",
       "optimization",
       "unity-game-assets-list-skill/references/asset-audit.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-code-skill/references/unity-cli.md",
       "optimization",
       "unity-game-assets-list-skill/references/build-and-review.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-code-skill/references/unity-cli.md",
       "optimization",
       "unity-game-assets-list-skill/references/player-build-inputs.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-code-skill/references/unity-cli.md",
       "optimization",
       "unity-performance-skill/GUIDE.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-tech-explain-skill/SKILL.md",
       "optimization",
       "unity-performance-skill/GUIDE.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-code-skill/references/contributing.md",
       "optimization",
       "unity-performance-skill/GUIDE.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-assets-skill/SKILL.md",
       "optimization",
       "unity-performance-skill/GUIDE.md"
@@ -217,67 +239,67 @@ const library = {
       "unity-performance-skill/GUIDE.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-ugui-skill/SKILL.md",
       "optimization",
       "unity-performance-skill/GUIDE.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-code-skill/references/so-data-controller.md",
       "optimization",
       "unity-performance-skill/GUIDE.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-assets-skill/references/texture-intake.md",
       "optimization",
       "unity-performance-skill/references/draw-calls.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-testing-skill/references/runtime-and-artifact-evidence.md",
       "optimization",
       "unity-performance-skill/references/measure-and-verify.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-assets-skill/SKILL.md",
       "optimization",
       "unity-performance-skill/references/mobile-content-review.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-assets-skill/references/texture-intake.md",
       "optimization",
       "unity-performance-skill/references/mobile-content-review.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-code-skill/references/scriptableobject-data-contracts.md",
       "optimization",
       "unity-performance-skill/references/mobile-content-review.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-assets-skill/references/texture-intake.md",
       "optimization",
       "unity-performance-skill/references/performance-cases.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-ui-skill/references/artwork-intake.md",
       "optimization",
       "unity-performance-skill/references/performance-cases.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-effects-skill/references/particle-graph-replay.md",
       "optimization",
       "unity-performance-skill/references/performance-cases.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-effects-skill/references/fluid-mixer.md",
       "optimization",
       "unity-performance-skill/references/performance-cases.md"
@@ -289,37 +311,37 @@ const library = {
       "unity-performance-skill/references/performance-cases.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-code-skill/references/contributing.md",
       "optimization",
       "unity-performance-skill/references/performance-cases.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-code-skill/references/unity-lifecycle-and-serialization.md",
       "optimization",
       "unity-performance-skill/references/runtime-code.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-code-skill/references/allocation-and-ownership-patterns.md",
       "optimization",
       "unity-performance-skill/references/runtime-code.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-code-skill/references/runtime-resources-and-gc.md",
       "optimization",
       "unity-performance-skill/references/runtime-code.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-code-skill/references/unity-game-code-structure-design.md",
       "optimization",
       "unity-performance-skill/references/simulation-and-effects.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-effects-skill/references/rendering-and-verification.md",
       "optimization",
       "unity-performance-skill/references/simulation-and-effects.md"
@@ -331,121 +353,121 @@ const library = {
       "unity-performance-skill/references/web-player.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-code-skill/references/unity-cli.md",
       "optimization",
       "unity-procedural-art-skill/GUIDE.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-shader-skill/SKILL.md",
       "optimization",
       "unity-procedural-art-skill/GUIDE.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-vfx-skill/SKILL.md",
       "optimization",
       "unity-procedural-art-skill/GUIDE.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-effects-skill/SKILL.md",
       "optimization",
       "unity-procedural-art-skill/GUIDE.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-ugui-skill/SKILL.md",
       "optimization",
       "unity-procedural-art-skill/GUIDE.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-tech-explain-skill/SKILL.md",
       "optimization",
       "unity-procedural-art-skill/GUIDE.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-code-skill/references/contributing.md",
       "optimization",
       "unity-procedural-art-skill/GUIDE.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-vfx-skill/SKILL.md",
       "optimization",
       "unity-procedural-art-skill/references/frame-animation.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-shader-skill/SKILL.md",
       "optimization",
       "unity-procedural-art-skill/references/frame-animation.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-effects-skill/references/rendering-and-verification.md",
       "optimization",
       "unity-procedural-art-skill/references/frame-animation.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-effects-skill/references/particle-graph-replay.md",
       "optimization",
       "unity-procedural-art-skill/references/frame-animation.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-code-skill/references/unity-cli.md",
       "optimization",
       "unity-procedural-art-skill/references/image-review.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-effects-skill/references/effect-cases.md",
       "optimization",
       "unity-procedural-art-skill/references/procedural-art.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-effects-skill/references/flow-sky-2d.md",
       "optimization",
       "unity-procedural-art-skill/references/procedural-art.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-effects-skill/references/rendering-and-verification.md",
       "optimization",
       "unity-procedural-art-skill/references/procedural-art.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-code-skill/references/unity-cli.md",
       "optimization",
       "unity-ui-art-optimization-skill/GUIDE.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-ugui-skill/SKILL.md",
       "optimization",
       "unity-ui-art-optimization-skill/GUIDE.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-tech-explain-skill/SKILL.md",
       "optimization",
       "unity-ui-art-optimization-skill/GUIDE.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-code-skill/references/contributing.md",
       "optimization",
       "unity-ui-art-optimization-skill/GUIDE.md"
     ],
     [
-      "qin-unity-skills@master",
+      "library",
       "unity-assets-skill/SKILL.md",
       "optimization",
       "unity-ui-art-optimization-skill/GUIDE.md"
@@ -503,18 +525,6 @@ const library = {
       "site/lighting/",
       "optimization",
       "scripts/case_library.py"
-    ],
-    [
-      "optimization",
-      "site/shell.css",
-      "lantern",
-      "docs/shell.css"
-    ],
-    [
-      "optimization",
-      "site/shell.js",
-      "lantern",
-      "docs/shell.js"
     ],
     [
       "unity",
@@ -595,6 +605,150 @@ const library = {
       "references/index.html"
     ],
     [
+      "texture",
+      "index.html",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/texture/index.html"
+    ],
+    [
+      "texture",
+      "source/",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/texture/source/"
+    ],
+    [
+      "slice",
+      "index.html",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/slice/index.html"
+    ],
+    [
+      "slice",
+      "source/",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/slice/source/"
+    ],
+    [
+      "ripple",
+      "index.html",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/ripple/index.html"
+    ],
+    [
+      "ripple",
+      "source/",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/ripple/source/"
+    ],
+    [
+      "atlas",
+      "index.html",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/atlas/index.html"
+    ],
+    [
+      "atlas",
+      "source/",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/atlas/source/"
+    ],
+    [
+      "gradient",
+      "index.html",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/gradient/index.html"
+    ],
+    [
+      "gradient",
+      "source/",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/gradient/source/"
+    ],
+    [
+      "caps",
+      "index.html",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/caps/index.html"
+    ],
+    [
+      "caps",
+      "source/",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/caps/source/"
+    ],
+    [
+      "draws",
+      "index.html",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/draws/index.html"
+    ],
+    [
+      "draws",
+      "source/",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/draws/source/"
+    ],
+    [
+      "canvas",
+      "index.html",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/canvas/index.html"
+    ],
+    [
+      "canvas",
+      "source/",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/canvas/source/"
+    ],
+    [
+      "sprites",
+      "index.html",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/sprites/index.html"
+    ],
+    [
+      "sprites",
+      "source/",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/sprites/source/"
+    ],
+    [
+      "car",
+      "LightingBench/Results/media/",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/car/media/"
+    ],
+    [
+      "lantern",
+      "docs/",
+      "library",
+      "unity-shader-skill/assets/LightingLab/preview/"
+    ],
+    [
+      "optimization",
+      "examples/performance-cases/",
+      "library",
+      "docs/local-cases/build.py"
+    ],
+    [
+      "optimization",
+      "examples/webgl-floor/",
+      "library",
+      "docs/local-cases/build.py"
+    ],
+    [
+      "optimization",
+      "examples/webgl-delivery/",
+      "library",
+      "docs/local-cases/build.py"
+    ],
+    [
+      "library",
+      "docs/local-cases/build.py",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/"
+    ],
+    [
       "optimization",
       "examples/car-lighting/native.jpg",
       "optimization",
@@ -629,6 +783,12 @@ const library = {
       "LightingBench/Editor/",
       "optimization",
       "references/index.html"
+    ],
+    [
+      "car",
+      "LightingBench/Results/index.html",
+      "library",
+      "unity-performance-skill/assets/CaseLibrary/projects/car/index.html"
     ],
     [
       "optimization",
@@ -673,16 +833,10 @@ const library = {
       "references/index.html"
     ],
     [
-      "optimization",
-      "index.html",
-      "optimization",
-      "site/"
-    ],
-    [
-      "optimization",
-      "site/",
-      null,
-      "https://qinbatista.github.io/qin-optimization-skill/"
+      "lantern",
+      "docs/index.html",
+      "library",
+      "unity-shader-skill/assets/LightingLab/preview/index.html"
     ],
     [
       "unity",
@@ -731,18 +885,6 @@ const library = {
       "docs/ui-guide/videos.py",
       null,
       "https://qinbatista.github.io/qin-unity-skills/videos/"
-    ],
-    [
-      "optimization",
-      "references/index.html",
-      "optimization",
-      "scripts/reference_index.py"
-    ],
-    [
-      "optimization",
-      "scripts/reference_index.py",
-      null,
-      "https://qinbatista.github.io/qin-optimization-skill/references/"
     ],
     [
       "optimization",
@@ -1456,7 +1598,36 @@ const library = {
       "title": "Unity2DLightingLab",
       "used": [
         "references/README.md",
+        "references/projects.json",
         "site/shell.js"
+      ]
+    },
+    {
+      "url": "https://github.com/qinbatista/UnityAnimationAtlasLab",
+      "title": "qinbatista/UnityAnimationAtlasLab",
+      "used": [
+        "references/projects.json"
+      ]
+    },
+    {
+      "url": "https://github.com/qinbatista/UnityCanvasBatchingLab",
+      "title": "qinbatista/UnityCanvasBatchingLab",
+      "used": [
+        "references/projects.json"
+      ]
+    },
+    {
+      "url": "https://github.com/qinbatista/UnityDrawCallLab",
+      "title": "qinbatista/UnityDrawCallLab",
+      "used": [
+        "references/projects.json"
+      ]
+    },
+    {
+      "url": "https://github.com/qinbatista/UnityGradientLab",
+      "title": "qinbatista/UnityGradientLab",
+      "used": [
+        "references/projects.json"
       ]
     },
     {
@@ -1464,6 +1635,7 @@ const library = {
       "title": "UnityLightingSystem",
       "used": [
         "references/README.md",
+        "references/projects.json",
         "site/shell.js"
       ]
     },
@@ -1517,6 +1689,41 @@ const library = {
       ]
     },
     {
+      "url": "https://github.com/qinbatista/UnityNineSliceLab",
+      "title": "qinbatista/UnityNineSliceLab",
+      "used": [
+        "references/projects.json"
+      ]
+    },
+    {
+      "url": "https://github.com/qinbatista/UnityRippleShaderLab",
+      "title": "qinbatista/UnityRippleShaderLab",
+      "used": [
+        "references/projects.json"
+      ]
+    },
+    {
+      "url": "https://github.com/qinbatista/UnitySingleAxisSliceLab",
+      "title": "qinbatista/UnitySingleAxisSliceLab",
+      "used": [
+        "references/projects.json"
+      ]
+    },
+    {
+      "url": "https://github.com/qinbatista/UnitySpriteAtlasLab",
+      "title": "qinbatista/UnitySpriteAtlasLab",
+      "used": [
+        "references/projects.json"
+      ]
+    },
+    {
+      "url": "https://github.com/qinbatista/UnityTextureSizeLab",
+      "title": "qinbatista/UnityTextureSizeLab",
+      "used": [
+        "references/projects.json"
+      ]
+    },
+    {
       "url": "https://github.com/qinbatista/qin-game-enhancement-skill/blob/main/references/portable-vfx.md",
       "title": "the gameplay contract",
       "used": [
@@ -1527,6 +1734,7 @@ const library = {
       "url": "https://github.com/qinbatista/qin-optimization-skill",
       "title": "qinbatista/qin-optimization-skill",
       "used": [
+        "references/projects.json",
         "site/shell.js"
       ]
     },
@@ -1654,7 +1862,8 @@ const library = {
       "url": "https://github.com/qinbatista/qin-unity-skills",
       "title": "Qin Unity",
       "used": [
-        "README.md"
+        "README.md",
+        "references/projects.json"
       ]
     },
     {
@@ -1896,134 +2105,6 @@ const library = {
       "used": [
         "unity-procedural-art-skill/GUIDE.md",
         "unity-procedural-art-skill/references/frame-animation.md"
-      ]
-    },
-    {
-      "url": "https://qinbatista.github.io/Unity2DLightingLab/",
-      "title": "2D lighting lab",
-      "used": [
-        "README.md",
-        "references/projects.json"
-      ]
-    },
-    {
-      "url": "https://qinbatista.github.io/Unity2DLightingLab/?case=all",
-      "title": "Common 2D Shader · all",
-      "used": [
-        "references/projects.json"
-      ]
-    },
-    {
-      "url": "https://qinbatista.github.io/Unity2DLightingLab/?case=hdr",
-      "title": "HDR",
-      "used": [
-        "SKILL.md",
-        "references/README.md",
-        "references/projects.json"
-      ]
-    },
-    {
-      "url": "https://qinbatista.github.io/Unity2DLightingLab/?case=mask",
-      "title": "Mask",
-      "used": [
-        "SKILL.md",
-        "references/README.md",
-        "references/projects.json"
-      ]
-    },
-    {
-      "url": "https://qinbatista.github.io/Unity2DLightingLab/?case=material",
-      "title": "Common 2D Shader · material",
-      "used": [
-        "references/projects.json"
-      ]
-    },
-    {
-      "url": "https://qinbatista.github.io/Unity2DLightingLab/?case=normal",
-      "title": "Normal",
-      "used": [
-        "SKILL.md",
-        "references/README.md",
-        "references/projects.json"
-      ]
-    },
-    {
-      "url": "https://qinbatista.github.io/qin-optimization-skill/",
-      "title": "Interactive comparisons",
-      "used": [
-        "README.md",
-        "SKILL.md",
-        "unity-performance-skill/GUIDE.md",
-        "references/projects.json"
-      ]
-    },
-    {
-      "url": "https://qinbatista.github.io/qin-optimization-skill/examples/car-lighting/",
-      "title": "Open the UnityCar lighting lab",
-      "used": [
-        "README.md",
-        "SKILL.md",
-        "examples/car-lighting/README.md",
-        "references/projects.json"
-      ]
-    },
-    {
-      "url": "https://qinbatista.github.io/qin-optimization-skill/examples/car-lighting/#case=each",
-      "title": "UnityCar · each",
-      "used": [
-        "references/projects.json"
-      ]
-    },
-    {
-      "url": "https://qinbatista.github.io/qin-optimization-skill/examples/car-lighting/#case=grade",
-      "title": "equal-scale lighting",
-      "used": [
-        "SKILL.md",
-        "examples/car-lighting/README.md",
-        "references/projects.json"
-      ]
-    },
-    {
-      "url": "https://qinbatista.github.io/qin-optimization-skill/examples/car-lighting/#case=native",
-      "title": "scale alone",
-      "used": [
-        "examples/car-lighting/README.md",
-        "references/projects.json"
-      ]
-    },
-    {
-      "url": "https://qinbatista.github.io/qin-optimization-skill/examples/car-lighting/#case=showroom",
-      "title": "UnityCar · showroom",
-      "used": [
-        "references/projects.json"
-      ]
-    },
-    {
-      "url": "https://qinbatista.github.io/qin-optimization-skill/references/",
-      "title": "Open the case library",
-      "used": [
-        "README.md",
-        "SKILL.md",
-        "references/README.md",
-        "references/projects.json"
-      ]
-    },
-    {
-      "url": "https://qinbatista.github.io/qin-optimization-skill/references/#paths",
-      "title": "Project directories",
-      "used": [
-        "README.md",
-        "SKILL.md",
-        "references/README.md"
-      ]
-    },
-    {
-      "url": "https://qinbatista.github.io/qin-optimization-skill/references/#sites",
-      "title": "Reference websites",
-      "used": [
-        "README.md",
-        "SKILL.md",
-        "references/README.md"
       ]
     },
     {

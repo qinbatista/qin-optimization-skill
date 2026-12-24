@@ -1,17 +1,19 @@
-# Public case library
+# Local case library
 
-[Browse cases](https://qinbatista.github.io/qin-optimization-skill/references/) · [Find a website and its citations](https://qinbatista.github.io/qin-optimization-skill/references/#sites) · [Trace a directory to its consumer](https://qinbatista.github.io/qin-optimization-skill/references/#paths)
+Open **unity-performance-skill/assets/CaseLibrary/index.html** in the installed Qin Unity pack. The numbered index includes independent comparisons, runtime exercises and delivery rules. Stored progress is browser-local. Keep GitHub Pages disabled for these cases.
 
 [projects.json](projects.json) records repository owners, stable revisions, preview directories, entry files, URL variants and source relationships. Each source path is relative to its own repository. A trailing slash denotes a directory. Search both the source and the receiving path in the directory view.
 
 | Independent project | Preview and source | Used by |
 | --- | --- | --- |
 | [UnityLightingSystem](https://github.com/qinbatista/UnityLightingSystem) | `LightingBench/Results/` holds the report, archive and camera pairs. See `LightingBench/Runtime/` and `LightingBench/Editor/` for implementation. | [Car lesson](../examples/car-lighting/index.html) and [measurement export](../unity-performance-skill/scripts/lighting_site.py) |
-| [Unity2DLightingLab](https://github.com/qinbatista/Unity2DLightingLab) | `docs/index.html` uses `docs/art/` and `docs/maps/`. `CommonShader/` supplies the downloadable shader source. | [Normal](https://qinbatista.github.io/Unity2DLightingLab/?case=normal), [Mask](https://qinbatista.github.io/Unity2DLightingLab/?case=mask) and [HDR](https://qinbatista.github.io/Unity2DLightingLab/?case=hdr) share one standalone viewer. |
+| [Unity2DLightingLab](https://github.com/qinbatista/Unity2DLightingLab) | **docs/index.html** uses its own art and maps. **CommonShader/** owns the source. | The installed Unity Shader preview supplies Normal, Mask and HDR for case 02. |
 
 Qin Unity retains the original offline assets in `unity-shader-skill/assets/LightingLab/` and `unity-shader-skill/assets/CommonShader/`. Its UI pages have separate builders under `docs/ui-guide/`. The ten comparisons in [cases.js](../site/cases.js) keep their evidence in this repository. A reference or a source directory alone does not imply a downloadable demo.
 
 ## Preview a case
+
+Use this source workflow only to retrieve original measurements or compare standalone revisions. The installed case library already contains the offline viewers.
 
 Run from this Skill root with Python 3.11+ and Git with sparse checkout. Use the receiving project's Workflow allocator for a fresh ignored run outside the Skill. Set `RUN` to its absolute path and bind temporary directories to it. On Windows use the equivalent PowerShell variable.
 
@@ -29,7 +31,7 @@ The [preview helper](../scripts/case_library.py) checks a full commit and folder
 
 ## Register another independent case
 
-1. Publish an authorized, standalone public repository with its README, a self-contained preview folder, a cover and a stable Pages entry. Keep the preview usable after download. Reuse [the theme](../site/shell.css) and [navigation](../site/shell.js) across pages. Keep the image and controls visible and explanation panels closed initially.
+1. Keep each authorized case in an independent source repository. Provide a self-contained local entry with its captures and code. Use the existing theme. Leave explanatory text collapsed. Register the project with Qin Unity and include its regular files in the group and native package.
 2. Review the public tree. Record the owner, full commit, folder, entry, guide and code directories in [projects.json](projects.json). For a clean checkout at that revision, run `python3 -B -c "from scripts.case_library import snapshot; import sys, pathlib; print(snapshot(pathlib.Path(sys.argv[1]).resolve())[0])" /path/to/preview`. Pin the resulting SHA-256. Assign unique view names including the case ID. Use a blank suffix for a plain entry or a query or fragment for a specific view. Reserve `renderer` for the local car adapter.
 3. Add source and consumer pairs to `mappings`. Register hosted guides in `pages` and example directories in `examples`. Keep public citations as HTTPS Markdown links in the owning documentation. Give each featured case a short label in [the catalog](../site/catalog/app.js).
-4. Run `python3 -B scripts/reference_index.py` and then `python3 -B scripts/reference_index.py --check`. Commit the [generated data](../site/catalog/data.js) with the registry. Check actual repository paths, open each online mode and fetch the case into a new run. Verify local interactions, media and downloads at phone and desktop widths.
+4. Run `python3 -B scripts/reference_index.py` and then `python3 -B scripts/reference_index.py --check`. Commit the [generated data](../site/catalog/data.js) with the registry. Check actual repository paths, exercise each installed mode and fetch the case into a new run. Verify local interactions, media and downloads at phone and desktop widths.

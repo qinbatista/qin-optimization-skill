@@ -17,13 +17,13 @@ For the smallest content-preserving WebGL player, use [the lossless delivery che
 
 ## Choose an operation
 
-For public demos, start in the [case library](https://qinbatista.github.io/qin-optimization-skill/references/). Find [reference websites](https://qinbatista.github.io/qin-optimization-skill/references/#sites) by citation or [project directories](https://qinbatista.github.io/qin-optimization-skill/references/#paths) by source and consumer. Use `python3 -B scripts/reference_index.py --query TERM` for a local lookup. Follow [the registry guide](references/README.md) for new projects.
+For an optimization or deployment demo, open the installed Qin Unity library at **unity-performance-skill/assets/CaseLibrary/index.html**. Use the local numbered picker, Previous, Next or Resume. No download, server, game or external service is required to view a packaged case. For source lookups use the [directory map](references/index.html#paths), [references](references/index.html#sites) or **python3 -B scripts/reference_index.py --query TERM**.
 
-For a local demonstration, run `python3 -B scripts/case_library.py list` and `info VIEW`. Choose the requested view, then run `python3 -B scripts/case_library.py serve VIEW --run RUN` in a receiving project's fresh Workflow workspace. Use `fetch` for a file URL. Show the returned page when requested, check its media, then stop the server and release the run after viewing. Leave the user's checkout untouched.
+From the installed pack root, run **python3 -B unity-code-skill/scripts/optimization_link.py site** with a number or case ID. Use **site --list** to list them. Download an upstream original only on request using the [registry guide](references/README.md). Keep case repositories independent and Pages disabled.
 
-For 2D lighting, open [Normal](https://qinbatista.github.io/Unity2DLightingLab/?case=normal), [Mask](https://qinbatista.github.io/Unity2DLightingLab/?case=mask) or [HDR](https://qinbatista.github.io/Unity2DLightingLab/?case=hdr). Isolate one layer, adjust its control and expand the calculation to connect the input map to the visible change. Distinguish captured settings from a live shader run.
+For 2D lighting open case 02 and select Normal, Mask or HDR. Isolate a layer, adjust the light and expand the calculation. The controls select recorded Unity results.
 
-For a lighting demo, the UnityCar showroom, or a question about what each lighting calculation uses, open the [3D lighting lab](https://qinbatista.github.io/qin-optimization-skill/examples/car-lighting/). The [local page](examples/car-lighting/index.html) also works with the pinned public recordings. Start with the split view, then use [equal-scale lighting](https://qinbatista.github.io/qin-optimization-skill/examples/car-lighting/#case=grade) to separate styling from supersampling. Select a metric to see the inputs, calculation and measurement limits. Keep new game measurements with the receiving project.
+For a lighting demo, start in case 01. Open the [3D lighting lab](examples/car-lighting/index.html) from a grouped installation and compare [equal-scale lighting](examples/car-lighting/index.html#case=grade). Expand one calculation to inspect its inputs and measurement limits.
 
 Whenever a task adds, edits or packages 2D/UI images, automatically [optimize sprite atlases](unity-performance-skill/references/draw-calls.md#optimize-sprite-atlases). Check inputs on a plain WebGL build. Skip code-only work. Keep read-only work advisory.
 
@@ -37,7 +37,7 @@ For art optimization and follow-ups, [review all sheets, then every image](unity
 
 | Request | Start here |
 | --- | --- |
-| Optimization website, 优化网站, 看优化案例, 优化前后对比 | Open [the public comparison](https://qinbatista.github.io/qin-optimization-skill/) or the local [index.html](index.html). The site uses public examples only. |
+| Optimization website, 优化网站, 看优化案例, 优化前后对比 | Open the installed Qin Unity offline library or the [local comparisons](index.html). Keep private game data separate. |
 | This game's images, specific assets, peak sizes, duplicates, scene IDs, player packages or a private asset website | [Game Assets List](unity-game-assets-list-skill/GUIDE.md#choose-an-operation). For the interactive game site use [review mode](unity-game-assets-list-skill/GUIDE.md#open-asset-review-mode). |
 | Optimize the whole game's art, including small images | [Per-image decisions](unity-procedural-art-skill/references/image-review.md#work-through-the-whole-game). Trace each draw and review every numbered sheet before changing anything. |
 | One-axis gradients, alpha fades, hover or pressed tabs, 单线渐变, 一根线, 渐变图, Repeat 拉伸 | [Test a single column or row](unity-ui-art-optimization-skill/references/reuse.md#reduce-a-gradient-to-one-line) on the current control, including dithered inputs. |
@@ -46,4 +46,4 @@ For art optimization and follow-ups, [review all sheets, then every image](unity
 | Moving light, shaders, procedural replacements, Spine, flipbooks and native comparisons | [Procedural art](unity-procedural-art-skill/GUIDE.md#choose-an-operation). |
 | CPU, allocations, memory, loading, physics, rendering, mobile pacing, asset delivery, Data Saver and WebGL | [Performance](unity-performance-skill/GUIDE.md#choose-an-operation) and [casebook](unity-performance-skill/references/performance-cases.md). |
 
-Keep pure technical questions and explicit analysis-only requests read-only. Keep each game's outputs under its own ignored `Cache/temp-*/review/` or declared owner. Never upload a game, report, receipt, capture or path to the public comparison site. Compare the same workload on the same target. For visual changes use real Unity captures, state and motion checks as well as the intended cost. Finish with the [runtime review](unity-performance-skill/GUIDE.md#review-every-unity-task).
+Keep pure technical questions and explicit analysis-only requests read-only. Keep each game's outputs under its own ignored `Cache/temp-*/review/` or declared owner. Never add a private game, report, receipt, capture or path to the example library. Compare the same workload on the same target. For visual changes use real Unity captures, state and motion checks as well as the intended cost. Finish with the [runtime review](unity-performance-skill/GUIDE.md#review-every-unity-task).

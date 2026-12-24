@@ -9,16 +9,6 @@ for (const [id,path,route] of pages) {
   const title = id === 'unity' ? pageTitles[route] : route === 'references/' ? '案例库' : '优化对比';
   if (title) labels.set(owners[id].site + route, title);
 }
-for (const demo of demos) {
-  const title = uiTitles[demo.id] || demo.title;
-  labels.set(demo.site, title);
-  for (const suffix of Object.values(demo.views).filter(Boolean)) {
-    const id = suffix.split('=').pop();
-    labels.set(demo.site + suffix, title.split(' · ')[0] + ' · ' + (shortcuts[id] || id));
-  }
-}
-labels.set(owners.optimization.site+'references/#sites','引用网站');
-labels.set(owners.optimization.site+'references/#paths','项目目录');
 const root = id => 'https://github.com/' + owners[id].repo;
 const local = path => path.startsWith('https://') ? path : '../' + path;
 const src = (id,path) => root(id) + (path.endsWith('/') ? '/tree/' : '/blob/') + owners[id].ref + '/' + path.replace(/\/$/,'');
@@ -75,7 +65,7 @@ function showDemos() {
     if (!matches(title,demo.title,demo.folder,owners[demo.owner].repo,...Object.keys(demo.views),
         ...demo.links.map(s=>shortcuts[s.split('=').pop()]))) continue;
     const tile = make('article');
-    const href = demo.renderer ? local(demo.renderer) : demo.site;
+    const href = demo.renderer ? local(demo.renderer) : '../../../'+demo.pack_entry;
     const picture = openLink('',href);
     picture.className='poster';
     const img=make('img');

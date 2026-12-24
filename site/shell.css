@@ -1,4 +1,4 @@
-/* Shared by the public catalog, comparisons, and both standalone lighting labs. */
+/* Shared by the local catalog, comparisons, and both standalone lighting labs. */
 :root {
   color-scheme:dark;
   --ink:#e9eef7; --sub:#b2bfd2; --quiet:#a5b4c9; --bg:#07090f;

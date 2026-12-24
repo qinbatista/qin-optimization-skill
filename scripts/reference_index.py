@@ -67,10 +67,10 @@ def compile_index():
         bind(item["owner"], item["guide"], "references/index.html")
         for name in item["code"]:
             bind(item["owner"], name + "/", "references/index.html")
-        add(item["site"], item["title"], "references/projects.json")
-        for suffix in item["views"].values():
-            if suffix:
-                add(item["site"] + suffix, item["title"] + " · " + suffix.split("=")[-1], "references/projects.json")
+        bind(item["owner"], entry, item["pack_entry"], "library")
+    for key, project in projects["owners"].items():
+        if any(src == key and dest == "library" for src, _, dest, _ in projects["mappings"]):
+            add("https://github.com/" + project["repo"], project["repo"], "references/projects.json")
     for owner, src, route, builder in projects["pages"]:
         url = projects["owners"][owner]["site"] + route
         bind(owner, src, builder, owner)

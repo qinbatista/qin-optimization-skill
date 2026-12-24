@@ -149,7 +149,9 @@ console.log(JSON.stringify(recordings));
                                    ("hdr", "Unity2DLightingLab", "?case=hdr")):
             demo, owner, view = routes[name]
             self.assertEqual((owner["repo"], view), ("qinbatista/" + repo, suffix))
-            self.assertIn(demo["site"] + view, {item["url"] for item in data["references"]})
+            self.assertNotIn("site", demo)
+            self.assertTrue(demo["pack_entry"].endswith("/index.html"))
+            self.assertTrue(any(row[2:] == ["library", demo["pack_entry"]] for row in data["paths"]))
         for owner, source, receiver, consumer in data["paths"]:
             self.assertIn(owner, data["owners"])
             if receiver is not None:

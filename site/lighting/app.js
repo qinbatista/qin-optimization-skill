@@ -157,10 +157,8 @@ function renderChapter(id) {
     for (const target of ids) {
       const item = lessonFor(target);
       const link = linkTo(target);
-      const image = new Image();
-      image.loading = 'lazy';
+      const image = poster(item.candidate);
       image.alt = '';
-      image.src = photo(item.candidate);
       image.onerror = () => { image.hidden = true; };
       const label = tag('span',item.title);
       link.append(image,tag('b',two(item.index+1)),label);

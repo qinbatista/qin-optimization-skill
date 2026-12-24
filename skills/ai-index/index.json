@@ -1297,7 +1297,7 @@
             "library-preview",
             "library-proof"
           ],
-          "result": "The selected repository and revision supply the requested view and local media.",
+          "result": "Qin Unity opens the installed view offline. A source replay verifies the requested original independently.",
           "verify": "Run test_site and the registry check. Fetch the car and 2D demos and check actual controls in each."
         },
         {
@@ -1322,7 +1322,7 @@
         },
         {
           "id": "show-lighting",
-          "action": "Open the car lighting lab from the public viewer and inspect a calculation.",
+          "action": "Open the car lighting lab from the local library and inspect a calculation.",
           "steps": [
             "lighting-case",
             "show-case",
@@ -1460,7 +1460,7 @@
             "lighting-menu"
           ],
           "result": "Both guides link the lighting lab, equal-scale comparison and measurement checks.",
-          "verify": "Run test_site and follow the public and local links into the lab."
+          "verify": "Run test_site and follow the installed links into the lab."
         },
         {
           "id": "automatic-sprite-atlases",

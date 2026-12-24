@@ -1,12 +1,12 @@
 # Qin Optimization for Unity
 
-[Version 1.12.0](VERSION)
+[Version 1.13.0](VERSION)
 
-[Open the case library](https://qinbatista.github.io/qin-optimization-skill/references/) · [Reference websites](https://qinbatista.github.io/qin-optimization-skill/references/#sites) · [Project directories](https://qinbatista.github.io/qin-optimization-skill/references/#paths)
+Start with the installed Qin Unity pack. Open **unity-performance-skill/assets/CaseLibrary/index.html** locally, or run **python3 -B unity-code-skill/scripts/optimization_link.py site** from the pack root. Use the numbered picker, Previous, Next and Resume. These demos have no hosted site.
 
-Try the [2D lighting lab](https://qinbatista.github.io/Unity2DLightingLab/) to move the light across the tea house, flash a masked edge or adjust the HDR glow. Follow [the project map](references/README.md) to fetch either lighting demo for offline inspection or register a new public repository.
+[Project map](references/README.md) · [Local reference index](references/index.html#sites) · [Project directories](references/index.html#paths)
 
-[Open the UnityCar lighting lab](https://qinbatista.github.io/qin-optimization-skill/examples/car-lighting/) to compare 46 captured presets. Scrub the same camera pose, check the inputs and reasoning for each pair and open the calculations behind the measured costs. The [local entry](examples/car-lighting/index.html) uses the same public clips over the network.
+The car viewer reads locally packaged previews. The original 1280×720 run supplies the measured values. For a separate source checkout, [fetch the complete recording directory](references/README.md#preview-a-case).
 
 [Automatic sprite atlas trials](unity-performance-skill/references/draw-calls.md#optimize-sprite-atlases) cover even a single icon or a plain player build. Replay the [WebGL badge board](examples/draw-calls/sprites/README.md) with its generated inputs.
 
@@ -20,7 +20,7 @@ The private Unity asset library has two tabs on one page. Both tabs use only the
 
 Git installations [check for updates](scripts/companion_update.py) on first Skill use each local day. Qin Unity and direct Skill use share one check. A new commit on the official `main` advances a clean checkout by fast-forward only. Unchanged or offline installations keep working locally. Set `QIN_SKILLS_OFFLINE=1` to skip checks.
 
-[Interactive comparisons](https://qinbatista.github.io/qin-optimization-skill/) · [Skill menu](SKILL.md) · [Qin Unity](https://github.com/qinbatista/qin-unity-skills) · [Verification](skills/ai-index/verification.md)
+[Interactive comparisons](index.html) · [Skill menu](SKILL.md) · [Qin Unity](https://github.com/qinbatista/qin-unity-skills) · [Verification](skills/ai-index/verification.md)
 
 One repository owns Unity optimization procedures, executable tools, the private review galleries, public measurements and their regression tests.
 
@@ -37,12 +37,12 @@ One repository owns Unity optimization procedures, executable tools, the private
 
 ## Use through Qin Unity
 
-Install [Qin Unity](https://github.com/qinbatista/qin-unity-skills#install-the-global-skill-pack) and ask for the same operation as before. The first optimization request uses Git to clone the public repository into **`~/.agents/skills/qin-unity-skills/Cache/remote-qin-optimization-skill/`**. Use this checkout for edits and execution on every platform. A normal request reuses it, including local changes. No separate Skill installation is needed.
+Install [Qin Unity](https://github.com/qinbatista/qin-unity-skills#install-the-global-skill-pack) and ask for the same operation as before. The first request for companion tools uses Git to clone the public repository into **`~/.agents/skills/qin-unity-skills/Cache/remote-qin-optimization-skill/`**. Use this checkout for edits and execution on every platform. A normal request reuses it, including local changes. No separate Skill installation is needed.
 
-Use the installed `unity-code-skill/scripts/optimization_link.py` with Python 3.11 or newer. The `setup` command resolves the repository, `site` opens its local comparisons, `path` checks the checkout without downloading, and `update` advances a clean main branch by fast-forward only. Legacy Python entries use the same checkout. Use `python -m pip install -r requirements.txt` inside an isolated interpreter for direct domain commands and tests. Use a project's own launcher for Unity work.
+Use the installed `unity-code-skill/scripts/optimization_link.py` with Python 3.11 or newer. The `setup` command resolves the repository, `site` opens the offline library before any checkout lookup, `path` checks the checkout without downloading, and `update` advances a clean main branch by fast-forward only. Legacy Python entries use the same checkout. Use `python -m pip install -r requirements.txt` inside an isolated interpreter for direct domain commands and tests. Use a project's own launcher for Unity work.
 
 ## Review evidence
 
-Drag the divider in [the public viewer](https://qinbatista.github.io/qin-optimization-skill/) or open `index.html` offline. Check the [woodland captures and editable prefab](examples/image-optimization/README.md), [UI reuse and rejected candidates](unity-ui-art-optimization-skill/references/reuse.md), [frame comparisons](unity-procedural-art-skill/references/frame-animation.md) and [performance cases](examples/performance-cases/Verification.json). Each number describes that workload and metric. Remeasure any change in the receiving game.
+Drag the divider in [the local viewer](index.html) or open `index.html` offline. Check the [woodland captures and editable prefab](examples/image-optimization/README.md), [UI reuse and rejected candidates](unity-ui-art-optimization-skill/references/reuse.md), [frame comparisons](unity-procedural-art-skill/references/frame-animation.md) and [performance cases](examples/performance-cases/Verification.json). Each number describes that workload and metric. Remeasure any change in the receiving game.
 
-For a game's own review, follow [the private review workflow](unity-game-assets-list-skill/GUIDE.md#open-asset-review-mode). Reports stay in the selected game's ignored Cache. The public site only displays checked-in examples and copies requests for Codex or Claude. It has no upload or remote build service.
+For a game's own review, follow [the private review workflow](unity-game-assets-list-skill/GUIDE.md#open-asset-review-mode). Reports stay in the selected game's ignored Cache. The local viewer displays checked-in examples. It has no upload or remote build service.

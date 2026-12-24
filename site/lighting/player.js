@@ -1,9 +1,20 @@
 'use strict';
 
 const $ = id => document.getElementById(id);
-const localMedia = document.documentElement.dataset.media;
-const media = localMedia || 'https://cdn.jsdelivr.net/gh/qinbatista/UnityLightingSystem@' + recordingRevision + '/LightingBench/Results/media/';
-const photo = id => !localMedia && ['current','native'].includes(id) ? id + '.jpg' : media + id + '.jpg';
+const media = document.documentElement.dataset.media || '../../../../unity-performance-skill/assets/CaseLibrary/projects/car/media/';
+const recorded = Boolean(document.documentElement.dataset.media);
+function poster(id) {
+  const img = new Image();
+  img.src = media + id + (recorded ? '.jpg' : '.webp');
+  img.alt = recordings[id].title;
+  return img;
+}
+if (!recorded) {
+  $('playback').hidden = true;
+  $('timeline').hidden = true;
+  $('time').textContent = '拖动分界线对比';
+  $('time').style.marginRight = 'auto';
+}
 const player = $('player');
 const timeline = $('timeline');
 const split = $('split');
@@ -38,7 +49,7 @@ function setFrame(index) {
   timeline.value = frame;
   timeline.style.setProperty('--progress', (frame / 47 * 100) + '%');
   timeline.setAttribute('aria-valuetext', '第 ' + (frame + 1) + ' 帧，共 48 帧');
-  $('time').textContent = '0:0' + (frame === 47 ? 3 : Math.floor(frame / 16)) + ' / 0:03';
+  if (recorded) $('time').textContent = '0:0' + (frame === 47 ? 3 : Math.floor(frame / 16)) + ' / 0:03';
 }
 
 function setPlaying(playing) {
@@ -78,15 +89,14 @@ function showFrames(lesson) {
     const id = pairIds[i];
     const name = labels[id] || recordings[id].title;
     $('name' + side).textContent = name;
-    const photoLayer = new Image();
+    const photoLayer = poster(id);
     photoLayer.alt = side + ' · ' + name;
     photoLayer.draggable = false;
     photoLayer.onerror = () => {
       if (!photoLayer.isConnected) return;
-      $('message').textContent = '无法加载实录图，请检查网络或切换方案';
+      $('message').textContent = '找不到本机图片，请检查 media 目录';
     };
     $('scene' + side).replaceChildren(photoLayer);
-    photoLayer.src = photo(id);
   });
   setFrame(0);
   position = 42;
