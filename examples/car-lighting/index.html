@@ -8,6 +8,8 @@
   <title>光照实验室 · UnityCar | Qin</title>
   <link rel="icon" href="../../site/mark.svg">
   <link rel="stylesheet" href="../../site/lighting/style.css">
+  <link rel="stylesheet" href="../../site/shell.css">
+  <script defer src="../../site/shell.js"></script>
   <script defer src="../../site/lighting/data.js"></script>
   <script defer src="../../site/lighting/lessons.js"></script>
   <script defer src="../../site/lighting/player.js"></script>
@@ -36,19 +38,13 @@
   <symbol id="math" viewBox="0 0 24 24"><path d="M20 4c-5-3-6 2-7 8s-2 11-7 8m0-10h12"/></symbol>
   <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M2 12h4m12 0h4M12 2v4m0 12v4"/><circle cx="12" cy="12" r="2"/></symbol>
 </svg>
-<header>
-  <div class="wrap mast">
-    <a class="brand" href="../../index.html" aria-label="返回 Qin 优化案例"><img src="../../site/mark.svg" alt="">Qin</a>
-    <h1>光照实验室</h1>
-    <div class="end">
-      <button id="method" aria-label="测量方法"><svg><use href="#info"/></svg><span>测量方法</span></button>
-      <button id="catalog"><svg><use href="#list"/></svg>实验目录 <b>46</b></button>
-    </div>
-  </div>
-</header>
+<div id="qin" role="navigation" aria-label="主导航" data-page="car"></div>
 <main class="wrap">
-  <noscript>请开启 JavaScript 或查看<a href="https://github.com/qinbatista/UnityLightingSystem/tree/master/LightingBench">UnityCar 实录</a>。</noscript>
-  <nav id="topics" aria-label="实验章节"></nav>
+  <div class="mast">
+    <h1>3D 光照</h1>
+    <nav id="topics" aria-label="实验章节"></nav>
+    <button id="catalog" aria-label="实验目录"><svg><use href="#list"/></svg><span>实验目录</span><b>46</b></button>
+  </div>
   <div class="workbench">
     <section aria-label="画面对照" class="player" id="player">
       <div class="screen" id="stage">
@@ -81,10 +77,11 @@
       </div>
       <h2 id="lesson" aria-live="polite"></h2>
       <p id="focus"></p>
+      <p id="formula"></p>
       <div class="breakdown">
-        <section><h3><svg><use href="#layers"/></svg>用到什么</h3><p id="input"></p></section>
-        <section><h3><svg><use href="#math"/></svg>怎么算</h3><p id="mathText"></p><p id="formula"></p></section>
-        <section><h3><svg><use href="#target"/></svg>怎么选</h3><p id="tip"></p></section>
+        <details name="explain"><summary>用到什么</summary><p id="input"></p></details>
+        <details name="explain"><summary>怎么算</summary><p id="mathText"></p></details>
+        <details name="explain"><summary>怎么选</summary><p id="tip"></p></details>
       </div>
       <button id="follow"><span></span><svg><use href="#arrow"/></svg></button>
     </article>
@@ -100,7 +97,7 @@
     <div class="sectionTitle"><h2 id="chapterName"></h2><span id="chapterCount"></span></div>
     <div id="gallery"></div>
   </section>
-  <footer><span>UnityCar · Unity 6.7 / URP 17.7 · Mac 离屏实测</span><a href="../../index.html">全部优化案例</a><a id="source" target="_blank" rel="noopener">原始数据 ↗</a></footer>
+  <footer><span>UnityCar · URP 17.7</span><a href="../../references/index.html#paths">项目目录</a><a id="source" target="_blank" rel="noopener">原始数据 ↗</a></footer>
 </main>
 <dialog id="library" aria-labelledby="libraryTitle">
   <div class="dialogTitle"><h2 id="libraryTitle">实验目录</h2><button aria-label="关闭"><svg><use href="#close"/></svg></button></div>

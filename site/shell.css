@@ -1,0 +1,51 @@
+/* Shared by the public catalog, comparisons, and both standalone lighting labs. */
+:root {
+  color-scheme:dark;
+  --ink:#e9eef7; --sub:#b2bfd2; --quiet:#a5b4c9; --bg:#07090f;
+  --panel:rgba(18,22,33,.76); --deep:#131824; --tint:rgba(216,232,255,.07);
+  --line:rgba(220,232,255,.15); --stroke:var(--line);
+  --mint:#b6deda; --accent:var(--mint); --dark-ink:#213f3d; --gold:#ffbc93;
+  --hover:rgba(178,211,242,.12); --radius:14px;
+  --wide:min(94%,1480px);
+  font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  font-variant-numeric:tabular-nums; color:var(--ink);background:var(--bg);accent-color:var(--mint);
+}
+body {
+  margin:0; min-height:100dvh;
+  background:
+    radial-gradient(ellipse 68% 145% at 7% 9%,#293e51 0%,#24304787 36%,transparent 73%),
+    radial-gradient(ellipse 47% 105% at 92% 0%,#3b1934c9,transparent 78%),
+    radial-gradient(ellipse 72% 109% at 65% 111%,#42296e 0%,#27215295 55%,transparent 85%),
+    linear-gradient(156deg,#181b23 36%,#21203b 77%,#1b1635);
+  background-attachment:fixed;
+}
+*,*::before,*::after { box-sizing:border-box }
+#qin { min-height:74px; display:grid; grid-template-columns:1fr auto 1fr; gap:14px; align-items:center;
+  width:var(--wide); margin:auto; padding:14px 0; font-size:15px }
+#qin a { display:flex; align-items:center; justify-content:center; text-decoration:none; font-weight:600;
+  color:#cfdaea; border:0; background:transparent; cursor:pointer; gap:8px; padding:0; border-radius:9px }
+#qin .q-brand { justify-self:start; color:var(--ink); font-size:22px; font-weight:730; letter-spacing:-.055em }
+#qin .q-brand svg { width:30px; height:30px; stroke:none; fill:var(--mint) }
+#qin .q-source { justify-self:end; height:38px; width:38px; border:1px solid var(--line); background:#10162580 }
+#qin .q-source svg { width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linejoin:round; stroke-linecap:round }
+#qin .q-links { display:flex; align-items:center; gap:4px; padding:4px; border:1px solid var(--line); background:#101625a6; border-radius:14px }
+#qin .q-links a { min-width:100px; min-height:36px; padding:0 16px; font-size:15px; white-space:nowrap }
+#qin a:hover { color:white; background:var(--hover) }
+#qin a[aria-current=page],.q-action { background:var(--mint); color:var(--dark-ink) }
+body :focus-visible { outline:2px solid var(--mint); outline-offset:3px }
+body dialog { color:var(--ink); background:var(--deep); border:1px solid var(--line); border-radius:16px }
+body dialog::backdrop { background:#050716ad; backdrop-filter:blur(6px) }
+@media(max-width:700px) {
+  #qin { gap:8px; min-height:62px; padding:10px 0 }
+  #qin .q-brand span { display:none }
+  #qin .q-links { gap:2px; padding:3px; border-radius:12px }
+  #qin .q-links a { padding:0 10px; font-size:14px; min-width:0 }
+}
+@media(max-width:435px) {
+  #qin { grid-template-columns:auto 1fr auto; gap:6px }
+  #qin .q-brand svg { width:24px; height:24px }
+  #qin .q-links a { flex:1; padding:0 4px; font-size:13px }
+  #qin .q-source { width:32px; height:34px }
+  #qin .q-links a span { display:none }
+}
+@media(prefers-reduced-motion:reduce){ * { scroll-behavior:auto!important; transition:none!important } }

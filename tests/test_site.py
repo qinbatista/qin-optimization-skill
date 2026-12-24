@@ -6,13 +6,17 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tempfile
 import unittest
 
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "unity-code-skill/scripts"))
+sys.path.insert(0, str(ROOT / "scripts"))
 from hidden_process import hidden_process_options
+import case_library
+import reference_index
 
 
 class EvidenceTests(unittest.TestCase):
@@ -92,7 +96,7 @@ class EvidenceTests(unittest.TestCase):
         entry = ROOT / "examples/car-lighting/index.html"
         self.assertIn(str(entry.relative_to(ROOT).as_posix()), (ROOT / "index.html").read_text(encoding="utf-8"))
         page = entry.read_text(encoding="utf-8")
-        scripts = [entry.parent / src for src in re.findall(r'<script defer src="([^"]+)"', page)]
+        scripts = [entry.parent / src for src in re.findall(r'<script defer src="([^"]+/lighting/[^"]+)"', page)]
         self.assertEqual([p.name for p in scripts], ["data.js", "lessons.js", "player.js", "app.js"])
         source = "\n".join(p.read_text(encoding="utf-8") for p in scripts[:2])
         probe = """
@@ -130,17 +134,60 @@ console.log(JSON.stringify(recordings));
                                              ("rss", "rssTotal", "rssSamples")):
                     self.assertAlmostEqual(record[metric], record[total] / record[count], delta=0.00051)
 
+    def test_case_library(self):
+        data = reference_index.compile_index()
+        published = (ROOT / "site/catalog/data.js").read_text(encoding="utf-8")
+        self.assertEqual(json.loads(published.removeprefix("const library = ").strip().removesuffix(";")), data)
+        for demo in data["demos"]:
+            if not demo["cover"].startswith("https://"):
+                with Image.open(ROOT / demo["cover"]) as image:
+                    image.verify()
+        routes = case_library.catalog()
+        for name, repo, suffix in (("grade", "UnityLightingSystem", "#case=grade"),
+                                   ("normal", "Unity2DLightingLab", "?case=normal"),
+                                   ("mask", "Unity2DLightingLab", "?case=mask"),
+                                   ("hdr", "Unity2DLightingLab", "?case=hdr")):
+            demo, owner, view = routes[name]
+            self.assertEqual((owner["repo"], view), ("qinbatista/" + repo, suffix))
+            self.assertIn(demo["site"] + view, {item["url"] for item in data["references"]})
+        for owner, source, receiver, consumer in data["paths"]:
+            self.assertIn(owner, data["owners"])
+            if receiver is not None:
+                self.assertIn(receiver, data["owners"])
+            else:
+                self.assertTrue(consumer.startswith("https://"))
+        for path in ("../outside", "docs/..", "/x", "C:/win", "docs/.git/config"):
+            with self.assertRaises(ValueError):
+                case_library.relative(path)
+        with tempfile.TemporaryDirectory() as run:
+            demo, owner, _ = routes["mask"]
+            folder = Path(run).resolve() / (demo["id"] + "-" + owner["ref"][:12])
+            folder.mkdir()
+            page = folder / demo["entry"]
+            page.write_bytes(b"first")
+            fixture = {**demo, "sha256": case_library.snapshot(folder)[0]}
+            self.assertEqual(case_library.resolve(Path(run), fixture, owner)[0], folder)
+            page.write_bytes(b"edited")
+            with self.assertRaises(ValueError):
+                case_library.resolve(Path(run), fixture, owner)
+            self.assertEqual(page.read_bytes(), b"edited")
+
     def test_static_viewer_and_guides(self):
         for name in ("index.html", "site/style.css", "site/app.js", "site/cases.js",
+                     "references/index.html", "site/shell.css", "site/shell.js", "site/catalog/style.css",
+                     *(ROOT / "site/catalog").glob("*.js"),
                      "examples/car-lighting/index.html", *(ROOT / "site/lighting").glob("*.*")):
             text = (ROOT / name).read_text(encoding="utf-8")
             self.assertNotRegex(text, r"fetch\(|XMLHttpRequest|localhost|/Users/|<input[^>]+type=.file")
+            if ROOT / name == reference_index.TARGET:
+                # Each catalog path is relative to its own repository. compile_index checks local endpoints.
+                continue
             for relative in re.findall(r'''["']((?:site|unity-[a-z-]+-skill)/[^"'#]+\.md|site/[\w.]+)["']''', text):
                 self.assertTrue((ROOT / relative).is_file(), relative)
 
     def test_domain_docs_have_resolvable_paths(self):
         docs = [*ROOT.glob("unity-*-skill/**/*.md"), *ROOT.glob("tests/**/*.md"),
-                *ROOT.glob("examples/**/*.md"), ROOT / "README.md", ROOT / "SKILL.md"]
+                *ROOT.glob("examples/**/*.md"), *ROOT.glob("references/**/*.md"), ROOT / "README.md", ROOT / "SKILL.md"]
         for md in docs:
             for href in re.findall(r"\]\(([^)#]+)", md.read_text(encoding="utf-8")):
                 if "://" not in href:

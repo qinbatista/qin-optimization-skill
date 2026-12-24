@@ -1161,6 +1161,9 @@
       "sources": [
         "index.html",
         "examples/car-lighting/index.html",
+        "references",
+        "scripts/case_library.py",
+        "scripts/reference_index.py",
         "site",
         "tests/test_site.py"
       ],
@@ -1171,6 +1174,34 @@
         }
       ],
       "code_targets": [
+        {
+          "id": "library-source",
+          "file": "scripts/reference_index.py",
+          "symbol": "compile_index",
+          "anchor": "def compile_index():",
+          "summary": "Join public project paths, citations and evidence with their consumers."
+        },
+        {
+          "id": "library-preview",
+          "file": "scripts/case_library.py",
+          "symbol": "resolve",
+          "anchor": "def resolve(workspace, case, owner):",
+          "summary": "Reuse only verified folders within an external task run."
+        },
+        {
+          "id": "library-paths",
+          "file": "site/catalog/app.js",
+          "symbol": "showPaths",
+          "anchor": "function showPaths(){",
+          "summary": "Group sources by owning project and link each receiving file."
+        },
+        {
+          "id": "library-proof",
+          "file": "tests/test_site.py",
+          "symbol": "test_case_library",
+          "anchor": "def test_case_library(self):",
+          "summary": "Check the public registry, published catalog and modified-folder protection."
+        },
         {
           "id": "show-case",
           "file": "site/app.js",
@@ -1257,6 +1288,18 @@
         }
       ],
       "features": [
+        {
+          "id": "case-library",
+          "action": "Find a public case, trace its sources and preview it locally.",
+          "steps": [
+            "library-source",
+            "library-paths",
+            "library-preview",
+            "library-proof"
+          ],
+          "result": "The selected repository and revision supply the requested view and local media.",
+          "verify": "Run test_site and the registry check. Fetch the car and 2D demos and check actual controls in each."
+        },
         {
           "id": "show-draw-calls",
           "action": "Select Draw Call in the case viewer.",

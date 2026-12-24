@@ -92,8 +92,18 @@ async function copy(prompt) {
 }
 cases.forEach((c, i) => {
   const button = document.createElement('button');
-  button.textContent = c.tab;
-  button.addEventListener('click', () => showCase(i));
+  button.setAttribute('aria-label', c.tab);
+  if (c.tab.startsWith('UI ')) {
+    const prefix = document.createElement('span');
+    prefix.textContent = 'UI ';
+    button.append(prefix, c.tab.slice(3));
+  } else button.textContent = c.tab;
+  button.addEventListener('click', () => {
+    showCase(i);
+    const hash = '#case=' + c.id;
+    if (location.protocol === 'file:') location.hash = hash;
+    else history.replaceState(null, '', hash);
+  });
   $('tabs').append(button);
 });
 for (const [name, description, prompt, guide, path] of tools) {
@@ -110,4 +120,10 @@ $('out').addEventListener('click', () => scale(-.5));
 $('in').addEventListener('click', () => scale(.5));
 $('copy').addEventListener('click', () => copy(current.prompt));
 $('copyTool').addEventListener('click', () => copy($('request').value));
-showCase(0);
+function showLinkedCase() {
+  if (location.hash === '#tools') $('tools').open = true;
+  const target = new URLSearchParams(location.hash.slice(1)).get('case');
+  showCase(Math.max(0,cases.findIndex(item=>item.id===target)));
+}
+window.addEventListener('hashchange',showLinkedCase);
+showLinkedCase();

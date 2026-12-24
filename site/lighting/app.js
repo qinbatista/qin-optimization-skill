@@ -185,22 +185,23 @@ function showLesson() {
   document.title = title + ' · 光照实验室 | Qin';
   $('number').textContent = '实验 ' + two(index+1) + ' / ' + order.length;
   $('lesson').textContent = title;
-  $('focus').textContent = look;
+  const end = look.indexOf('。') + 1 || look.length;
+  $('focus').textContent = look.slice(0,end);
   $('input').textContent = id === 'grade' ? 'A 和 B 都使用 1280 × 720、Forward、14 m 低档 GTAO 和同一张烘焙反射贴图。B 加入两盏补光灯与调色。' : b.input;
   $('mathText').textContent = calculation;
   $('formula').textContent = formula;
-  $('tip').textContent = decision;
+  $('tip').textContent = look.slice(end) + decision;
   $('previous').disabled = index === 0;
   $('forward').disabled = index === order.length - 1;
   const nextId = id === 'showroom' ? 'grade' : order[(index+1) % order.length];
-  $('follow').querySelector('span').textContent = id === 'showroom' ? '固定分辨率，看补光和调色' :
+  $('follow').querySelector('span').textContent = id === 'showroom' ? '同分辨率对照' :
     (index === order.length-1 ? '回到第一项' : '下一项 · ' + explanations[nextId][0]);
   $('follow').onclick = () => navigate(nextId);
   showFrames(lesson);
   renderChapter(id);
   renderMetrics(lesson);
 }
-$('method').onclick = $('details').onclick = () => openMetrics();
+$('details').onclick = () => openMetrics();
 $('catalog').onclick = () => {
   $('library').showModal();
   $('library').querySelector('[aria-current="step"]').scrollIntoView({block:'nearest'});

@@ -1,6 +1,6 @@
 ---
 name: qin-optimization-skill
-description: Automatically check sprite atlases when adding icons or packaging 2D/UI images. Optimize Unity art by default for 极限优化, 素材优化, 再优化 and single-image imports or edits. Review Draw Call, DrawCall, SetPass, 合批, runtime costs and package size. Open the UnityCar lighting lab for 3D lighting examples, rendering calculations and comparisons. Open the Unity optimization examples or a private game review. Route texture, UI reuse, effects, frame animation, mobile, CPU, GPU, WebGL, asset lifetime and Data Saver work to verified procedures.
+description: Automatically check sprite atlases when adding icons or packaging 2D/UI images. Optimize Unity art by default for 极限优化, 素材优化, 再优化 and single-image imports or edits. Review Draw Call, DrawCall, SetPass, 合批, runtime costs and package size. Browse the case library, trace website references and project directories, or fetch independent 3D UnityCar and 2D Normal, Mask and HDR lighting demos. Open the Unity optimization examples or a private game review. Route texture, UI reuse, effects, frame animation, mobile, CPU, GPU, WebGL, asset lifetime and Data Saver work to verified procedures.
 ---
 
 # Qin Optimization
@@ -16,6 +16,12 @@ For small Unity WebGL releases, boot recovery, transfer selection, stripping and
 For the smallest content-preserving WebGL player, use [the lossless delivery checks](unity-performance-skill/references/webgl-size.md#preserve-game-content) before changing artwork or tier settings.
 
 ## Choose an operation
+
+For public demos, start in the [case library](https://qinbatista.github.io/qin-optimization-skill/references/). Find [reference websites](https://qinbatista.github.io/qin-optimization-skill/references/#sites) by citation or [project directories](https://qinbatista.github.io/qin-optimization-skill/references/#paths) by source and consumer. Use `python3 -B scripts/reference_index.py --query TERM` for a local lookup. Follow [the registry guide](references/README.md) for new projects.
+
+For a local demonstration, run `python3 -B scripts/case_library.py list` and `info VIEW`. Choose the requested view, then run `python3 -B scripts/case_library.py serve VIEW --run RUN` in a receiving project's fresh Workflow workspace. Use `fetch` for a file URL. Show the returned page when requested, check its media, then stop the server and release the run after viewing. Leave the user's checkout untouched.
+
+For 2D lighting, open [Normal](https://qinbatista.github.io/Unity2DLightingLab/?case=normal), [Mask](https://qinbatista.github.io/Unity2DLightingLab/?case=mask) or [HDR](https://qinbatista.github.io/Unity2DLightingLab/?case=hdr). Isolate one layer, adjust its control and expand the calculation to connect the input map to the visible change. Distinguish captured settings from a live shader run.
 
 For a lighting demo, the UnityCar showroom, or a question about what each lighting calculation uses, open the [3D lighting lab](https://qinbatista.github.io/qin-optimization-skill/examples/car-lighting/). The [local page](examples/car-lighting/index.html) also works with the pinned public recordings. Start with the split view, then use [equal-scale lighting](https://qinbatista.github.io/qin-optimization-skill/examples/car-lighting/#case=grade) to separate styling from supersampling. Select a metric to see the inputs, calculation and measurement limits. Keep new game measurements with the receiving project.
 

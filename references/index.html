@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>案例库 · Qin</title>
+  <link rel="icon" href="../site/mark.svg">
+  <link rel="stylesheet" href="../site/shell.css">
+  <link rel="stylesheet" href="../site/catalog/style.css">
+  <script src="../site/shell.js" defer></script>
+  <script src="../site/cases.js" defer></script>
+  <script src="../site/catalog/data.js" defer></script>
+  <script src="../site/catalog/app.js" defer></script>
+</head>
+<body>
+  <div id="qin" role="navigation" aria-label="主导航" data-page="catalog"></div>
+  <main>
+    <div class="toolbar">
+      <nav aria-label="浏览"><a href="#demos">演示</a><a href="#sites">引用网站</a><a href="#paths">项目目录</a></nav>
+      <label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input type="search" id="search" placeholder="搜索案例、网站、目录" aria-label="搜索案例、网站、目录"></label>
+    </div>
+    <noscript><a href="https://github.com/qinbatista/qin-optimization-skill/blob/main/references/README.md">查看项目目录</a></noscript>
+    <div id="content"></div>
+    <p id="nothing" hidden>未找到结果 <button id="clear">清除搜索</button></p>
+  </main>
+  <dialog aria-labelledby="name" id="project">
+    <form method="dialog"><h2 id="name"></h2><button aria-label="关闭">×</button></form>
+    <div id="body"></div>
+  </dialog>
+</body>
+</html>

@@ -1,6 +1,10 @@
 # Qin Optimization for Unity
 
-[Version 1.11.0](VERSION)
+[Version 1.12.0](VERSION)
+
+[Open the case library](https://qinbatista.github.io/qin-optimization-skill/references/) · [Reference websites](https://qinbatista.github.io/qin-optimization-skill/references/#sites) · [Project directories](https://qinbatista.github.io/qin-optimization-skill/references/#paths)
+
+Try the [2D lighting lab](https://qinbatista.github.io/Unity2DLightingLab/) to move the light across the tea house, flash a masked edge or adjust the HDR glow. Follow [the project map](references/README.md) to fetch either lighting demo for offline inspection or register a new public repository.
 
 [Open the UnityCar lighting lab](https://qinbatista.github.io/qin-optimization-skill/examples/car-lighting/) to compare 46 captured presets. Scrub the same camera pose, check the inputs and reasoning for each pair and open the calculations behind the measured costs. The [local entry](examples/car-lighting/index.html) uses the same public clips over the network.
 

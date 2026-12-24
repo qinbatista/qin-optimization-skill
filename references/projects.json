@@ -1,0 +1,290 @@
+{
+  "version": 1,
+  "owners": {
+    "optimization": {
+      "repo": "qinbatista/qin-optimization-skill",
+      "ref": "main",
+      "site": "https://qinbatista.github.io/qin-optimization-skill/"
+    },
+    "unity": {
+      "repo": "qinbatista/qin-unity-skills",
+      "ref": "5129100b7eb49739b66c841d50216d8be5bce9e0",
+      "site": "https://qinbatista.github.io/qin-unity-skills/"
+    },
+    "car": {
+      "repo": "qinbatista/UnityLightingSystem",
+      "ref": "e059a0dbd1cbde1c7187f5e2e9b761a9d377fbd0"
+    },
+    "lantern": {
+      "repo": "qinbatista/Unity2DLightingLab",
+      "ref": "955aff9044715370e562ddc6741740f018df4301",
+      "site": "https://qinbatista.github.io/Unity2DLightingLab/"
+    }
+  },
+  "demos": [
+    {
+      "id": "car",
+      "title": "UnityCar",
+      "owner": "car",
+      "folder": "LightingBench/Results",
+      "entry": "index.html",
+      "guide": "LightingBench/README.md",
+      "code": [
+        "LightingBench/Runtime",
+        "LightingBench/Editor"
+      ],
+      "site": "https://qinbatista.github.io/qin-optimization-skill/examples/car-lighting/",
+      "views": {
+        "car": "#case=showroom",
+        "native": "#case=native",
+        "grade": "#case=grade",
+        "reflection": "#case=each"
+      },
+      "cover": "examples/car-lighting/native.jpg",
+      "sha256": "604347d2ca057a89b292992042280461c5b7136e05c1e88ccc8f51a87b67dad6",
+      "links": [
+        "#case=native",
+        "#case=grade",
+        "#case=each"
+      ],
+      "renderer": "examples/car-lighting/index.html"
+    },
+    {
+      "id": "lighting-2d",
+      "title": "Common 2D Shader",
+      "owner": "lantern",
+      "folder": "docs",
+      "entry": "index.html",
+      "guide": "README.md",
+      "code": [
+        "CommonShader",
+        "docs/art",
+        "docs/maps"
+      ],
+      "site": "https://qinbatista.github.io/Unity2DLightingLab/",
+      "views": {
+        "lighting-2d": "?case=all",
+        "material": "?case=material",
+        "normal": "?case=normal",
+        "mask": "?case=mask",
+        "hdr": "?case=hdr"
+      },
+      "cover": "site/catalog/tea-house.webp",
+      "sha256": "172d9a85de7e653fab639c6cacb915f58e0acb8bc1bec7904e94bb9d89eb34ba",
+      "links": [
+        "?case=normal",
+        "?case=mask",
+        "?case=hdr"
+      ]
+    }
+  ],
+  "pages": [
+    [
+      "optimization",
+      "index.html",
+      "",
+      "site/"
+    ],
+    [
+      "unity",
+      "unity-ui-skill/references/adaptation-guide.md",
+      "",
+      "docs/ui-guide/build.py"
+    ],
+    [
+      "unity",
+      "unity-ui-skill/references/gold-panner.md",
+      "gold-panner.html",
+      "docs/ui-guide/build.py"
+    ],
+    [
+      "unity",
+      "unity-ui-skill/references/screen-adaptation-record.md",
+      "template.html",
+      "docs/ui-guide/build.py"
+    ],
+    [
+      "unity",
+      "docs/ui-guide/videos.html",
+      "videos/",
+      "docs/ui-guide/videos.py"
+    ],
+    [
+      "optimization",
+      "references/index.html",
+      "references/",
+      "scripts/reference_index.py"
+    ]
+  ],
+  "examples": {
+    "optimization": [
+      "car-lighting",
+      "draw-calls",
+      "draw-calls/sprites",
+      "image-optimization",
+      "performance-cases",
+      "webgl-delivery",
+      "webgl-floor"
+    ],
+    "unity": [
+      "charge-pulse",
+      "charge-pulse/iphone-adaptation",
+      "common-shader-2d",
+      "element-frames",
+      "flow-sky-2d",
+      "fluid-mixer",
+      "job-state-batches",
+      "natural-motion",
+      "particle-graphs",
+      "spell-lab",
+      "sprite-lit-tint",
+      "ui-motion"
+    ]
+  },
+  "mappings": [
+    [
+      "lantern",
+      "docs/all-59.webp",
+      "optimization",
+      "site/catalog/tea-house.webp"
+    ],
+    [
+      "car",
+      "LightingBench/Results/data.json",
+      "optimization",
+      "unity-performance-skill/scripts/lighting_site.py"
+    ],
+    [
+      "car",
+      "LightingBench/Results/evidence.zip",
+      "optimization",
+      "unity-performance-skill/scripts/lighting_site.py"
+    ],
+    [
+      "car",
+      "LightingBench/Results/media/",
+      "optimization",
+      "site/lighting/player.js"
+    ],
+    [
+      "car",
+      "LightingBench/Results/media/current.jpg",
+      "optimization",
+      "examples/car-lighting/current.jpg"
+    ],
+    [
+      "car",
+      "LightingBench/Results/media/native.jpg",
+      "optimization",
+      "examples/car-lighting/native.jpg"
+    ],
+    [
+      "optimization",
+      "unity-performance-skill/scripts/lighting_site.py",
+      "optimization",
+      "site/lighting/data.js"
+    ],
+    [
+      "optimization",
+      "site/lighting/",
+      "optimization",
+      "examples/car-lighting/index.html"
+    ],
+    [
+      "optimization",
+      "site/lighting/",
+      "optimization",
+      "scripts/case_library.py"
+    ],
+    [
+      "optimization",
+      "site/shell.css",
+      "lantern",
+      "docs/shell.css"
+    ],
+    [
+      "optimization",
+      "site/shell.js",
+      "lantern",
+      "docs/shell.js"
+    ],
+    [
+      "unity",
+      "unity-shader-skill/assets/LightingLab/",
+      "lantern",
+      "docs/"
+    ],
+    [
+      "unity",
+      "unity-shader-skill/assets/CommonShader/",
+      "lantern",
+      "CommonShader/"
+    ],
+    [
+      "unity",
+      "unity-shader-skill/assets/LightingLab/",
+      "unity",
+      "unity-shader-skill/scripts/common_shader.py"
+    ],
+    [
+      "unity",
+      "unity-shader-skill/assets/LightingLab/preview/index.html",
+      "unity",
+      "unity-shader-skill/references/lighting-lab.md"
+    ],
+    [
+      "lantern",
+      "CommonShader/",
+      "lantern",
+      "docs/CommonShader.zip"
+    ],
+    [
+      "lantern",
+      "docs/CommonShader.zip",
+      "lantern",
+      "docs/index.html"
+    ],
+    [
+      "lantern",
+      "docs/art/",
+      "lantern",
+      "docs/index.html"
+    ],
+    [
+      "lantern",
+      "docs/maps/",
+      "lantern",
+      "docs/lab.js"
+    ],
+    [
+      "optimization",
+      "references/projects.json",
+      "optimization",
+      "scripts/case_library.py"
+    ],
+    [
+      "optimization",
+      "references/projects.json",
+      "optimization",
+      "scripts/reference_index.py"
+    ],
+    [
+      "optimization",
+      "site/catalog/",
+      "optimization",
+      "references/index.html"
+    ],
+    [
+      "optimization",
+      "site/cases.js",
+      "optimization",
+      "index.html"
+    ],
+    [
+      "optimization",
+      "site/cases.js",
+      "optimization",
+      "references/index.html"
+    ]
+  ]
+}

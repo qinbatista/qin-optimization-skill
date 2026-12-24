@@ -1,8 +1,9 @@
 'use strict';
 
 const $ = id => document.getElementById(id);
-const media = 'https://cdn.jsdelivr.net/gh/qinbatista/UnityLightingSystem@' + recordingRevision + '/LightingBench/Results/media/';
-const photo = id => ['current','native'].includes(id) ? id + '.jpg' : media + id + '.jpg';
+const localMedia = document.documentElement.dataset.media;
+const media = localMedia || 'https://cdn.jsdelivr.net/gh/qinbatista/UnityLightingSystem@' + recordingRevision + '/LightingBench/Results/media/';
+const photo = id => !localMedia && ['current','native'].includes(id) ? id + '.jpg' : media + id + '.jpg';
 const player = $('player');
 const timeline = $('timeline');
 const split = $('split');

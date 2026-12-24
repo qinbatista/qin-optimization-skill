@@ -4,27 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="对比 Unity 纹理尺寸、UI 九宫格、单轴切片、单线渐变、程序化水波和动画图集的实测效果，查看优化依据并复制给 Codex 或 Claude 的指令。">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="dark">
   <title>Qin / Unity 优化 · 实测案例</title>
   <link rel="icon" href="site/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="site/style.css">
+  <link rel="stylesheet" href="site/shell.css">
+  <script src="site/shell.js" defer></script>
   <script src="site/cases.js" defer></script>
   <script src="site/app.js" defer></script>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <a class="brand" href="./"><img src="site/mark.svg" width="40" height="40" alt="">Qin / Unity 优化</a>
-    <nav aria-label="主导航"><a href="#cases">实测案例</a><a class="lighting" href="examples/car-lighting/index.html">光照实验室</a><a href="#tools">优化工具</a></nav>
-    <a class="git" href="https://github.com/qinbatista/qin-optimization-skill" target="_blank" rel="noopener" aria-label="GitHub 源码">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .7a11.5 11.5 0 0 0-3.63 22.41c.57.1.79-.25.79-.55v-2.14c-3.2.69-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.16.08 1.76 1.19 1.76 1.19 1.02 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.1-.12-.29-.51-1.47.11-3.06 0 0 .96-.3 3.17 1.18a11 11 0 0 1 5.76 0c2.2-1.48 3.16-1.18 3.16-1.18.63 1.59.23 2.77.12 3.06.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.13v3.15c0 .31.21.66.8.55A11.5 11.5 0 0 0 12 .7Z"/></svg><span>GitHub ↗</span>
-    </a>
-  </div>
-</header>
+<div id="qin" role="navigation" aria-label="主导航" data-page="compare"></div>
 <main class="wrap">
   <section id="cases" aria-labelledby="title">
     <div class="heading">
-      <h1 id="title">优化前后对比</h1>
+      <h1 id="title">优化对比</h1>
       <div id="tabs" role="group" aria-label="实测案例"></div>
     </div>
     <div class="layout">
@@ -41,15 +35,18 @@
       </div>
       <article aria-live="polite">
         <h2 id="caseName"></h2>
-        <p id="intro"></p>
-        <a class="lighting" hidden id="lab" href="examples/car-lighting/index.html">进入光照实验室 · 46 组实录 →</a>
+
+        <a class="lighting" hidden id="lab" href="examples/car-lighting/index.html">光照实验室 →</a>
         <h3 id="metric"></h3>
         <div id="delta"></div>
         <div class="bars">
           <div><div class="bar"><span>100%</span></div><b id="oldValue"></b></div>
           <div><div class="bar"><span id="ratio"></span></div><b id="newValue"></b></div>
         </div>
-        <table aria-label="实测条件及结果"><tbody id="details"></tbody></table>
+        <details id="facts"><summary>对比明细</summary>
+          <p id="intro"></p>
+          <table aria-label="实测条件及结果"><tbody id="details"></tbody></table>
+        </details>
         <div class="actions">
           <button class="primary" id="copy"><svg viewBox="0 0 24 24"><rect x="8" y="5" width="13" height="16" rx="2"/><path d="M16 5V3H3v14h2"/></svg>复制优化指令</button>
           <a id="proof" target="_blank" rel="noopener">查看依据 ↗</a>
@@ -58,11 +55,11 @@
     </div>
     <noscript>请启用 JavaScript 查看交互对比，或直接阅读<a href="https://github.com/qinbatista/qin-optimization-skill">案例与数据</a>。</noscript>
   </section>
-  <section id="tools" aria-labelledby="toolTitle">
-    <h2 id="toolTitle">优化工具</h2>
+  <details id="tools">
+    <summary id="toolTitle">优化工具</summary>
     <div id="cards"></div>
-  </section>
-  <footer>案例来自 Unity 实测，具体收益取决于游戏和目标设备。游戏审查报告只保存在本机。</footer>
+  </details>
+  <footer><a href="references/index.html#sites">引用网站 ↗</a> · <a href="references/index.html#paths">项目目录 ↗</a></footer>
 </main>
 <dialog aria-labelledby="dialogTitle">
   <form method="dialog"><h2 id="dialogTitle"></h2><button aria-label="关闭">×</button></form>
