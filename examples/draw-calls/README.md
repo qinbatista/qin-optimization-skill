@@ -1,4 +1,8 @@
-# Draw calls for a static grid
+# Draw calls in Unity
+
+For 2D images or packaging, start with the [WebGL sprite board](sprites/README.md). It measures loose sprites, an ordinary page and a tuned page at the same resolution.
+
+## Static grid
 
 This [URP replay](../../unity-performance-skill/references/draw-calls.md#run-the-urp-replay) isolates one material and 35 stationary cubes. [MakeGrid](../../unity-performance-skill/assets/draw-calls/DrawCallReplay.cs) creates the geometry, camera, material and light. No external art is required. Unity renders the current grid, then applies StaticBatchingUtility.Combine to its 35 eligible children. The second view turns the same camera 25 degrees.
 

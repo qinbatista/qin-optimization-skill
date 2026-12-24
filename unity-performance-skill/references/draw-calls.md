@@ -4,7 +4,7 @@
 
 Always [audit the whole frame](#audit-the-whole-frame), including assets, UI, VFX, generated draws and extra cameras. Mark categories outside the capture.
 
-Count draw commands per frame. A command can draw many instances. One mesh can also need several commands for submeshes, shadow maps, depth, color and additional cameras. Track uploaded bytes separately. Start from a repeatable frame where the cost matters to the player.
+For 2D/UI art and packaging, [optimize sprite atlases](#optimize-sprite-atlases) first. Count draw commands per frame. A command can draw many instances. One mesh can also need several commands for submeshes, shadow maps, depth, color and additional cameras. Track uploaded bytes separately. Start from a repeatable frame where the cost matters to the player.
 
 1. Record the revision, target, graphics API, Unity and pipeline versions, color space, quality, output size, render scale, MSAA, camera stack, lights, post effects and input replay. Preserve every gameplay camera in a player measurement. Missing ProjectSettings, scripts, bakes or a substituted pipeline limit the claim to the reproduced workload.
 2. Warm shaders and content. Use the [Rendering Profiler](https://docs.unity3d.com/6000.0/Documentation/Manual/ProfilerRendering.html) for Draw Calls Count, SetPass Calls Count, Triangles Count and Shadow Casters Count. Record batches separately. Check CPU main and render threads, GPU frame time, allocations, and peak memory in a target build. Capture a representative frame, peak load and a return to the scene. Record the frame budget and median and p95 frame time for matched runs.
@@ -55,8 +55,66 @@ Start with [Unity UI optimization guidance](https://unity.com/how-to/unity-ui-op
 - Replay the [24-image plan](../assets/draw-calls/canvas.json) as `<run>/draw-calls.json` with the same [graphics-enabled procedure](#run-the-urp-replay), including uGUI. For an isolated prefab set `panel: true`, `fixture: false`, its immutable revision, a single Canvas prefab as `scene` and the URP asset as `pipeline`. No world Canvas, scene scan or group isolation in this mode. Use a unique plan ID. Native [fixture inputs and results](../../examples/draw-calls/README.md#reproduce-the-canvas) are separate from game totals.
 - [CanvasReplay](../assets/draw-calls/CanvasReplay.cs) temporarily mounts one active Canvas on a camera for both roles. Its atlas experiment copies eligible simple or sliced default-material sprites into temporary pages by filter in the receiver. It preserves sibling order, border, pivot, dimensions and hit targets. It skips packed sprites, custom geometry, alpha-test input and oversized groups. Readback, padding, mip loss and format changes make this a diagnostic preview. Never ship the readback path or assume memory savings.
 - Compare original mode, rects, anchors used for positioning, targets, masks, text, texture pages, raw RGB and Draw Calls, SetPass and triangles for landscape and portrait. Reject missing, uniform, changed or unmatched frames and overlapping ranges. Inspect clips, borders and individual controls even for a passing pair. Real overlay, dynamic text, world UI and Toolkit require the live host. Run taps, scrolling, modal and localization tests there.
-- For adoption build compatible SpriteAtlas pages by simultaneous use and lifetime. Keep sliced borders and mip padding. Check import compression, alpha splitting, bundle duplication and page residency. Validate the cooked Player because packing may differ from the preview. Avoid reordering overlapping graphics to force a batch.
+- For adoption [run the player atlas trials](#optimize-sprite-atlases). Keep sliced borders and mip padding. Check import compression, alpha splitting, bundle duplication and page residency. Validate the cooked Player because packing may differ from the preview. Avoid reordering overlapping graphics to force a batch.
 - Compare a static and frequently changing Canvas split only when rebuild profiling supports it. A split may add draws. Try rectangular clipping only for equivalent masks. Disable unused raycast targets only after input checks. Profile CPU rebuilds, raycasts, layout, hidden screens and overdraw separately from command counts.
+
+## Optimize sprite atlases
+
+Run automatically for each new, edited or reimported 2D/UI image and before packaging a player, content update or bundle that contains any. Include unchanged images shipped in the package. For example, adding icons to an existing Canvas and asking for a WebGL build both qualify. A code-only change without image delivery skips this step. Start from [texture intake](https://github.com/qinbatista/qin-unity-skills/blob/master/unity-assets-skill/references/texture-intake.md#pack-sprites-that-load-together).
+
+### Decide and act
+
+1. Inventory each screen, simultaneous state and load lifetime. Include hover, pressed, disabled, transitions, overlapping dialogs, masks, animation peaks, safe areas, every supported layout, zoom, render scale and locale. Trace SpriteRenderer, uGUI, Toolkit dynamic atlases and material consumers. Record source and imported dimensions, format, bytes, peak drawn width and height and existing pages. Check Addressables and variant owners. Tune an existing page in place and preserve its GUID. If a page already batches all eligible draws, stop.
+2. Size before grouping. Use the maximum across all uses on each axis. Keep aspect ratio and the smallest target override that still covers both axes after import. Verify the actual reimport, pivots, borders, hit areas and full animation. Never shrink from a single screenshot or an unresolved layout. Replan with the new dimensions. A change in the importer alone does not prove the atlas or player changed.
+3. Group compatible images by shared screen and residency, such as persistent HUD versus on-demand settings. Keep large backgrounds, stretched thin lines, flat color fills, repeating tiles, material inputs and separately loaded content loose. A raw texture reference can make both copies ship. Document a measured exception before overriding any exclusion. Compare actual texture switches and adjacent draws. Check Canvas boundaries, sort order, masks and shaders. Inspect the active quality-tier pipeline and **SRP Batcher** first. It can keep same-texture Sprites in individual draws. Compare the active asset’s serialized `pipelineBatcher` setting with the Editor’s `srpBatcher` flag. They can differ before the pipeline starts. Check the player’s actual draw commands. If needed, isolate a diagnostic toggle in a copy and restore it. Preserve the production path for acceptance.
+4. Try the smallest usable page. Check actual pages, padding, outlines, alpha bleed, power-of-two rounding and cold residency. Aim for **at least 80%** occupied area per page. Explain remaining space with the specific shape, gutter, lifetime or smaller-page failure. Never add unrelated images to hit the target. Then try one supported codec step at a time, for example ASTC 4×4, 5×5, then 6×6 on an ASTC-capable WebGL client. Check actual format and fallback on the target.
+5. With write access, run the trials without waiting for a performance complaint or reminder. Change one variable at a time in a disposable tagged copy. Compare each with the same scene and input, current on the left. Discard a losing change, record its reason and branch the next independent trial from a clean control. Size, page membership and compression can be isolated in diagnostic builds. Only promote a complete candidate against the unchanged player if at least one measured draw count falls, none rises, and texture memory, download, image quality, clicks and layouts do not regress. Reapply only the verified edits to their owners and repeat the final check. For read-only requests, give candidates and expected benefit with the basis and uncertainty. Keep estimates separate from measured results. Report “不需要改” for no benefit and “未测” for missing tests.
+
+### Run the batch tool
+
+Copy [SpriteAtlasBatch.cs](../assets/Editor/SpriteAtlasBatch.cs) into an Editor folder of a disposable Unity 6 receiver with the Sprite and uGUI packages. Use the registered batch runner with graphics, the production target and the same build profile as the player. Keep output under the receiver's tagged temporary run. Do not run the Editor on a read-only original. The tool writes a report by default. Only an explicit `-atlasApply` changes project assets.
+
+Use [views.json](../../examples/draw-calls/sprites/views.json) as the input shape. Build views from the actual UI entry, screen record and load trace. Give each view a screen, lifetime, layout, prefab and pixel scale per Canvas unit. The scanner includes inactive and alternate serialized bindings. These are potential uses. Check actual simultaneous visibility in the player. For runtime-created sprites, dynamic layout, Toolkit and camera projections, supply `observations` under the view, for example `[{"path":"Assets/Status.png","width":86,"height":72,"persistent":true}]`. Mark `material`, `background`, `solid` or `tiled` on any special use. Include every lifetime. Review `reviewPrefabs` against runtime factories and data bindings. Inspect nested UI, cached widgets and dialogs loaded by code. Add a view for each separately mounted root. Check already traversed nested content before counting it twice. Do not assign every dependency the parent screen's lifetime. Supply the projected bounds for stretched controls and programmatic sprites. Set `complete` true only after checking coverage. Without a view file the tool inventories imports and existing atlases without inferring which screens share a lifetime.
+
+~~~sh
+"$EDITOR" -batchmode -quit -projectPath "$COPY" -buildTarget WebGL \
+  -executeMethod Qin.Optimization.SpriteAtlasBatch.Run -atlasInput "$RUN/views.json" \
+  -atlasOut "$RUN/review/plan" -logFile "$RUN/plan.log"
+~~~
+
+Repeat with a fresh output and log for each action. Select the exact image or atlas path from the plan. Use the receiver's active atlas mode and an existing destination folder. A disabled packer needs a separate setup trial.
+
+| Additional arguments | Effect in the copy |
+| --- | --- |
+| `-atlasApply resize -atlasPath Assets/Status.png` | Reimport one eligible target cap and verify both axes. If the minimum blurs edges, retry from the original with a larger power of two, e.g. `-atlasMax 128`. A smaller value than the measured minimum is refused. |
+| `-atlasApply create -atlasScreen board -atlasLifetime round -atlasPath Assets/Board.spriteatlasv2 -atlasFormat ASTC_4x4` | Recompute and pack the chosen group. Use `.spriteatlas` for V1. An owned group, singleton or occupied destination cannot create a duplicate. |
+| `-atlasApply limit -atlasPath Assets/Board.spriteatlasv2 -atlasMax 256` | Test a smaller target page limit on an existing atlas. Compare all pages and the same player again. |
+| `-atlasApply format -atlasPath Assets/Board.spriteatlasv2 -atlasFormat ASTC_5x5` | Change the target compression of one existing atlas. Keep membership and GUID. |
+
+Read `report.json` and the individual PNG previews. Count all pages. The scanner resolves each sprite’s packed binding because a build-only atlas can expose the original texture in the Editor. A smaller limit can split the workload, increase texture switches or downscale an oversized sprite. Inventory the existing page first. If an owned sprite needs resizing, keep it in place and remeasure the same atlas. Where a group has existing owners, review unowned suggestions against those pages in the receiver. Do not create a second atlas for that group. Write trials also save `before.json`. Check exclusions and missing layout observations, page count, width, height, format, occupancy and bytes. The page limit starts from padded area and the longest side. Mixed rectangles leave a 5% planning reserve unless `reservePercent` is supplied (0–25). Try less reserve and tighter padding separately in a copy when dimensions suggest a fit. Inspect page splits, bleeding and sampling at target resolution before relying on it. Verify real placement and page splits with Unity. Inventory bytes count stored mip levels, excluding allocation overhead. Compare actual WebGL allocations and the whole package separately. A preview, source file size or Editor object size cannot establish player savings.
+
+### Verify the player
+
+Use the [WebGL badge board](../../examples/draw-calls/sprites/README.md) for a complete replay with generated sprites. Preserve the baseline and the same target, quality, scene, input data, camera and orientation. Capture resting and interactive states, a return visit and every relevant layout. Compare RGB at native scale and enlarged edges, plus clicks and hit areas. For a magnified, clamped Simple Image with a changed outer edge, [reproduce the border failure](../../examples/draw-calls/sprites/README.md#check-clamped-image-borders) and test the optional mesh adjustment independently. Keep the actual device and missing cases explicit.
+
+Record draws per frame, loaded texture count, texture bytes, total memory with its scope, compressed and decompressed player bytes, FPS, whole-frame milliseconds and image differences. On WebGL record the WebAssembly heap separately from browser memory. Match GL context, texture targets, deletion rules and byte accounting across all samples. A 2D-only counter can disagree with a probe that includes cube maps and other contexts. Include shipped build metadata in the byte totals. Check host load before measurement. Warm up, open only **one** player, close it before the next version and rotate the starting version over multiple rounds. Simultaneous players can drop to 1 FPS. Use medians, list the spread and report “看不出差别” if noise covers the gap. Never infer an FPS win from a lower draw count.
+
+Run [atlas_check.py](../scripts/atlas_check.py) with Pillow. List independent round directories in capture order. Each must contain the replay's `sample.json` and one PNG per state. The checker validates matching states, player digests within each role, dimensions, counters and timing. It reports median and worst mean RGB differences on a 0–255 scale. Inspect edges, text and input in the actual player. Omit an unverified flag to keep the result under review. A failed visual, layout or click check always vetoes a candidate.
+
+~~~sh
+python3 -B "$PERFORMANCE/scripts/atlas_check.py" \
+  --current "$RUN"/review/{0,1,2}-0 --candidate "$RUN"/review/{0,1,2}-2 \
+  --visual --clicks --layouts
+~~~
+
+For scale, a separate uncapped Apple M4 WebGL experiment used Unity 6000.7.0f1, URP 2D at 1280 × 720 and the same 2,000 sprites for eight alternating rounds. Varying texture changes with the SRP Batcher off gave the following medians. With it on, even the shared texture drew individually.
+
+| Draws | 1 | 100 | 500 | 1,000 | 2,000 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| FPS | 520 | 340 | 199 | 113 | 68 |
+| Whole frame, ms | 1.9 | 2.9 | 5.0 | 8.8 | 14.7 |
+
+The endpoint slope is about 0.006 ms per draw in this workload. Removing a dozen or so could be worth about 0.1 ms here. This gives context for the noise floor of this single workload. Phones were not tested.
 
 ## Run the URP replay
 

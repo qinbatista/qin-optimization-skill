@@ -1,6 +1,6 @@
 ---
 name: qin-optimization-skill
-description: Optimize Unity art by default for 极限优化, 素材优化, 再优化 and single-image imports or edits. Review Draw Call, DrawCall, SetPass, 合批, runtime costs and package size. Open the Unity optimization examples or a private game review. Route texture, UI reuse, effects, frame animation, mobile, CPU, GPU, WebGL, asset lifetime and Data Saver work to verified procedures.
+description: Automatically check sprite atlases when adding icons or packaging 2D/UI images. Optimize Unity art by default for 极限优化, 素材优化, 再优化 and single-image imports or edits. Review Draw Call, DrawCall, SetPass, 合批, runtime costs and package size. Open the Unity optimization examples or a private game review. Route texture, UI reuse, effects, frame animation, mobile, CPU, GPU, WebGL, asset lifetime and Data Saver work to verified procedures.
 ---
 
 # Qin Optimization
@@ -16,6 +16,8 @@ For small Unity WebGL releases, boot recovery, transfer selection, stripping and
 For the smallest content-preserving WebGL player, use [the lossless delivery checks](unity-performance-skill/references/webgl-size.md#preserve-game-content) before changing artwork or tier settings.
 
 ## Choose an operation
+
+Whenever a task adds, edits or packages 2D/UI images, automatically [optimize sprite atlases](unity-performance-skill/references/draw-calls.md#optimize-sprite-atlases). Check inputs on a plain WebGL build. Skip code-only work. Keep read-only work advisory.
 
 For recorded 3D lighting results, [check the capture windows](unity-performance-skill/references/lighting-results.md#verify-a-lighting-run) and [replay the car](examples/car-lighting/README.md#replay-the-car). Keep each game’s actual lighting choices in its own project.
 

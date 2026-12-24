@@ -39,7 +39,7 @@ h2 { font-size:clamp(23px,2.14vw,30px) }
 }
 .frame { position:absolute; inset:0; display:grid; place-items:center }
 .frame img { position:absolute; width:108%; height:110%; object-fit:contain; image-rendering:pixelated; transform:scale(var(--scale)); user-select:none }
-#compare[data-id=lighting] img { width:100%; height:100%; image-rendering:auto }
+#compare[data-id=lighting] img, #compare[data-id=sprites] img { width:100%; height:100%; image-rendering:auto }
 #compare[data-id=gradient] img { width:80%; height:78%; image-rendering:auto }
 #compare[data-id=slice] img, #compare[data-id=caps] img { width:76%; height:72% }
 #compare[data-id=ripple] img,#compare[data-id=atlas] img { height:80%; image-rendering:auto }
@@ -92,7 +92,9 @@ textarea { width:100%; padding:12px; border:1px solid var(--line); border-radius
 #manual:empty { display:none }
 @media(max-width:1080px){
   .layout { grid-template-columns:1.15fr 1fr }
-  #tabs button { padding:10px 9px }
+  .heading { align-items:start; flex-direction:column; margin:24px 0 18px }
+  #tabs { width:100% }
+  #tabs button { flex:1; padding:10px 0 }
   #cards button { padding:18px; gap:12px }
   #cards strong { font-size:18px }
   th,td { padding:7px 10px }
@@ -102,14 +104,23 @@ textarea { width:100%; padding:12px; border:1px solid var(--line); border-radius
   .brand { font-size:21px; gap:10px }
   .brand img { width:31px; height:31px }
   nav { gap:20px; padding-left:18px }
-  .heading { align-items:start; flex-direction:column; margin:24px 0 18px }
-  #tabs { width:100% }
-  #tabs button { flex:1; padding:10px 0 }
   .layout { grid-template-columns:1fr; gap:16px }
   #compare { aspect-ratio:1.58; min-height:0; width:100% }
   .actions { margin-top:16px }
   #cards { grid-template-columns:repeat(2,1fr) }
   #tools { margin-top:28px }
+}
+@media(max-width:810px){
+  #tabs { display:grid; grid-template-columns:repeat(5,1fr) }
+  #tabs button { font-size:14px }
+  #tabs button:nth-child(5n+1) { border-left:0 }
+  #tabs button:nth-child(n+6) { border-top:1px solid var(--line) }
+}
+@media(max-width:440px){
+  #tabs { grid-template-columns:repeat(2,1fr) }
+  #tabs button:nth-child(6) { border-left:1px solid var(--line) }
+  #tabs button:nth-child(odd) { border-left:0 }
+  #tabs button:nth-child(n+3) { border-top:1px solid var(--line) }
 }
 @media(max-width:600px){
   #status:not(:empty) { max-width:92%; width:max-content; white-space:normal; text-align:center }
@@ -122,10 +133,6 @@ textarea { width:100%; padding:12px; border:1px solid var(--line); border-radius
   .git { margin-left:0 }
   .git svg { width:21px; height:21px }
   h1 { font-size:28px }
-  #tabs { display:grid; grid-template-columns:repeat(3,1fr) }
-  #tabs button { font-size:14px }
-  #tabs button:nth-child(3n+1) { border-left:0 }
-  #tabs button:nth-child(n+4) { border-top:1px solid var(--line) }
   #compare { aspect-ratio:1.35 }
   .label { top:10px; padding:3px 10px; font-size:13px }
   .left { left:10px }

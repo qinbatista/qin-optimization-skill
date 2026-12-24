@@ -26,7 +26,8 @@
         "examples/draw-calls",
         "tests/test_draw_calls.py",
         "examples/car-lighting",
-        "tests/test_lighting_results.py"
+        "tests/test_lighting_results.py",
+        "tests/test_sprite_atlas.py"
       ],
       "dependencies": [],
       "code_targets": [
@@ -267,6 +268,160 @@
           "anchor": "def test_unstable_restore_or_missing_scene_never_earns_credit(self):",
           "symbol": "SourceCoverage.test_unstable_restore_or_missing_scene_never_earns_credit",
           "summary": "Fail closed on unstable isolation or a missing prefab."
+        },
+        {
+          "id": "atlas-menu",
+          "file": "unity-performance-skill/GUIDE.md",
+          "symbol": "Review every Unity task",
+          "anchor": "For a single new icon, changed 2D/UI art or a build containing it, run [the automatic atlas step](references/draw-calls.md#optimize-sprite-atlases) before delivery.",
+          "summary": "Start on intake or delivery."
+        },
+        {
+          "id": "atlas-build",
+          "file": "unity-performance-skill/references/platform-delivery.md",
+          "symbol": "Choose the platform before packaging",
+          "anchor": "Inspect the requested player and content bundles for 2D/UI images. If present, [run the atlas and draw call trials](draw-calls.md#optimize-sprite-atlases) before the final build, even if only packaging was requested.",
+          "summary": "Check actual package inputs even when an image has no diff."
+        },
+        {
+          "id": "atlas-review",
+          "file": "unity-performance-skill/references/mobile-content-review.md",
+          "symbol": "Mobile content review",
+          "anchor": "- [Run the atlas workflow](draw-calls.md#optimize-sprite-atlases) on every 2D/UI image addition, edit or package. Include the [native repeat examples](performance-cases.md#replay-the-image-optimization-examples) when tiling is involved.",
+          "summary": "Preserve exclusions when sizing repeated art."
+        },
+        {
+          "id": "atlas-method",
+          "file": "unity-performance-skill/references/draw-calls.md",
+          "symbol": "Optimize sprite atlases",
+          "anchor": "## Optimize sprite atlases",
+          "summary": "Isolate screen residency, coverage, codec and input changes."
+        },
+        {
+          "id": "atlas-run",
+          "file": "unity-performance-skill/assets/Editor/SpriteAtlasBatch.cs",
+          "symbol": "SpriteAtlasBatch.Run",
+          "anchor": "public static void Run()",
+          "summary": "Plan by default and require explicit write arguments."
+        },
+        {
+          "id": "atlas-plan",
+          "file": "unity-performance-skill/assets/Editor/SpriteAtlasBatch.cs",
+          "symbol": "SpriteAtlasBatch.Plan",
+          "anchor": "static void Plan(Input input, Report report)",
+          "summary": "Resolve owners and propose compatible groups after sizing."
+        },
+        {
+          "id": "atlas-exclusions",
+          "file": "unity-performance-skill/assets/Editor/SpriteAtlasBatch.cs",
+          "symbol": "SpriteAtlasBatch.Classify",
+          "anchor": "static void Classify(Input input, Item item)",
+          "summary": "Reject incompatible use and unknown bounds."
+        },
+        {
+          "id": "atlas-apply",
+          "file": "unity-performance-skill/assets/Editor/SpriteAtlasBatch.cs",
+          "symbol": "SpriteAtlasBatch.Apply",
+          "anchor": "static void Apply(Input input, Report report)",
+          "summary": "Change one asset or page in a disposable receiver."
+        },
+        {
+          "id": "atlas-pages",
+          "file": "unity-performance-skill/assets/Editor/SpriteAtlasBatch.cs",
+          "symbol": "SpriteAtlasBatch.Measure",
+          "anchor": "static void Measure(string folder, Report report)",
+          "summary": "Resolve each packed binding and count every page in regular and build-only packing."
+        },
+        {
+          "id": "atlas-edge",
+          "file": "unity-performance-skill/assets/uGUI/AtlasBorder.cs",
+          "symbol": "AtlasBorder.ModifyMesh",
+          "anchor": "public override void ModifyMesh(VertexHelper vertices)",
+          "summary": "Replicate Clamp at a verified enlarged Simple Image boundary."
+        },
+        {
+          "id": "atlas-boundaries",
+          "file": "examples/draw-calls/sprites/BuildEdges.cs",
+          "symbol": "BuildEdges.Generate",
+          "anchor": "public static void Generate()",
+          "summary": "Render loose, packed and clamped regions against the same background."
+        },
+        {
+          "id": "atlas-limit",
+          "file": "tests/test_sprite_atlas.py",
+          "symbol": "test_split_page_assignment_and_total",
+          "anchor": "def test_split_page_assignment_and_total(self):",
+          "summary": "Catch a second page or missing sprite in the packed bindings."
+        },
+        {
+          "id": "atlas-replay",
+          "file": "examples/draw-calls/README.md",
+          "symbol": "Draw calls in Unity",
+          "anchor": "For 2D images or packaging, start with the [WebGL sprite board](sprites/README.md). It measures loose sprites, an ordinary page and a tuned page at the same resolution.",
+          "summary": "Use the player for actual residency and transfer measurements."
+        },
+        {
+          "id": "atlas-example",
+          "file": "examples/draw-calls/sprites/README.md",
+          "symbol": "Replay the board",
+          "anchor": "## Replay the board",
+          "summary": "Generate all trials in a new tagged copy."
+        },
+        {
+          "id": "atlas-fixture",
+          "file": "examples/draw-calls/sprites/BuildBoard.cs",
+          "symbol": "BuildBoard.Generate",
+          "anchor": "public static void Generate()",
+          "summary": "Build a deterministic UI and separate negative controls."
+        },
+        {
+          "id": "atlas-click",
+          "file": "examples/draw-calls/sprites/BadgeBoard.cs",
+          "symbol": "BadgeBoard.Start",
+          "anchor": "void Start()",
+          "summary": "Rotate only the pressed button."
+        },
+        {
+          "id": "atlas-rounds",
+          "file": "examples/draw-calls/sprites/replay.py",
+          "symbol": "replay",
+          "anchor": "def replay(host, players, output, rounds):",
+          "summary": "Rotate three versions one player at a time."
+        },
+        {
+          "id": "atlas-window",
+          "file": "examples/draw-calls/sprites/Offscreen.m",
+          "symbol": "main",
+          "anchor": "[NSApp setActivationPolicy:NSApplicationActivationPolicyProhibited];",
+          "summary": "Keep playback in a nonpersistent offscreen WebKit instance."
+        },
+        {
+          "id": "atlas-board",
+          "file": "examples/draw-calls/sprites/board.html",
+          "symbol": "createUnityInstance",
+          "anchor": "await probe.click(108,108);",
+          "summary": "Check the selected and untouched controls on one board."
+        },
+        {
+          "id": "atlas-probe",
+          "file": "examples/draw-calls/sprites/probe.js",
+          "symbol": "measure",
+          "anchor": "async function measure(key, instance, timed=true) {",
+          "summary": "Sample GL draws and storage, heap, time and actual pixels."
+        },
+        {
+          "id": "atlas-compare",
+          "file": "unity-performance-skill/scripts/atlas_check.py",
+          "symbol": "compare",
+          "anchor": "def compare(current, candidate, *, visual=False, clicks=False, layouts=False):",
+          "summary": "Reject extra memory, payload or draws. Require visual and click review."
+        },
+        {
+          "id": "atlas-test",
+          "file": "tests/test_sprite_atlas.py",
+          "symbol": "test_inventory_and_negative_controls",
+          "anchor": "def test_inventory_and_negative_controls(self):",
+          "summary": "Check active art, exclusions and distinct lifetimes."
         }
       ],
       "features": [
@@ -358,6 +513,44 @@
               "cause": "Only one orientation or graphic count was checked.",
               "guard": "Lock control geometry and interaction flags in both orientations.",
               "check": "Move a control or change one portrait pixel and reject the pair."
+            }
+          ]
+        },
+        {
+          "id": "automatic-sprite-atlases",
+          "action": "Optimize sprite draws when adding, changing or packaging 2D images.",
+          "steps": [
+            "atlas-menu",
+            "atlas-build",
+            "atlas-review",
+            "atlas-method",
+            "atlas-run",
+            "atlas-plan",
+            "atlas-exclusions",
+            "atlas-apply",
+            "atlas-pages",
+            "atlas-edge",
+            "atlas-boundaries",
+            "atlas-limit",
+            "atlas-replay",
+            "atlas-example",
+            "atlas-fixture",
+            "atlas-click",
+            "atlas-rounds",
+            "atlas-window",
+            "atlas-board",
+            "atlas-probe",
+            "atlas-compare",
+            "atlas-test"
+          ],
+          "result": "The operator sees the inventory, guarded plan, actual page previews and matched player evidence.",
+          "verify": "Use the WebGL board, existing atlas replay and test_sprite_atlas.",
+          "pitfalls": [
+            {
+              "symptom": "An existing atlas appears as one page per texture.",
+              "cause": "Build-only sprites still reference source textures in the Editor.",
+              "guard": "Read the packed preview and verify actual player counters.",
+              "check": "Lower the existing page limit to 256 and verify a 1 + 14 split. Check unchanged GUIDs and reject duplicate creation."
             }
           ]
         }
@@ -963,7 +1156,12 @@
         "site",
         "tests/test_site.py"
       ],
-      "dependencies": [],
+      "dependencies": [
+        {
+          "module": "performance",
+          "reason": "Follow the same image intake and comparison procedure for UI edits and player builds."
+        }
+      ],
       "code_targets": [
         {
           "id": "show-case",
@@ -999,6 +1197,27 @@
           "anchor": "\"id\":\"canvas\", \"tab\":\"UI 合批\", \"title\":\"把 24 个界面图标放进同一页\",",
           "symbol": "canvas",
           "summary": "Compare matched icon draws on the case viewer."
+        },
+        {
+          "id": "atlas-tab",
+          "file": "site/cases.js",
+          "symbol": "sprites",
+          "anchor": "\"id\":\"sprites\", \"tab\":\"UI 图集\", \"title\":\"让 120 个按钮共用一张图集\",",
+          "summary": "Use the generated board captures and command counts."
+        },
+        {
+          "id": "atlas-frame",
+          "file": "site/style.css",
+          "symbol": "Sprite comparison",
+          "anchor": "#compare[data-id=lighting] img, #compare[data-id=sprites] img { width:100%; height:100%; image-rendering:auto }",
+          "summary": "Show both full player captures at their original aspect ratio."
+        },
+        {
+          "id": "atlas-proof",
+          "file": "tests/test_site.py",
+          "symbol": "test_case_measurements_and_captures",
+          "anchor": "elif case[\"id\"] == \"sprites\":",
+          "summary": "Verify the displayed values against the player evidence."
         }
       ],
       "features": [
@@ -1040,6 +1259,26 @@
               "check": "Check matching output size, different images and all six time windows."
             }
           ]
+        },
+        {
+          "id": "automatic-sprite-atlases",
+          "action": "Compare native sprite captures in the viewer.",
+          "steps": [
+            "atlas-tab",
+            "atlas-frame",
+            "atlas-proof",
+            "performance/atlas-probe"
+          ],
+          "result": "The sprite tab switches to commands and matched captures.",
+          "verify": "Run test_site and switch back to a byte comparison.",
+          "pitfalls": [
+            {
+              "symptom": "A command count shows bytes.",
+              "cause": "The default viewer unit is bytes.",
+              "guard": "Set the command unit explicitly.",
+              "check": "Check both label and totals."
+            }
+          ]
         }
       ]
     },
@@ -1053,7 +1292,12 @@
         "VERSION",
         "scripts/companion_update.py"
       ],
-      "dependencies": [],
+      "dependencies": [
+        {
+          "module": "performance",
+          "reason": "Follow the same image intake and comparison procedure for UI edits and player builds."
+        }
+      ],
       "code_targets": [
         {
           "id": "daily-update",
@@ -1082,6 +1326,20 @@
           "symbol": "Compare 3D lighting",
           "anchor": "[Compare 3D lighting](examples/car-lighting/README.md) on an actual URP car. Start with render scale, then inspect direct light, mixed baking, reflections, paths and Volumes. [Check a saved comparison](unity-performance-skill/references/lighting-results.md#verify-a-lighting-run) before reusing it.",
           "summary": "Make the measured car reachable at the public entry."
+        },
+        {
+          "id": "atlas-operation",
+          "file": "SKILL.md",
+          "symbol": "Sprite atlas intake",
+          "anchor": "Whenever a task adds, edits or packages 2D/UI images, automatically [optimize sprite atlases](unity-performance-skill/references/draw-calls.md#optimize-sprite-atlases). Check inputs on a plain WebGL build. Skip code-only work. Keep read-only work advisory.",
+          "summary": "Carry delivery and artwork through the same procedure."
+        },
+        {
+          "id": "atlas-example",
+          "file": "README.md",
+          "symbol": "WebGL badge board",
+          "anchor": "[Automatic sprite atlas trials](unity-performance-skill/references/draw-calls.md#optimize-sprite-atlases) cover even a single icon or a plain player build. Replay the [WebGL badge board](examples/draw-calls/sprites/README.md) with its generated inputs.",
+          "summary": "Link the replay from the release."
         }
       ],
       "features": [
@@ -1120,6 +1378,25 @@
           ],
           "result": "Both entries lead to the measured comparison and input checks.",
           "verify": "Run test_site and inspect the two linked procedures."
+        },
+        {
+          "id": "automatic-sprite-atlases",
+          "action": "Start automatic sprite work without a performance keyword.",
+          "steps": [
+            "atlas-operation",
+            "atlas-example",
+            "performance/atlas-method"
+          ],
+          "result": "The menu leads to a playable test.",
+          "verify": "Verify local links and installed routing.",
+          "pitfalls": [
+            {
+              "symptom": "Unchanged art skips review.",
+              "cause": "Only source changes triggered admission.",
+              "guard": "Check the actual package contents.",
+              "check": "Use a plain build brief."
+            }
+          ]
         }
       ]
     }

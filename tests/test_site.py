@@ -21,7 +21,7 @@ class EvidenceTests(unittest.TestCase):
     def test_case_measurements_and_captures(self):
         data = (ROOT / "site/cases.js").read_text(encoding="utf-8")
         cases = json.loads(data.split("const cases = ", 1)[1].strip().removesuffix(";"))
-        self.assertEqual([c["id"] for c in cases], ["texture", "slice", "ripple", "atlas", "gradient", "caps", "draws", "canvas", "lighting"])
+        self.assertEqual([c["id"] for c in cases], ["texture", "slice", "ripple", "atlas", "gradient", "caps", "draws", "canvas", "lighting", "sprites"])
         for case in cases:
             with self.subTest(case=case["id"]):
                 self.assertNotIn("只读", case["prompt"])
@@ -43,6 +43,14 @@ class EvidenceTests(unittest.TestCase):
                     means = [sum(map(float, cell.split(","))) / 1440 for cell in windows.split("|")[2:4]]
                     self.assertEqual(case["values"], [round(ms,3) for ms in means])
                     self.assertEqual(case["rows"][0][1], " → ".join(f"{1000/ms:.1f}" for ms in means))
+                elif case["id"] == "sprites":
+                    self.assertNotEqual(frames[0], frames[1])
+                    evidence = json.loads((path.parent / "evidence.json").read_text())["players"]
+                    pair = [evidence[k] for k in ("current", "tuned")]
+                    self.assertEqual(case["unit"], " 次")
+                    self.assertEqual(case["values"], [s["draws"] for s in pair])
+                    self.assertEqual(case["rows"][0][1], " → ".join(str(s["textures"]) for s in pair))
+                    self.assertEqual(case["rows"][1][1], " → ".join(f"{s['download']:,}" for s in pair) + " B")
                 elif case["id"] == "texture":
                     result = json.loads((path.parent / "ImportAtlas.json").read_text())
                     self.assertEqual(case["values"], [result[k]["textureObjectBytes"] for k in ("before", "after")])

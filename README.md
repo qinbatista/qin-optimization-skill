@@ -1,6 +1,8 @@
 # Qin Optimization for Unity
 
-[Version 1.9.1](VERSION)
+[Version 1.10.0](VERSION)
+
+[Automatic sprite atlas trials](unity-performance-skill/references/draw-calls.md#optimize-sprite-atlases) cover even a single icon or a plain player build. Replay the [WebGL badge board](examples/draw-calls/sprites/README.md) with its generated inputs.
 
 [Compare 3D lighting](examples/car-lighting/README.md) on an actual URP car. Start with render scale, then inspect direct light, mixed baking, reflections, paths and Volumes. [Check a saved comparison](unity-performance-skill/references/lighting-results.md#verify-a-lighting-run) before reusing it.
 

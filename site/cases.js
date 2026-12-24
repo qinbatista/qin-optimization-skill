@@ -80,5 +80,14 @@ const cases = [
     "captures":["examples/car-lighting/current.jpg","examples/car-lighting/native.jpg"],
     "source":"examples/car-lighting/README.md#replay-the-car",
     "prompt":"用 Qin Unity 实测这个游戏的 3D 光照优化。先复审当前相机和光照数据，固定分辨率、画质与运动轨迹，按场景逐项录制灯光、烘焙、反射、渲染路径与 Volume。左边当前版本，右边候选。核对 FPS、P95、CPU、GPU 和常驻内存，标明画质代价与复测条件。"
+  },
+  {
+    "id":"sprites", "tab":"UI 图集", "title":"让 120 个按钮共用一张图集",
+    "text":"15 种徽章在同一界面出现。直接打图集会多下载 18,252 字节。过度缩小会让橙色徽章变糊。保留 128 像素后，再逐档测试压缩。放大检查轮廓与细线。",
+    "metric":"每帧 Draw Call", "unit":" 次", "values":[16,2],
+    "rows":[["贴图数量","32 → 18"],["压缩后下载","4,921,513 → 4,919,645 B"]],
+    "captures":["examples/draw-calls/sprites/current.png","examples/draw-calls/sprites/tuned.png"],
+    "source":"examples/draw-calls/sprites/README.md#replay-the-board",
+    "prompt":"用 Qin Unity 优化这次新增、修改或打包的 2D 和 UI 图片。按界面和加载时机复审已有图集与最大显示尺寸。逐项对比绘制次数、显存、下载、画质、点击和布局，用同一玩家包场景轮流测速并回退无效改动。"
   }
 ];

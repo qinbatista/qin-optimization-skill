@@ -1,0 +1,1513 @@
+{
+    "target": "WebGL",
+    "pipeline": "Built-in",
+    "action": "plan",
+    "packer": "SpriteAtlasV2",
+    "complete": true,
+    "srpBatcher": false,
+    "pipelineBatcher": "",
+    "inventory": [
+        {
+            "path": "Assets/Badge00.png",
+            "guid": "1917f11d8fb944fe59751ebadc7c8902",
+            "format": "ASTC_4x4",
+            "owner": "",
+            "reason": "",
+            "width": 240,
+            "height": 240,
+            "sourceWidth": 240,
+            "sourceHeight": 240,
+            "peakWidth": 60,
+            "peakHeight": 60,
+            "suggestedMax": 64,
+            "bytes": 57600,
+            "uses": [
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge00.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge00.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge00.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge00.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge00.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge00.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge00.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge00.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                }
+            ]
+        },
+        {
+            "path": "Assets/Badge01.png",
+            "guid": "de6d5c44ff20c401bbdcdbb007b733e3",
+            "format": "ASTC_4x4",
+            "owner": "",
+            "reason": "",
+            "width": 60,
+            "height": 60,
+            "sourceWidth": 60,
+            "sourceHeight": 60,
+            "peakWidth": 60,
+            "peakHeight": 60,
+            "suggestedMax": 0,
+            "bytes": 3600,
+            "uses": [
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge01.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge01.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge01.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge01.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge01.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge01.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge01.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge01.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                }
+            ]
+        },
+        {
+            "path": "Assets/Badge02.png",
+            "guid": "3a83d79dd942047e9b0a09bc42f0dea4",
+            "format": "ASTC_4x4",
+            "owner": "",
+            "reason": "",
+            "width": 60,
+            "height": 60,
+            "sourceWidth": 60,
+            "sourceHeight": 60,
+            "peakWidth": 60,
+            "peakHeight": 60,
+            "suggestedMax": 0,
+            "bytes": 3600,
+            "uses": [
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge02.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge02.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge02.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge02.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge02.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge02.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge02.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge02.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                }
+            ]
+        },
+        {
+            "path": "Assets/Badge03.png",
+            "guid": "f01dd76f0e130477e8367503ffde8c56",
+            "format": "ASTC_4x4",
+            "owner": "",
+            "reason": "",
+            "width": 60,
+            "height": 60,
+            "sourceWidth": 60,
+            "sourceHeight": 60,
+            "peakWidth": 60,
+            "peakHeight": 60,
+            "suggestedMax": 0,
+            "bytes": 3600,
+            "uses": [
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge03.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge03.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge03.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge03.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge03.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge03.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge03.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge03.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                }
+            ]
+        },
+        {
+            "path": "Assets/Badge04.png",
+            "guid": "993bc933419114ef681d3f73ac4f4f91",
+            "format": "ASTC_4x4",
+            "owner": "",
+            "reason": "",
+            "width": 60,
+            "height": 60,
+            "sourceWidth": 60,
+            "sourceHeight": 60,
+            "peakWidth": 60,
+            "peakHeight": 60,
+            "suggestedMax": 0,
+            "bytes": 3600,
+            "uses": [
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge04.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge04.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge04.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge04.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge04.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge04.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge04.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge04.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                }
+            ]
+        },
+        {
+            "path": "Assets/Badge05.png",
+            "guid": "6d093826b8a414e3b8a7cd8fd5a94b54",
+            "format": "ASTC_4x4",
+            "owner": "",
+            "reason": "",
+            "width": 60,
+            "height": 60,
+            "sourceWidth": 60,
+            "sourceHeight": 60,
+            "peakWidth": 60,
+            "peakHeight": 60,
+            "suggestedMax": 0,
+            "bytes": 3600,
+            "uses": [
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge05.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge05.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge05.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge05.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge05.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge05.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge05.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge05.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                }
+            ]
+        },
+        {
+            "path": "Assets/Badge06.png",
+            "guid": "245fc628da7584970a4d512481c50627",
+            "format": "ASTC_4x4",
+            "owner": "",
+            "reason": "",
+            "width": 60,
+            "height": 60,
+            "sourceWidth": 60,
+            "sourceHeight": 60,
+            "peakWidth": 60,
+            "peakHeight": 60,
+            "suggestedMax": 0,
+            "bytes": 3600,
+            "uses": [
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge06.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge06.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge06.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge06.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge06.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge06.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge06.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge06.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                }
+            ]
+        },
+        {
+            "path": "Assets/Badge07.png",
+            "guid": "b5b40d214569140bd9a855a3801909ed",
+            "format": "ASTC_4x4",
+            "owner": "",
+            "reason": "",
+            "width": 60,
+            "height": 60,
+            "sourceWidth": 60,
+            "sourceHeight": 60,
+            "peakWidth": 60,
+            "peakHeight": 60,
+            "suggestedMax": 0,
+            "bytes": 3600,
+            "uses": [
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge07.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge07.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge07.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge07.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge07.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge07.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge07.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge07.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                }
+            ]
+        },
+        {
+            "path": "Assets/Badge08.png",
+            "guid": "46e0db101a55545b69383e5670acf790",
+            "format": "ASTC_4x4",
+            "owner": "",
+            "reason": "",
+            "width": 60,
+            "height": 60,
+            "sourceWidth": 60,
+            "sourceHeight": 60,
+            "peakWidth": 60,
+            "peakHeight": 60,
+            "suggestedMax": 0,
+            "bytes": 3600,
+            "uses": [
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge08.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge08.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge08.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge08.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge08.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge08.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge08.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge08.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                }
+            ]
+        },
+        {
+            "path": "Assets/Badge09.png",
+            "guid": "0d866f41726ec49afbfa168a5723dc57",
+            "format": "ASTC_4x4",
+            "owner": "",
+            "reason": "",
+            "width": 60,
+            "height": 60,
+            "sourceWidth": 60,
+            "sourceHeight": 60,
+            "peakWidth": 60,
+            "peakHeight": 60,
+            "suggestedMax": 0,
+            "bytes": 3600,
+            "uses": [
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge09.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge09.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge09.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge09.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge09.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge09.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge09.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge09.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                }
+            ]
+        },
+        {
+            "path": "Assets/Badge10.png",
+            "guid": "208400a5e8427408888c24efe6f3102d",
+            "format": "ASTC_4x4",
+            "owner": "",
+            "reason": "",
+            "width": 60,
+            "height": 60,
+            "sourceWidth": 60,
+            "sourceHeight": 60,
+            "peakWidth": 60,
+            "peakHeight": 60,
+            "suggestedMax": 0,
+            "bytes": 3600,
+            "uses": [
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge10.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge10.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge10.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge10.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge10.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge10.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge10.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge10.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                }
+            ]
+        },
+        {
+            "path": "Assets/Badge11.png",
+            "guid": "bd04669a703fe4f8489e7d80e172e898",
+            "format": "ASTC_4x4",
+            "owner": "",
+            "reason": "",
+            "width": 60,
+            "height": 60,
+            "sourceWidth": 60,
+            "sourceHeight": 60,
+            "peakWidth": 60,
+            "peakHeight": 60,
+            "suggestedMax": 0,
+            "bytes": 3600,
+            "uses": [
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge11.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge11.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge11.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge11.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge11.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge11.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge11.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge11.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                }
+            ]
+        },
+        {
+            "path": "Assets/Badge12.png",
+            "guid": "476856c15007b407da642ac8e63527a1",
+            "format": "ASTC_4x4",
+            "owner": "",
+            "reason": "",
+            "width": 60,
+            "height": 60,
+            "sourceWidth": 60,
+            "sourceHeight": 60,
+            "peakWidth": 60,
+            "peakHeight": 60,
+            "suggestedMax": 0,
+            "bytes": 3600,
+            "uses": [
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge12.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge12.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge12.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge12.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge12.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge12.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge12.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge12.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                }
+            ]
+        },
+        {
+            "path": "Assets/Badge13.png",
+            "guid": "06c8cbb0902054842a568185312187f8",
+            "format": "ASTC_4x4",
+            "owner": "",
+            "reason": "",
+            "width": 60,
+            "height": 60,
+            "sourceWidth": 60,
+            "sourceHeight": 60,
+            "peakWidth": 60,
+            "peakHeight": 60,
+            "suggestedMax": 0,
+            "bytes": 3600,
+            "uses": [
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge13.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge13.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge13.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge13.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge13.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge13.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge13.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge13.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                }
+            ]
+        },
+        {
+            "path": "Assets/Badge14.png",
+            "guid": "0fc9c1e18bb9a4fefaf783abfb1416f1",
+            "format": "ASTC_4x4",
+            "owner": "",
+            "reason": "",
+            "width": 60,
+            "height": 60,
+            "sourceWidth": 60,
+            "sourceHeight": 60,
+            "peakWidth": 60,
+            "peakHeight": 60,
+            "suggestedMax": 0,
+            "bytes": 3600,
+            "uses": [
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge14.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge14.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge14.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge14.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge14.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge14.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge14.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                },
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "1280x720",
+                    "binding": "Badge14.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                }
+            ]
+        },
+        {
+            "path": "Assets/Hairline.png",
+            "guid": "aeda53e2301d14cdeb4d68526263db40",
+            "format": "ASTC_4x4",
+            "owner": "",
+            "reason": "thin strip",
+            "width": 1,
+            "height": 56,
+            "sourceWidth": 1,
+            "sourceHeight": 56,
+            "peakWidth": 60,
+            "peakHeight": 60,
+            "suggestedMax": 0,
+            "bytes": 224,
+            "uses": [
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "exclusions",
+                    "binding": "Hairline.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                }
+            ]
+        },
+        {
+            "path": "Assets/Other.png",
+            "guid": "dde64600091714280afa1be66d72139b",
+            "format": "ASTC_4x4",
+            "owner": "",
+            "reason": "",
+            "width": 58,
+            "height": 58,
+            "sourceWidth": 58,
+            "sourceHeight": 58,
+            "peakWidth": 60,
+            "peakHeight": 60,
+            "suggestedMax": 0,
+            "bytes": 3600,
+            "uses": [
+                {
+                    "screen": "archive",
+                    "lifetime": "later",
+                    "layout": "1280x720",
+                    "binding": "Other.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                }
+            ]
+        },
+        {
+            "path": "Assets/Shared.png",
+            "guid": "c9faf8aec0da3416f9024266fed31330",
+            "format": "ASTC_4x4",
+            "owner": "",
+            "reason": "material or raw texture",
+            "width": 48,
+            "height": 48,
+            "sourceWidth": 48,
+            "sourceHeight": 48,
+            "peakWidth": 60,
+            "peakHeight": 60,
+            "suggestedMax": 0,
+            "bytes": 2304,
+            "uses": [
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "exclusions",
+                    "binding": "Shared.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                }
+            ]
+        },
+        {
+            "path": "Assets/Solid.png",
+            "guid": "7f32cad32e79a4813bc6ac026316769e",
+            "format": "ASTC_4x4",
+            "owner": "",
+            "reason": "solid",
+            "width": 32,
+            "height": 32,
+            "sourceWidth": 32,
+            "sourceHeight": 32,
+            "peakWidth": 60,
+            "peakHeight": 60,
+            "suggestedMax": 0,
+            "bytes": 1024,
+            "uses": [
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "exclusions",
+                    "binding": "Solid.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                }
+            ]
+        },
+        {
+            "path": "Assets/Tile.png",
+            "guid": "4a0b01117c83a4df9bb037d918f1138a",
+            "format": "ASTC_4x4",
+            "owner": "",
+            "reason": "tiled or repeating",
+            "width": 48,
+            "height": 48,
+            "sourceWidth": 48,
+            "sourceHeight": 48,
+            "peakWidth": 60,
+            "peakHeight": 60,
+            "suggestedMax": 0,
+            "bytes": 2304,
+            "uses": [
+                {
+                    "screen": "board",
+                    "lifetime": "round",
+                    "layout": "exclusions",
+                    "binding": "Tile.m_Sprite",
+                    "width": 60,
+                    "height": 60,
+                    "active": true
+                }
+            ]
+        }
+    ],
+    "atlases": [],
+    "reviewPrefabs": [],
+    "groups": [
+        {
+            "screen": "board",
+            "lifetime": "round",
+            "existing": "",
+            "edge": 512,
+            "members": [
+                "Assets/Badge00.png",
+                "Assets/Badge13.png",
+                "Assets/Badge09.png",
+                "Assets/Badge14.png",
+                "Assets/Badge10.png",
+                "Assets/Badge06.png",
+                "Assets/Badge02.png",
+                "Assets/Badge08.png",
+                "Assets/Badge12.png",
+                "Assets/Badge05.png",
+                "Assets/Badge04.png",
+                "Assets/Badge07.png",
+                "Assets/Badge11.png",
+                "Assets/Badge01.png",
+                "Assets/Badge03.png"
+            ]
+        },
+        {
+            "screen": "archive",
+            "lifetime": "later",
+            "existing": "",
+            "edge": 64,
+            "members": [
+                "Assets/Other.png"
+            ]
+        }
+    ],
+    "pages": []
+}

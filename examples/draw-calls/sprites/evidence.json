@@ -1,0 +1,567 @@
+{
+  "editor": "6000.3.6f1",
+  "platform": "WebGL 2, Apple M4, offscreen WebKit, built-in, Gamma",
+  "srpBatcher": false,
+  "size": [
+    1280,
+    720
+  ],
+  "phone": "untested",
+  "cpu": 10,
+  "order": [
+    [
+      "current",
+      "ordinary",
+      "tuned"
+    ],
+    [
+      "ordinary",
+      "tuned",
+      "current"
+    ],
+    [
+      "tuned",
+      "current",
+      "ordinary"
+    ],
+    [
+      "current",
+      "ordinary",
+      "tuned"
+    ],
+    [
+      "ordinary",
+      "tuned",
+      "current"
+    ],
+    [
+      "tuned",
+      "current",
+      "ordinary"
+    ]
+  ],
+  "players": {
+    "current": {
+      "size": [
+        1280,
+        720
+      ],
+      "draws": 16,
+      "textures": 32,
+      "textureBytes": 11238873,
+      "heap": 33554432,
+      "peakTextureBytes": 11238873,
+      "fps": 752.9545454545455,
+      "frameMs": 1.3288957799728118,
+      "spread": 499.3896752362481,
+      "download": 4921513,
+      "unpacked": 16983441,
+      "sha256": "cde55e2b20075b63b2005b02c84447214e90f89ff205108f1de2129e4c87f9d2",
+      "meanRGB": 0,
+      "selectedRGB": 0,
+      "rounds": [
+        {
+          "load": [
+            250.58251953125,
+            212.3427734375,
+            189.4150390625
+          ],
+          "draws": 16,
+          "board": {
+            "16": 42
+          },
+          "click": {
+            "16": 41
+          },
+          "fps": 734.5454545454545,
+          "frameMs": 1.3613861386138615,
+          "samples": 1617,
+          "usedWasm": 24286352
+        },
+        {
+          "load": [
+            254.08203125,
+            223.25,
+            195.4755859375
+          ],
+          "draws": 16,
+          "board": {
+            "16": 43
+          },
+          "click": {
+            "16": 43
+          },
+          "fps": 831.8181818181819,
+          "frameMs": 1.2021857923497268,
+          "samples": 1831,
+          "usedWasm": 24280088
+        },
+        {
+          "load": [
+            241.98095703125,
+            222.8515625,
+            196.13330078125
+          ],
+          "draws": 16,
+          "board": {
+            "16": 43
+          },
+          "click": {
+            "16": 43
+          },
+          "fps": 771.3636363636364,
+          "frameMs": 1.296405421331762,
+          "samples": 1698,
+          "usedWasm": 24279936
+        },
+        {
+          "load": [
+            15.771484375,
+            52.35009765625,
+            106.640625
+          ],
+          "draws": 16,
+          "board": {
+            "16": 44
+          },
+          "click": {
+            "16": 44
+          },
+          "fps": 566.1063153112221,
+          "frameMs": 1.7664526484751204,
+          "samples": 1247,
+          "usedWasm": 24279936
+        },
+        {
+          "load": [
+            9.58203125,
+            43.9716796875,
+            99.8125
+          ],
+          "draws": 16,
+          "board": {
+            "16": 44
+          },
+          "click": {
+            "16": 44
+          },
+          "fps": 552.4285065819337,
+          "frameMs": 1.810188989317995,
+          "samples": 1218,
+          "usedWasm": 24279936
+        },
+        {
+          "load": [
+            10.34228515625,
+            41.41259765625,
+            97.2734375
+          ],
+          "draws": 16,
+          "board": {
+            "16": 44
+          },
+          "click": {
+            "16": 44
+          },
+          "fps": 1051.8181818181818,
+          "frameMs": 0.9507346585998271,
+          "samples": 2315,
+          "usedWasm": 24279936
+        }
+      ],
+      "verdict": "control"
+    },
+    "ordinary": {
+      "size": [
+        1280,
+        720
+      ],
+      "draws": 2,
+      "textures": 18,
+      "textureBytes": 11261945,
+      "heap": 33554432,
+      "peakTextureBytes": 11261945,
+      "fps": 691.442216347941,
+      "frameMs": 1.4504494610799195,
+      "spread": 593.0723679335116,
+      "timing": "看不出差别",
+      "download": 4939765,
+      "unpacked": 17002247,
+      "sha256": "998ea7b015178857bdd6b90cff3163cd0494dc4520b4b5fddb15776c36838d6f",
+      "meanRGB": 0.19350694444444447,
+      "selectedRGB": 0.1933832465277778,
+      "rounds": [
+        {
+          "load": [
+            271.73583984375,
+            219.046875,
+            192.2158203125
+          ],
+          "draws": 2,
+          "board": {
+            "2": 43
+          },
+          "click": {
+            "2": 42
+          },
+          "fps": 797.2727272727273,
+          "frameMs": 1.2542759407069555,
+          "samples": 1755,
+          "usedWasm": 24265160
+        },
+        {
+          "load": [
+            266.9091796875,
+            222.0771484375,
+            194.08154296875
+          ],
+          "draws": 2,
+          "board": {
+            "2": 34
+          },
+          "click": {
+            "2": 42
+          },
+          "fps": 654.2480690595185,
+          "frameMs": 1.5284722222222222,
+          "samples": 1441,
+          "usedWasm": 24265592
+        },
+        {
+          "load": [
+            227.78076171875,
+            220.666015625,
+            195.8212890625
+          ],
+          "draws": 2,
+          "board": {
+            "2": 43
+          },
+          "click": {
+            "2": 43
+          },
+          "fps": 728.6363636363636,
+          "frameMs": 1.372426699937617,
+          "samples": 1604,
+          "usedWasm": 24268360
+        },
+        {
+          "load": [
+            13.74560546875,
+            50.111328125,
+            104.89306640625
+          ],
+          "draws": 2,
+          "board": {
+            "2": 44
+          },
+          "click": {
+            "2": 44
+          },
+          "fps": 546.7756584922797,
+          "frameMs": 1.8289036544850499,
+          "samples": 1205,
+          "usedWasm": 24263928
+        },
+        {
+          "load": [
+            11.4521484375,
+            46.6875,
+            102.07421875
+          ],
+          "draws": 2,
+          "board": {
+            "2": 44
+          },
+          "click": {
+            "2": 44
+          },
+          "fps": 541.5342714480254,
+          "frameMs": 1.8466051969823973,
+          "samples": 1194,
+          "usedWasm": 24263928
+        },
+        {
+          "load": [
+            11.275390625,
+            40.57763671875,
+            96.32373046875
+          ],
+          "draws": 2,
+          "board": {
+            "2": 44
+          },
+          "click": {
+            "2": 44
+          },
+          "fps": 1134.606639381537,
+          "frameMs": 0.8813627254509018,
+          "samples": 2496,
+          "usedWasm": 24263984
+        }
+      ],
+      "verdict": "revert",
+      "page": {
+        "atlas": "Assets/BadgePage.spriteatlasv2",
+        "format": "ASTC_4x4",
+        "preview": "ordinary-page.png",
+        "review": "",
+        "width": 512,
+        "height": 256,
+        "sprites": 15,
+        "fill": 0.823974609375,
+        "bytes": 131072
+      }
+    },
+    "tuned": {
+      "size": [
+        1280,
+        720
+      ],
+      "draws": 2,
+      "textures": 18,
+      "textureBytes": 11190041,
+      "heap": 33554432,
+      "peakTextureBytes": 11190041,
+      "fps": 812.2727272727273,
+      "frameMs": 1.2336482147653702,
+      "spread": 401.81818181818187,
+      "timing": "看不出差别",
+      "download": 4919645,
+      "unpacked": 16979249,
+      "sha256": "d31639df187b948835bc75b19ebefe6d8b204d8aef34c164311ac7c91f71070b",
+      "meanRGB": 1.0842708333333333,
+      "selectedRGB": 1.0804040075231482,
+      "rounds": [
+        {
+          "load": [
+            266.12109375,
+            220.38330078125,
+            193.1611328125
+          ],
+          "draws": 2,
+          "board": {
+            "2": 43
+          },
+          "click": {
+            "2": 42
+          },
+          "fps": 744.3130118289354,
+          "frameMs": 1.343520782396088,
+          "samples": 1637,
+          "usedWasm": 24264800
+        },
+        {
+          "load": [
+            260.61328125,
+            222.7958984375,
+            194.822265625
+          ],
+          "draws": 2,
+          "board": {
+            "2": 44
+          },
+          "click": {
+            "2": 43
+          },
+          "fps": 704.0909090909091,
+          "frameMs": 1.4202711426726922,
+          "samples": 1550,
+          "usedWasm": 24264200
+        },
+        {
+          "load": [
+            247.515625,
+            223.21142578125,
+            195.94140625
+          ],
+          "draws": 2,
+          "board": {
+            "2": 43
+          },
+          "click": {
+            "2": 42
+          },
+          "fps": 775.4545454545455,
+          "frameMs": 1.2895662368112544,
+          "samples": 1707,
+          "usedWasm": 24264032
+        },
+        {
+          "load": [
+            13.65283203125,
+            48.9033203125,
+            103.82470703125
+          ],
+          "draws": 2,
+          "board": {
+            "2": 44
+          },
+          "click": {
+            "2": 44
+          },
+          "fps": 849.0909090909091,
+          "frameMs": 1.177730192719486,
+          "samples": 1869,
+          "usedWasm": 24264032
+        },
+        {
+          "load": [
+            10.3056640625,
+            45.28125,
+            100.92822265625
+          ],
+          "draws": 2,
+          "board": {
+            "2": 44
+          },
+          "click": {
+            "2": 44
+          },
+          "fps": 1105.909090909091,
+          "frameMs": 0.9042334566378956,
+          "samples": 2434,
+          "usedWasm": 24264032
+        },
+        {
+          "load": [
+            10.07958984375,
+            42.416015625,
+            98.2822265625
+          ],
+          "draws": 2,
+          "board": {
+            "2": 44
+          },
+          "click": {
+            "2": 44
+          },
+          "fps": 1090.0409276944065,
+          "frameMs": 0.9173967459324155,
+          "samples": 2398,
+          "usedWasm": 24264144
+        }
+      ],
+      "verdict": "keep",
+      "page": {
+        "atlas": "Assets/BadgePage.spriteatlasv2",
+        "format": "ASTC_6x6",
+        "preview": "tuned-page.png",
+        "review": "Check page limit, padding and co-resident shapes. Document remaining space.",
+        "width": 512,
+        "height": 256,
+        "sprites": 15,
+        "fill": 0.509521484375,
+        "bytes": 59168
+      }
+    }
+  },
+  "diagnostics": {
+    "64-4x4": {
+      "download": 4930662,
+      "unpacked": 16991427,
+      "sha256": "fe3cdbfa8ca04e091da7751e425695b55d9fa9d785247b081941bc8fbd1e8e0f"
+    },
+    "64-5x5": {
+      "download": 4921442,
+      "unpacked": 16981077,
+      "sha256": "a1bbd0c865aa0395fd1854ad9f1190e1c3364ffa987a0fa8b5ee6fd780aa8de8"
+    },
+    "240-5x5": {
+      "download": 4929474,
+      "unpacked": 16989419,
+      "sha256": "e25f3244b6038bc9051abc5c0be3520225d31c2d36caffe59e9781f9963a8de5"
+    },
+    "240-6x6": {
+      "download": 4921783,
+      "unpacked": 16981928,
+      "sha256": "9145c9c8126f5a02845d6ebfbdf6132e412ac51e89972016dce2578f470aec2e"
+    },
+    "128-5x5": {
+      "download": 4925140,
+      "unpacked": 16985103,
+      "sha256": "b4c6fc14f087e85e6f33d509122568ed4f2589c7cccd13cc76a857e53b737710"
+    }
+  },
+  "files": {
+    "Badge00.png": "9347ddcc824102133f82271de2489d66d5fb90c644329783903ec5d0e64deaa4",
+    "BadgeBoard.cs": "9c6e68ca5ffb5565a5e8d2f96daa4e21bb98ec45e711abc27cc868edf850001e",
+    "BuildBoard.cs": "0be9ef64ad024ffddc809b8da8272fe2181371098967a68c0111170180245a45",
+    "Offscreen.m": "905d767554ff205c24cf8ef78e06a63887bd02194e7c21cb8c4e665825bb3a81",
+    "board.html": "16193aeb18ef75ce57fcc83c395af7990fe7ec0638d84164b0fea4f02a0b57f9",
+    "current-selected.png": "7c7fc75f861d555c63ddb5ac64f754ce674cceda003cfc1f47fac89d5b2abb12",
+    "current.png": "60a4963bd7a78935da331da3ba4d837c12b8202dfc44730403eb4b46f3a2ac7b",
+    "ordinary-page.png": "07cb582b0da9131c97a93afa3010314706bed99bb9399f0a5d8ada92942d2bfd",
+    "ordinary-selected.png": "30af310064c8430db57144c36a4bfa431a7d145899db0852fb2d5f1210c04b44",
+    "ordinary.png": "210d55a43df5eb1f8062cc841a1630b8593f011c89c2b748a6a4e033814acd71",
+    "plan.json": "d41ee1e58c8e36b9ba95d37c6f44f8c7ff84bf2b5fbcfcf3ac6b38ac6c726a3b",
+    "probe.js": "2359df5711e3d18a01f5112600e79e2e92ee2722816ee87b22e3aa3c2643d026",
+    "replay.py": "dd5ebfa0694c66e92167cfc890872c0804fd0ee2d6e410b8b799d42ef4465a66",
+    "sized-page.png": "f8109f234a152a42cfdbb8169d7b0a5237cd6dc64f4f02b1d9a44b6eb1e7eb9a",
+    "tuned-page.png": "bdde81f376a1944afb00d2fa9c70881d2241e2ac5a8bd188772b448530ca82b8",
+    "tuned-selected.png": "6d493b973cf5c81968a2f6e35b425cf998b96a6690588274187741711b0f920e",
+    "tuned.png": "f3ea7e2827d7a8a65d7a70ea0c576fd125011a76791f5135e1bf9e6de2d73e82",
+    "views.json": "f476312e245aa1a9d69908346ecdfd512b2c8ad726cc13a531661ace7652a38e",
+    "split-1.png": "a5efb715a1271b7c2566a88d91b03fac71975a81c2c7c4539fb72e3ea8f373fb",
+    "split-2.png": "742dbacbccb2baa4a89eed3dde36c0431ecda69689b75c22310e37805650ed7f",
+    "edges.json": "387c8a728209338d77671059d576ab8060c15545e3b080ff646c93bf3e70a66f",
+    "edges.png": "9e99b87250a1e573ebb323157c830f2a4dac8621d0fe7bb4f05685d24ca39819",
+    "BuildEdges.cs": "c53c4f34369917007238feb9024beb64cbc486bb00092728cc69ad33468da5ca"
+  },
+  "limitTrial": {
+    "maxEdge": 256,
+    "pages": [
+      {
+        "atlas": "Assets/BadgePage.spriteatlasv2",
+        "format": "ASTC_4x4",
+        "preview": "split-1.png",
+        "review": "",
+        "width": 256,
+        "height": 256,
+        "sprites": 1,
+        "fill": 0.87890625,
+        "bytes": 65536
+      },
+      {
+        "atlas": "Assets/BadgePage.spriteatlasv2",
+        "format": "ASTC_4x4",
+        "preview": "split-2.png",
+        "review": "Check page limit, padding and co-resident shapes. Document remaining space.",
+        "width": 256,
+        "height": 256,
+        "sprites": 14,
+        "fill": 0.76904296875,
+        "bytes": 65536
+      }
+    ]
+  },
+  "edgeTrial": {
+    "sha256": "3b23af84a96e4d15f5c04989e30ceac5095db105f78d336e36d25cd5feb8176a",
+    "rectangles": [
+      [
+        80,
+        280,
+        400,
+        440
+      ],
+      [
+        480,
+        280,
+        800,
+        440
+      ],
+      [
+        880,
+        280,
+        1200,
+        440
+      ]
+    ],
+    "meanRGB": [
+      0.0,
+      2.6185546875,
+      0.0
+    ],
+    "draws": 3
+  }
+}

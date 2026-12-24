@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>body{margin:0}canvas{display:block}</style>
+<canvas id="unity-canvas" tabindex="-1" width="1280" height="720"></canvas>
+<script src="probe.js"></script>
+<script src="Build/Player.loader.js"></script>
+<script>
+(async () => {
+  const canvas = document.querySelector("canvas");
+  const instance = await createUnityInstance(canvas, {
+    dataUrl:"Build/Player.data.gz", frameworkUrl:"Build/Player.framework.js.gz",
+    codeUrl:"Build/Player.wasm.gz", streamingAssetsUrl:"StreamingAssets", devicePixelRatio:1
+  });
+  await probe.wait(5200);
+  const board = await probe.measure("board", instance);
+  await probe.click(108,108);
+  await probe.wait(500);
+  probe.finish([board,await probe.measure("selected",instance,false)]);
+})().catch(e=>window.done=JSON.stringify({failure:String(e),errors:probe.errors}));
+</script>

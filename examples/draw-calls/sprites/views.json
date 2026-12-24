@@ -1,0 +1,8 @@
+{
+  "complete": true, "maxEdge": 512, "padding": 2,
+  "views": [
+    {"screen":"board","lifetime":"round","layout":"1280x720","prefab":"Assets/Board.prefab","pixelsPerUnit":1},
+    {"screen":"board","lifetime":"round","layout":"exclusions","prefab":"Assets/Controls.prefab","pixelsPerUnit":1},
+    {"screen":"archive","lifetime":"later","layout":"1280x720","prefab":"Assets/Archive.prefab","pixelsPerUnit":1}
+  ]
+}

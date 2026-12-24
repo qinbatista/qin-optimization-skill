@@ -1,5 +1,7 @@
 # Choose the platform before packaging
 
+Inspect the requested player and content bundles for 2D/UI images. If present, [run the atlas and draw call trials](draw-calls.md#optimize-sprite-atlases) before the final build, even if only packaging was requested.
+
 Resolve the receiving project, build target, graphics API, service mode, quality, input and comparison artifact. Keep project constraints and the [Data Saver workflow](game-saver.md) in force. Use an isolated build copy. Preserve the source project and the last working delivery until the candidate passes. Each target gets its own build settings, artifact, packages, evidence and release decision. Only build requested targets.
 
 | Target | Configure and package | Accept on the same target |

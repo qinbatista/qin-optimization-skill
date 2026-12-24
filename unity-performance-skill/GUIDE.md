@@ -30,6 +30,8 @@ Before building a game, tell the requester that Data Saver is the default, what 
 
 ## Review every Unity task
 
+For a single new icon, changed 2D/UI art or a build containing it, run [the automatic atlas step](references/draw-calls.md#optimize-sprite-atlases) before delivery.
+
 For game art optimization and continuations, [open every sheet before reviewing individual images](../unity-procedural-art-skill/references/image-review.md#work-through-the-whole-game). Automatically repeat this on texture or importer additions and edits with `--asset` or `--changed`. Verify all eight methods and check the final review with `--check`. Keep the current framework and respect explicit read-only scope.
 
 For a player build, start with [default game delivery](#default-game-delivery) before changing imports or launching the builder.
@@ -55,6 +57,8 @@ Start with the [frame inspection](references/draw-calls.md#compare-draw-calls). 
 ## Choose an operation
 
 Trace every draw request through [assets, meshes, UI, particles and passes](references/draw-calls.md#audit-the-whole-frame). [Compare a Canvas](references/draw-calls.md#compare-a-canvas) separately if it was absent from the captured view.
+
+Whenever a task adds, edits or packages 2D/UI images, automatically [optimize sprite atlases](references/draw-calls.md#optimize-sprite-atlases). Check inputs on a plain WebGL build. Skip code-only work. Keep read-only work advisory.
 
 For Draw Call, DrawCall, SetPass, 合批 or shadow costs, [compare draw calls](references/draw-calls.md#compare-draw-calls) and [run the URP replay](references/draw-calls.md#run-the-urp-replay). Preserve the original and turned views. Report extra mesh memory and pixel mismatches alongside command counts.
 
