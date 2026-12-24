@@ -53,5 +53,14 @@ const cases = [
     "captures":["unity-ui-art-optimization-skill/assets/captures/rounded-caps-before.png","unity-ui-art-optimization-skill/assets/captures/rounded-caps-after.png"],
     "source":"unity-ui-art-optimization-skill/references/reuse.md#keep-an-existing-pair-of-caps",
     "prompt":"用 Qin Unity 优化已有左右或上下边框的 Sliced 按钮和状态条。先总览全库，逐图检查单轴切片、Repeat 和复用。保持边框和代码框架不变，在目标格式下验证最小宽度、缩放、顶点和包体，应用有效改动并复审。"
+  },
+  {
+    "id":"draws", "tab":"Draw Call", "title":"把 35 个静止方块合成静态批次",
+    "text":"同一材质、两个机位，合批前后截图逐像素一致。引用的网格内存从 5,912 增至 103,976 字节，实际帧耗时还需在目标设备验证。",
+    "metric":"每帧 Draw Call", "unit":" 次", "values":[36,2],
+    "rows":[["SetPass","2 → 2"],["三角形","422 → 422"]],
+    "captures":["examples/draw-calls/grid/cubes/current-0.png","examples/draw-calls/grid/cubes/candidate-0.png"],
+    "source":"examples/draw-calls/README.md#reproduce-the-grid",
+    "prompt":"用 Qin Unity 优化这个场景的 Draw Call。先定位开销，分别试验静态合批、阴影和后处理，在原机位和转向后复审逐像素差异、SetPass、三角形和内存，报告真机帧耗时的验证范围。"
   }
 ];

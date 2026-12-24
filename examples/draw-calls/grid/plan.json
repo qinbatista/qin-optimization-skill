@@ -1,0 +1,27 @@
+{
+    "id": "grid",
+    "width": 1280,
+    "height": 720,
+    "warm": 12,
+    "frames": 24,
+    "jobs": [
+        {
+            "id": "cubes",
+            "scene": "",
+            "pipeline": "",
+            "revision": "grid-v1",
+            "yaw": [
+                0.0,
+                25.0
+            ],
+            "batchPaths": [
+                "Grid/"
+            ],
+            "stopCasting": [],
+            "bloom": 0,
+            "pointShadowsOff": false,
+            "scan": false,
+            "fixture": true
+        }
+    ]
+}

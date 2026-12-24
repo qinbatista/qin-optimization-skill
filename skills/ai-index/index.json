@@ -8,7 +8,7 @@
   "modules": [
     {
       "id": "performance",
-      "summary": "Platform packaging, WebGL network and CPU checks, download size, mobile pressure, adaptive FPS, runtime cost, content lifetime, simulation and matched performance verification",
+      "summary": "Draw Call and SetPass comparisons, Platform packaging, WebGL network and CPU checks, download size, mobile pressure, adaptive FPS, runtime cost, content lifetime, simulation and matched performance verification",
       "document": "skills/ai-index/structure.md",
       "sources": [
         "unity-performance-skill",
@@ -22,7 +22,9 @@
         "examples/webgl-delivery",
         "examples/webgl-floor",
         "tests/test_webgl_floor.py",
-        "tests/test_webgl_checks.py"
+        "tests/test_webgl_checks.py",
+        "examples/draw-calls",
+        "tests/test_draw_calls.py"
       ],
       "dependencies": [],
       "code_targets": [
@@ -102,6 +104,80 @@
           "symbol": "subset_fonts",
           "anchor": "def subset_fonts(sources, target, corpus, notices):",
           "summary": "Validate a finite set of player strings against a licensed font subset."
+        },
+        {
+          "id": "draw-procedure",
+          "file": "unity-performance-skill/references/draw-calls.md",
+          "symbol": "Compare draw calls",
+          "anchor": "## Compare draw calls",
+          "summary": "Choose controlled trials and target-player verification."
+        },
+        {
+          "id": "draw-replay",
+          "file": "unity-performance-skill/assets/draw-calls/DrawCallReplay.cs",
+          "symbol": "DrawCallReplay.Measure",
+          "anchor": "public IEnumerator Measure()",
+          "summary": "Validate the receiver and reopen each job in a fresh scene."
+        },
+        {
+          "id": "draw-trial",
+          "file": "unity-performance-skill/assets/draw-calls/DrawCallReplay.cs",
+          "symbol": "DrawCallReplay.Apply",
+          "anchor": "private static int Apply(Job job, Scene scene, Renderer[] renderers, out int stopped, out int lights)",
+          "summary": "Apply explicit static, shadow or Bloom trials to live objects."
+        },
+        {
+          "id": "draw-record",
+          "file": "unity-performance-skill/assets/draw-calls/DrawCallReplay.cs",
+          "symbol": "DrawCallReplay.Replay",
+          "anchor": "private static IEnumerator Replay(Plan plan, Job job, Scene scene, UniversalRenderPipelineAsset pipeline,",
+          "summary": "Measure warmed frames and capture each role from matching views."
+        },
+        {
+          "id": "draw-compare",
+          "file": "unity-performance-skill/scripts/draw_calls.py",
+          "symbol": "compare_job",
+          "anchor": "def compare_job(root, plan, job):",
+          "summary": "Compare the matched views and record reasons for review."
+        },
+        {
+          "id": "draw-evidence",
+          "file": "tests/test_draw_calls.py",
+          "symbol": "test_native_evidence_recomputes",
+          "anchor": "def test_native_evidence_recomputes(self):",
+          "summary": "Recompute every public counter, capture match and mesh measurement."
+        },
+        {
+          "id": "draw-menu",
+          "file": "unity-performance-skill/GUIDE.md",
+          "symbol": "Compare draw calls",
+          "anchor": "## Compare draw calls",
+          "summary": "Mirror the installed entry anchor in the companion reader."
+        }
+      ],
+      "features": [
+        {
+          "id": "compare-draw-calls",
+          "action": "Measure and compare an isolated URP trial.",
+          "steps": [
+            "draw-menu",
+            "draw-procedure",
+            "draw-replay",
+            "draw-trial",
+            "draw-record",
+            "draw-compare",
+            "draw-evidence"
+          ],
+          "result": "The private comparison includes per-view deltas and exclusions.",
+          "verify": "Replay the native grid and run test_draw_calls.",
+          "pitfalls": [
+            {
+              "symptom": "A cheaper view hides a missing shadow.",
+              "cause": "The affected surface is outside the original frustum.",
+              "guard": "Require two matched views and check all pixels.",
+              "check": "Change one turned pixel and expect review."
+            }
+          ]
         }
       ]
     },
@@ -449,6 +525,41 @@
           "symbol": "showCase",
           "anchor": "function showCase(index) {",
           "summary": "Switch measured evidence, captures and matching request together."
+        },
+        {
+          "id": "draw-case",
+          "file": "site/cases.js",
+          "symbol": "draws",
+          "anchor": "\"id\":\"draws\", \"tab\":\"Draw Call\", \"title\":\"把 35 个静止方块合成静态批次\",",
+          "summary": "Supply the native grid evidence and count unit."
+        },
+        {
+          "id": "draw-proof",
+          "file": "tests/test_site.py",
+          "symbol": "test_case_measurements_and_captures",
+          "anchor": "def test_case_measurements_and_captures(self):",
+          "summary": "Keep the public case linked to its native evidence."
+        }
+      ],
+      "features": [
+        {
+          "id": "show-draw-calls",
+          "action": "Select Draw Call in the case viewer.",
+          "steps": [
+            "draw-case",
+            "show-case",
+            "draw-proof"
+          ],
+          "result": "Current and combined grid captures show command counts.",
+          "verify": "Check test_site and switch between grid and texture.",
+          "pitfalls": [
+            {
+              "symptom": "Counts display as bytes.",
+              "cause": "Earlier cases used a fixed byte suffix.",
+              "guard": "Select the case unit on every change.",
+              "check": "Check the grid and switch back to a byte case."
+            }
+          ]
         }
       ]
     },
@@ -470,6 +581,13 @@
           "symbol": "check_daily",
           "anchor": "def check_daily(root, name, *, cloned=False):",
           "summary": "Share one check per local day with Qin Unity and preserve local edits."
+        },
+        {
+          "id": "draw-menu",
+          "file": "SKILL.md",
+          "symbol": "Draw Call menu",
+          "anchor": "For Draw Call, DrawCall, SetPass or 合批, [trace the frame and compare two views](unity-performance-skill/references/draw-calls.md#compare-draw-calls). Use the [static URP replay](unity-performance-skill/references/draw-calls.md#run-the-urp-replay) for a suitable scene. Verify frame time separately in the receiving player.",
+          "summary": "Send rendering requests to the measured URP replay."
         }
       ],
       "features": [
@@ -481,6 +599,23 @@
           ],
           "result": "Eligible clean checkouts advance to the published viewer. Dirty checkouts retain local changes.",
           "verify": "Check the release label against VERSION and confirm the installed operation reads the matching templates."
+        },
+        {
+          "id": "open-draw-calls",
+          "action": "Choose the rendering comparison from the task menu.",
+          "steps": [
+            "draw-menu"
+          ],
+          "result": "Both the decision procedure and native replay are linked.",
+          "verify": "Open both anchors and run test_site.",
+          "pitfalls": [
+            {
+              "symptom": "Private scenes could leak into a public case.",
+              "cause": "The native probe can load private scenes.",
+              "guard": "Only ship the procedural grid.",
+              "check": "Verify the published plan has a single fixture job."
+            }
+          ]
         }
       ]
     }

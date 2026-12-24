@@ -1,0 +1,10 @@
+{
+  "id": "grid",
+  "width": 1280, "height": 720, "warm": 12, "frames": 24,
+  "jobs": [
+    {
+      "id": "cubes", "revision": "grid-v1", "fixture": true, "yaw": [0, 25],
+      "batchPaths": ["Grid/"], "stopCasting": []
+    }
+  ]
+}

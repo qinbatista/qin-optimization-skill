@@ -27,7 +27,7 @@ h1,h2,h3 { line-height:1.3; letter-spacing:-.025em }
 h1 { font-size:clamp(32px,3.15vw,42px); font-weight:780 }
 h2 { font-size:clamp(23px,2.14vw,30px) }
 #tabs { display:flex; border-radius:10px; box-shadow:inset 0 0 0 1px var(--line); overflow:hidden }
-#tabs button { padding:10px 24px; background:none; border:0; border-left:1px solid var(--line); justify-content:center }
+#tabs button { padding:10px 16px; white-space:nowrap; background:none; border:0; border-left:1px solid var(--line); justify-content:center }
 #tabs button:first-child { border-color:transparent }
 #tabs button[aria-pressed=true] { background:var(--accent); color:white; border-color:transparent; border-radius:9px }
 #tabs button[aria-pressed=true]+button { border-color:transparent }
@@ -91,7 +91,7 @@ textarea { width:100%; padding:12px; border:1px solid var(--line); border-radius
 #manual:empty { display:none }
 @media(max-width:1080px){
   .layout { grid-template-columns:1.15fr 1fr }
-  #tabs button { padding:10px 16px }
+  #tabs button { padding:10px 9px }
   #cards button { padding:18px; gap:12px }
   #cards strong { font-size:18px }
   th,td { padding:7px 10px }
@@ -123,7 +123,8 @@ textarea { width:100%; padding:12px; border:1px solid var(--line); border-radius
   h1 { font-size:28px }
   #tabs { display:grid; grid-template-columns:repeat(3,1fr) }
   #tabs button { font-size:14px }
-  #tabs button:nth-child(4) { border-left:0 }
+  #tabs button:last-child { grid-column:1 / -1 }
+  #tabs button:nth-child(4), #tabs button:last-child { border-left:0 }
   #tabs button:nth-child(n+4) { border-top:1px solid var(--line) }
   #compare { aspect-ratio:1.35 }
   .label { top:10px; padding:3px 10px; font-size:13px }

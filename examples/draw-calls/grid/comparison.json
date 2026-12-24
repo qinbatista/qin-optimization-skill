@@ -1,0 +1,362 @@
+{
+  "plan": {
+    "id": "grid",
+    "width": 1280,
+    "height": 720,
+    "warm": 12,
+    "frames": 24,
+    "jobs": [
+      {
+        "id": "cubes",
+        "scene": "",
+        "pipeline": "",
+        "revision": "grid-v1",
+        "yaw": [
+          0.0,
+          25.0
+        ],
+        "batchPaths": [
+          "Grid/"
+        ],
+        "stopCasting": [],
+        "bloom": 0,
+        "pointShadowsOff": false,
+        "scan": false,
+        "fixture": true
+      }
+    ]
+  },
+  "results": [
+    {
+      "id": "cubes",
+      "result": "lower-draws",
+      "reason": "",
+      "views": [
+        {
+          "yaw": 0.0,
+          "current": {
+            "role": "current",
+            "image": "current-0.png",
+            "camera": "Camera",
+            "pipeline": "FixturePipeline",
+            "graphics": "Metal",
+            "unity": "6000.7.0f1",
+            "color": "Linear",
+            "device": "Apple M4",
+            "yaw": 0.0,
+            "scale": 1.0,
+            "msaa": 1,
+            "renderers": 35,
+            "materials": 1,
+            "combined": 0,
+            "stopped": 0,
+            "lights": 0,
+            "bloomSteps": 0,
+            "meshBytes": 5912,
+            "draws": {
+              "median": 36.0,
+              "low": 36,
+              "high": 36
+            },
+            "passes": {
+              "median": 2.0,
+              "low": 2,
+              "high": 2
+            },
+            "triangles": {
+              "median": 422.0,
+              "low": 422,
+              "high": 422
+            },
+            "casters": {
+              "median": 0.0,
+              "low": 0,
+              "high": 0
+            },
+            "view": {
+              "e00": 1.0,
+              "e01": 0.0,
+              "e02": 0.0,
+              "e03": 0.0,
+              "e10": 0.0,
+              "e11": 0.8944271802902222,
+              "e12": 0.44721364974975586,
+              "e13": 4.76837158203125e-07,
+              "e20": 0.0,
+              "e21": 0.44721364974975586,
+              "e22": -0.8944271802902222,
+              "e23": -11.180339813232422,
+              "e30": 0.0,
+              "e31": 0.0,
+              "e32": 0.0,
+              "e33": 1.0
+            },
+            "projection": {
+              "e00": 0.9742785692214966,
+              "e01": 0.0,
+              "e02": 0.0,
+              "e03": 0.0,
+              "e10": 0.0,
+              "e11": 1.7320507764816284,
+              "e12": 0.0,
+              "e13": 0.0,
+              "e20": 0.0,
+              "e21": 0.0,
+              "e22": -1.0006000995635986,
+              "e23": -0.6001800298690796,
+              "e30": 0.0,
+              "e31": 0.0,
+              "e32": -1.0,
+              "e33": 0.0
+            },
+            "sha256": "7803ea161dc97142c91a15d57e73c33e68c3807934224ed873ebeb5bc641550d"
+          },
+          "candidate": {
+            "role": "candidate",
+            "image": "candidate-0.png",
+            "camera": "Camera",
+            "pipeline": "FixturePipeline",
+            "graphics": "Metal",
+            "unity": "6000.7.0f1",
+            "color": "Linear",
+            "device": "Apple M4",
+            "yaw": 0.0,
+            "scale": 1.0,
+            "msaa": 1,
+            "renderers": 35,
+            "materials": 1,
+            "combined": 35,
+            "stopped": 0,
+            "lights": 0,
+            "bloomSteps": 0,
+            "meshBytes": 103976,
+            "draws": {
+              "median": 2.0,
+              "low": 2,
+              "high": 2
+            },
+            "passes": {
+              "median": 2.0,
+              "low": 2,
+              "high": 2
+            },
+            "triangles": {
+              "median": 422.0,
+              "low": 422,
+              "high": 422
+            },
+            "casters": {
+              "median": 0.0,
+              "low": 0,
+              "high": 0
+            },
+            "view": {
+              "e00": 1.0,
+              "e01": 0.0,
+              "e02": 0.0,
+              "e03": 0.0,
+              "e10": 0.0,
+              "e11": 0.8944271802902222,
+              "e12": 0.44721364974975586,
+              "e13": 4.76837158203125e-07,
+              "e20": 0.0,
+              "e21": 0.44721364974975586,
+              "e22": -0.8944271802902222,
+              "e23": -11.180339813232422,
+              "e30": 0.0,
+              "e31": 0.0,
+              "e32": 0.0,
+              "e33": 1.0
+            },
+            "projection": {
+              "e00": 0.9742785692214966,
+              "e01": 0.0,
+              "e02": 0.0,
+              "e03": 0.0,
+              "e10": 0.0,
+              "e11": 1.7320507764816284,
+              "e12": 0.0,
+              "e13": 0.0,
+              "e20": 0.0,
+              "e21": 0.0,
+              "e22": -1.0006000995635986,
+              "e23": -0.6001800298690796,
+              "e30": 0.0,
+              "e31": 0.0,
+              "e32": -1.0,
+              "e33": 0.0
+            },
+            "sha256": "7803ea161dc97142c91a15d57e73c33e68c3807934224ed873ebeb5bc641550d"
+          },
+          "saved": 34.0,
+          "fraction": 0.9444444444444444,
+          "pixels": 0,
+          "maxChannel": 0,
+          "meanAbsolute": 0.0
+        },
+        {
+          "yaw": 25.0,
+          "current": {
+            "role": "current",
+            "image": "current-1.png",
+            "camera": "Camera",
+            "pipeline": "FixturePipeline",
+            "graphics": "Metal",
+            "unity": "6000.7.0f1",
+            "color": "Linear",
+            "device": "Apple M4",
+            "yaw": 25.0,
+            "scale": 1.0,
+            "msaa": 1,
+            "renderers": 35,
+            "materials": 1,
+            "combined": 0,
+            "stopped": 0,
+            "lights": 0,
+            "bloomSteps": 0,
+            "meshBytes": 5912,
+            "draws": {
+              "median": 36.0,
+              "low": 36,
+              "high": 36
+            },
+            "passes": {
+              "median": 2.0,
+              "low": 2,
+              "high": 2
+            },
+            "triangles": {
+              "median": 422.0,
+              "low": 422,
+              "high": 422
+            },
+            "casters": {
+              "median": 0.0,
+              "low": 0,
+              "high": 0
+            },
+            "view": {
+              "e00": 0.9063077569007874,
+              "e01": 0.0,
+              "e02": -0.4226183593273163,
+              "e03": -4.2261834144592285,
+              "e10": 0.1890006810426712,
+              "e11": 0.8944271802902222,
+              "e12": 0.4053132236003876,
+              "e13": -0.419003963470459,
+              "e20": -0.3780013620853424,
+              "e21": 0.44721367955207825,
+              "e22": -0.8106262683868408,
+              "e23": -10.342330932617188,
+              "e30": 0.0,
+              "e31": 0.0,
+              "e32": 0.0,
+              "e33": 1.0
+            },
+            "projection": {
+              "e00": 0.9742785692214966,
+              "e01": 0.0,
+              "e02": 0.0,
+              "e03": 0.0,
+              "e10": 0.0,
+              "e11": 1.7320507764816284,
+              "e12": 0.0,
+              "e13": 0.0,
+              "e20": 0.0,
+              "e21": 0.0,
+              "e22": -1.0006000995635986,
+              "e23": -0.6001800298690796,
+              "e30": 0.0,
+              "e31": 0.0,
+              "e32": -1.0,
+              "e33": 0.0
+            },
+            "sha256": "cb3e9bffc5f3a7513c307ffb3a2e783c26852aa16d01455d15dcda4f37a195f6"
+          },
+          "candidate": {
+            "role": "candidate",
+            "image": "candidate-1.png",
+            "camera": "Camera",
+            "pipeline": "FixturePipeline",
+            "graphics": "Metal",
+            "unity": "6000.7.0f1",
+            "color": "Linear",
+            "device": "Apple M4",
+            "yaw": 25.0,
+            "scale": 1.0,
+            "msaa": 1,
+            "renderers": 35,
+            "materials": 1,
+            "combined": 35,
+            "stopped": 0,
+            "lights": 0,
+            "bloomSteps": 0,
+            "meshBytes": 103976,
+            "draws": {
+              "median": 2.0,
+              "low": 2,
+              "high": 2
+            },
+            "passes": {
+              "median": 2.0,
+              "low": 2,
+              "high": 2
+            },
+            "triangles": {
+              "median": 422.0,
+              "low": 422,
+              "high": 422
+            },
+            "casters": {
+              "median": 0.0,
+              "low": 0,
+              "high": 0
+            },
+            "view": {
+              "e00": 0.9063077569007874,
+              "e01": 0.0,
+              "e02": -0.4226183593273163,
+              "e03": -4.2261834144592285,
+              "e10": 0.1890006810426712,
+              "e11": 0.8944271802902222,
+              "e12": 0.4053132236003876,
+              "e13": -0.419003963470459,
+              "e20": -0.3780013620853424,
+              "e21": 0.44721367955207825,
+              "e22": -0.8106262683868408,
+              "e23": -10.342330932617188,
+              "e30": 0.0,
+              "e31": 0.0,
+              "e32": 0.0,
+              "e33": 1.0
+            },
+            "projection": {
+              "e00": 0.9742785692214966,
+              "e01": 0.0,
+              "e02": 0.0,
+              "e03": 0.0,
+              "e10": 0.0,
+              "e11": 1.7320507764816284,
+              "e12": 0.0,
+              "e13": 0.0,
+              "e20": 0.0,
+              "e21": 0.0,
+              "e22": -1.0006000995635986,
+              "e23": -0.6001800298690796,
+              "e30": 0.0,
+              "e31": 0.0,
+              "e32": -1.0,
+              "e33": 0.0
+            },
+            "sha256": "cb3e9bffc5f3a7513c307ffb3a2e783c26852aa16d01455d15dcda4f37a195f6"
+          },
+          "saved": 34.0,
+          "fraction": 0.9444444444444444,
+          "pixels": 0,
+          "maxChannel": 0,
+          "meanAbsolute": 0.0
+        }
+      ]
+    }
+  ]
+}

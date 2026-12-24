@@ -21,7 +21,7 @@ class EvidenceTests(unittest.TestCase):
     def test_case_measurements_and_captures(self):
         data = (ROOT / "site/cases.js").read_text(encoding="utf-8")
         cases = json.loads(data.split("const cases = ", 1)[1].strip().removesuffix(";"))
-        self.assertEqual([c["id"] for c in cases], ["texture", "slice", "ripple", "atlas", "gradient", "caps"])
+        self.assertEqual([c["id"] for c in cases], ["texture", "slice", "ripple", "atlas", "gradient", "caps", "draws"])
         for case in cases:
             with self.subTest(case=case["id"]):
                 self.assertNotIn("只读", case["prompt"])
@@ -44,7 +44,12 @@ class EvidenceTests(unittest.TestCase):
                     self.assertEqual(frames[0], frames[1])
                     for count in case["values"]:
                         self.assertIn(f"{count:,}", doc)
-                    if case["id"] == "gradient":
+                    if case["id"] == "draws":
+                        report = json.loads((path.parent.parent / "comparison.json").read_text())
+                        view = report["results"][0]["views"][0]
+                        self.assertEqual(case["unit"], " 次")
+                        self.assertEqual(case["values"], [view[r]["draws"]["median"] for r in ("current", "candidate")])
+                    elif case["id"] == "gradient":
                         self.assertIn("All eight comparisons matched", doc)
                         sizes = []
                         for name in ("gradient.png", "column.png"):

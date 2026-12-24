@@ -1,5 +1,7 @@
 # Structure
 
+The [Draw Call procedure](../../unity-performance-skill/references/draw-calls.md) routes a matched URP job through [DrawCallReplay.Measure](../../unity-performance-skill/assets/draw-calls/DrawCallReplay.cs) and [compare_job](../../unity-performance-skill/scripts/draw_calls.py). Reopen each case, filter inactive roots and check static eligibility before batching. A disabled duplicate root can otherwise inflate the batch. A missing source Prefab invalidates that scan entry. Check both angles and the run receipt. Keep full game evidence private. The [public viewer](../../site/app.js) switches count units with the native grid and defaults other cases to bytes.
+
 [Platform delivery](../../unity-performance-skill/references/platform-delivery.md) selects the builder and the matching target. The [WebGL checks](../../unity-performance-skill/scripts/webgl_checks.py) own ZIP inspection, network and CPU profiles, browser probes and result reconciliation. Keep real actions and product acceptance in the receiver.
 
 The four [domains](../../SKILL.md) own their scripts, assets and guides together. Their relative imports resolve inside this repository. The domain names also identify the compatible entry points in Qin Unity. The static comparison page uses only checked-in measurements and captures. Publish it from the repository root on main.

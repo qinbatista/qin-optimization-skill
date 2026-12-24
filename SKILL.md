@@ -1,6 +1,6 @@
 ---
 name: qin-optimization-skill
-description: Optimize Unity art by default for 极限优化, 素材优化, 再优化 and single-image imports or edits. Review runtime costs and package size. Open the Unity optimization examples or a private game review. Route texture, UI reuse, effects, frame animation, mobile, CPU, GPU, WebGL, asset lifetime and Data Saver work to verified procedures.
+description: Optimize Unity art by default for 极限优化, 素材优化, 再优化 and single-image imports or edits. Review Draw Call, DrawCall, SetPass, 合批, runtime costs and package size. Open the Unity optimization examples or a private game review. Route texture, UI reuse, effects, frame animation, mobile, CPU, GPU, WebGL, asset lifetime and Data Saver work to verified procedures.
 ---
 
 # Qin Optimization
@@ -16,6 +16,8 @@ For small Unity WebGL releases, boot recovery, transfer selection, stripping and
 For the smallest content-preserving WebGL player, use [the lossless delivery checks](unity-performance-skill/references/webgl-size.md#preserve-game-content) before changing artwork or tier settings.
 
 ## Choose an operation
+
+For Draw Call, DrawCall, SetPass or 合批, [trace the frame and compare two views](unity-performance-skill/references/draw-calls.md#compare-draw-calls). Use the [static URP replay](unity-performance-skill/references/draw-calls.md#run-the-urp-replay) for a suitable scene. Verify frame time separately in the receiving player.
 
 For art optimization and follow-ups, [review all sheets, then every image](unity-procedural-art-skill/references/image-review.md#work-through-the-whole-game). After adding or changing even one texture or importer, automatically run the same overview and a focused `--asset` or `--changed` recheck. Complete every method and repeat safe trials through verification before handoff. Respect an explicit smaller scope and preserve the code framework.
 

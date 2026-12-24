@@ -1,5 +1,7 @@
 # Verification
 
+For Draw Calls run [test_draw_calls](../../tests/test_draw_calls.py), [test_site](../../tests/test_site.py) and the [native grid](../../examples/draw-calls/README.md). Check the task menu, the two actual angles, current on the left, the mesh memory increase and the count unit in the viewer. Reject a missing current frame or changed camera. A one-pixel difference in the turned image must trigger review.
+
 For a [WebGL size floor](../../examples/webgl-floor/README.md), run `test_webgl_floor`, `test_web_player`, `test_web_content` and `test_site`. Build disposable probes with each pinned editor. Inspect the active render pipeline, compiler flags and packed assets. Validate all five HTTP responses from each ZIP and the 1280 × 720 clear, mesh or Canvas pixels. Keep these measurements separate from playable acceptance.
 
 For [WebGL network and CPU checks](../../unity-performance-skill/references/webgl-validation.md), run [test_webgl_checks](../../tests/test_webgl_checks.py) and the receiver's full browser replay. Verify the release digest, four combinations, separate fault groups and actual settlement. See the [measured example](../../examples/webgl-delivery/README.md).
@@ -14,7 +16,7 @@ Use Python 3.11 or newer with [the reader dependencies](../../requirements.txt) 
 - Procedural art uses `test_effect_sweep`, `test_frame_animation` and `test_procedural_art`.
 - [Content-preserving WebGL](../../unity-performance-skill/references/webgl-size.md#preserve-game-content) uses `test_web_content`, `test_web_player` and `test_local_bundles`. Replay the single-build CLI on actual current and candidate players. Reject a missing or duplicate role, a lower-resolution texture, changed clip curves or a different script class. Keep game files in the receiver.
 - Runtime and packaging use `test_mobile_frame_pacing`, `test_performance_replay`, `test_game_saver`, `test_web_player`, `test_local_bundles`, `test_player_imports` (include fontTools for subsets) and the three `test_webgl_*` suites. Check the [runner inputs](../../unity-performance-skill/references/webgl-size.md#check-the-build-inputs) and replay the gzip timestamp fixture in `test_webgl_size`. Replay the [strict gzip comparison](../../unity-performance-skill/references/webgl-size.md#measure-each-change) with hidden single-file growth and a missed budget. Check [first use](../../unity-performance-skill/references/webgl-size.md#verify-first-use) in the receiving player.
-- Run `test_site` for public cases and shared input hashes. Check all six tabs, keyboard and pointer comparison, zoom, tool prompts, source links and narrow screens on a rendered page.
+- Run `test_site` for public cases and shared input hashes. Check all seven tabs, keyboard and pointer comparison, zoom, tool prompts, source links and narrow screens on a rendered page.
 
 For a new result use the domain replay in [the task menu](../../SKILL.md) and keep independent original and candidate outputs. Distinguish source bytes, native texture memory, isolated bundle size and complete player bytes. A static routing test cannot establish visual fidelity or device savings.
 

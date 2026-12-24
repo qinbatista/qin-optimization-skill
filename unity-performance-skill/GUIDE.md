@@ -46,7 +46,13 @@ For every new or replaced image that also appears in a catalog, save or shared g
 4. Fix evidenced waste with the smallest change that preserves gameplay authority, timing, ordering and appearance. A small bounded loop or an occasional spawn may already fit. For a read-only review, report the finding and use permitted simulations. If the real target is unavailable, report which simulations passed and exactly which target behavior or cost still needs proof.
 5. Record each case with its workload, decision, result and evidence. Use a [matched comparison](references/measure-and-verify.md#compare-the-same-workload) for a speed or memory claim. The [installed replay](references/performance-cases.md#run-the-installed-casebook) exercises portable examples. Apply the same method to the receiving game's implementation before claiming its behavior or performance. Before publishing an optimization, run a representative example and ship the inputs, measured result and a way to replay it. For a visual change, show the source art and native output together, as in the [woodland examples](https://github.com/qinbatista/qin-optimization-skill/tree/main/examples/image-optimization). Follow [Unity CLI and recording output locations](https://github.com/qinbatista/qin-unity-skills/blob/master/unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations): write all profiler traces, replay folders, screenshots, and videos into `<project>/Cache/temp-<task>/` unless another destination is explicitly declared—never into `Delivery/` or `Deliver/`—and clean them up immediately on delivery.
 
+## Compare draw calls
+
+Start with the [frame inspection](references/draw-calls.md#compare-draw-calls). Check the workload against the [native replay requirements](references/draw-calls.md#run-the-urp-replay). Report the matched current and candidate angles with every exclusion and any outstanding device measurements.
+
 ## Choose an operation
+
+For Draw Call, DrawCall, SetPass, 合批 or shadow costs, [compare draw calls](references/draw-calls.md#compare-draw-calls) and [run the URP replay](references/draw-calls.md#run-the-urp-replay). Preserve the original and turned views. Report extra mesh memory and pixel mismatches alongside command counts.
 
 For platform packaging, WebGL download, network or CPU verification, [select a platform](#select-a-platform) first.
 

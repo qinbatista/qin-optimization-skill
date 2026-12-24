@@ -55,8 +55,9 @@ function showCase(index) {
   label.textContent = (percent < 1 ? percent.toFixed(1) : Math.round(percent)) + '%';
   $('ratio').replaceChildren(percent < 24 ? label : label.firstChild);
   $('ratio').style.textAlign = 'center';
-  $('oldValue').textContent = before.toLocaleString('en-US') + ' B';
-  $('newValue').textContent = after.toLocaleString('en-US') + ' B';
+  const unit = current.unit ?? ' B';
+  $('oldValue').textContent = before.toLocaleString('en-US') + unit;
+  $('newValue').textContent = after.toLocaleString('en-US') + unit;
   $('details').replaceChildren();
   for (const [key, value] of current.rows) {
     const row = $('details').insertRow();
