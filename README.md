@@ -1,8 +1,8 @@
 # Qin Optimization for Unity
 
-[Version 1.3.0](VERSION)
+[Version 1.4.0](VERSION)
 
-The private Unity asset library includes [UI sharing](unity-game-assets-list-skill/references/image-use.md#report-ui-sharing). Search saved control paths, inspect cross-prefab placements and compare possible reuse pairs separately.
+The private Unity asset library opens on a [read-only optimization checklist](unity-game-assets-list-skill/references/visual-review.md). Compare related UI frames, bases, icons and atlas regions, review consolidation, Shader and VFX options, then inspect the separate package columns and [saved control bindings](unity-game-assets-list-skill/references/image-use.md#report-ui-sharing).
 
 Git installations [check for updates](scripts/companion_update.py) on first Skill use each local day. Qin Unity and direct Skill use share one check. A new commit on the official `main` advances a clean checkout by fast-forward only. Unchanged or offline installations keep working locally. Set `QIN_SKILLS_OFFLINE=1` to skip checks.
 

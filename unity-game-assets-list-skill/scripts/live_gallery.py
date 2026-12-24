@@ -10,6 +10,7 @@ from threading import Lock
 from player_gallery import json_script, page_template, project_view, thumbnail
 from webgl_delivery import validate
 import ui_sharing
+import visual_review
 
 
 WATCH = """
@@ -92,6 +93,9 @@ class Gallery:
         if (expected and self.view.get("platformReview")
                 and self.view.get("uiSharing", {}).get("schema") != ui_sharing.SCHEMA):
             self.view["uiSharing"] = ui_sharing.for_gallery(root, self.view)
+        analysis = self.view.get("visualReview", {})
+        if expected and (analysis.get("schema") != visual_review.SCHEMA or not analysis.get("projectWide")):
+            self.view["visualReview"] = visual_review.build(root, report["rows"], self.view)
         marker = DATA_MARKER
         self.player_bytes = report.get("player", {}).get("bytes")
         self.core_bytes = report.get("player", {}).get("coreBytes")
@@ -119,6 +123,16 @@ class Gallery:
                 if (name not in self.assets and name not in self.ui_sources and name.startswith("Assets/")
                         and ".." not in Path(name).parts and (root / name).resolve() == root / name):
                     self.ui_sources[name] = self.ui_stamp(name)
+        # The proposal index also covers source-only files, importer rectangles and atlas layouts.
+        self.visual_sources = {}
+        if self.view.get("visualReview"):
+            for name in self.files:
+                if (name.startswith("Assets/") and ".." not in Path(name).parts and (root / name).resolve() == root / name
+                        and (Path(name).suffix.lower() in visual_review.IMAGES or
+                             name.lower().endswith((".atlas.txt", ".atlas", ".atlas-source.txt")))):
+                    for path in (name, name + ".meta"):
+                        if name not in self.assets and (root / path).resolve() == root / path:
+                            self.visual_sources[path] = self.ui_stamp(path)
         self.build_changed = False
         self.page = None
         self.refresh()
@@ -136,6 +150,11 @@ class Gallery:
         if self.ui_sources and any(self.ui_stamp(name) != stamp for name, stamp in self.ui_sources.items()):
             self.ui_sources.clear()
             self.view.pop("uiSharing", None)
+            self.view.pop("visualReview", None)
+            dirty = True
+        if self.visual_sources and any(self.ui_stamp(name) != stamp for name, stamp in self.visual_sources.items()):
+            self.visual_sources.clear()
+            self.view.pop("visualReview", None)
             dirty = True
         for entry in self.view["assets"]:
             name = entry["path"]
@@ -186,6 +205,7 @@ class Gallery:
             if self.build_changed:
                 current.pop("webgl", None)
                 current.pop("uiSharing", None)
+                current.pop("visualReview", None)
                 current["buildChanged"] = True
             data = json_script(current)
             script = WATCH.replace("__REV__", self.revision).replace("__POLL__", str(self.poll_ms))

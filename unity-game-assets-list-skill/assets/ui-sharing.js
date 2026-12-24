@@ -181,8 +181,8 @@ if (data.uiSharing?.schema === "unity-ui-sharing/1") {
   owner.onchange = query.oninput = () => { list.scrollTop = 0; render(); };
   query.placeholder = tr("Search art, controls, files", "搜索素材、控件、文件");
   query.setAttribute("aria-label", query.placeholder);
-  const title = tr("UI sharing", "UI 共用");
-  el("library-mode").textContent = tr("Library", "素材库");
+  const title = tr("Bindings", "已共用");
+  el("library-mode").textContent = tr("Packages", "本地 / 远程");
   el("sharing-mode").textContent = title + " " + counts.shared;
   el("sharing-title").textContent = tr("Shared UI artwork", "UI 素材共用");
   el("sharing-note").textContent = tr("Saved bindings only. Sizes are layout values. Check runtime use and savings separately.",
@@ -213,10 +213,11 @@ if (data.uiSharing?.schema === "unity-ui-sharing/1") {
   info.tabIndex = -1;
   function switchPage() {
     const active = location.hash === "#ui";
-    el("library").hidden = active;
+    const visual = !!data.visualReview && !active && location.hash !== "#library";
+    el("library").hidden = active || visual;
     el("sharing").hidden = !active;
     el("sharing-mode").setAttribute("aria-pressed", String(active));
-    el("library-mode").setAttribute("aria-pressed", String(!active));
+    el("library-mode").setAttribute("aria-pressed", String(!active && !visual));
     if (active) render();
   }
   el("library-mode").onclick = () => { location.hash = "library"; };

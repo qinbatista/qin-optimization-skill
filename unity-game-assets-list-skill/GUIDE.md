@@ -8,7 +8,7 @@ Use the directory containing this `GUIDE.md` as `<skill>`. Keep generated invent
 
 For an existing image or an optimization question, [review game use first](#review-and-optimize-textures). For a size discrepancy, identify whether the question concerns source files, potential build inputs or bytes in one shipped archive. Preserve that distinction when an asset appears in more than one scene or bundle.
 
-Every game artwork review includes [UI sharing](references/image-use.md#report-ui-sharing). Name the existing shared controls and files before listing potential replacements. For UI 共用 or UI 复用 on the private site, open the same live URL with `#ui`.
+Open the selected game's verified private review on its [optimization checklist](references/visual-review.md). Compare UI 集群, shared borders, replaceable icons, consolidation, Shader and VFX options first. Use `#clusters` for visual suggestions and `#ui` for [existing placements](references/image-use.md#report-ui-sharing). Asset browsing is suggestion-only. Never edit or merge artwork from a review request.
 
 ## Choose the size evidence
 
@@ -64,6 +64,8 @@ For authorized WebGL optimization, continue from the inventory to the WebGL text
 ## Open asset review mode
 
 Use this for an explicit website or platform inventory request. For an image optimization question, [trace usage](#review-and-optimize-textures) instead.
+
+Show the [visual checklist and original comparisons](references/visual-review.md) first. Verify per-part recommendations and the separate delivery columns. Leave source files, bindings and imports unchanged.
 
 Resolve the game directory and run the [local project command](references/asset-audit.md#open-asset-review-mode) with `python3 -B "<skill>/scripts/review_project.py" --project "<game>" --live`. Default to the complete WebGL build. Follow project release preparation and profile selection in the isolated copy. Keep the platform page `index.html`, `audit.json` and `assets.csv` together in the selected game's ignored `Cache/temp-*/review/`. Check `target`, `playerStatus`, `deliveryBytes` and `coreBytes`. Use the final output for download sizes. Report missing measurements explicitly. When the user wants to see the result, open the returned URL in the built-in browser and verify both columns, one Resources input and one Addressables input against the inventory. Rebuild after changing inputs.
 

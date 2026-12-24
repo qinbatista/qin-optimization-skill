@@ -362,6 +362,7 @@ def main(argv=None):
                                playerStatus="current", playerBytes=gallery.player_bytes, coreBytes=gallery.core_bytes,
                                deliveryBytes=gallery.delivery_bytes, reused=True,
                                uiSharing=gallery.view.get("uiSharing", {}).get("counts"),
+                               visualReview=gallery.view.get("visualReview", {}).get("counts"),
                                target=gallery.view["target"], previews=sum("preview" in a for a in gallery.assets.values()))
                 serve(b"", summary, gallery, idle_timeout=args.idle_timeout)
                 return 0
@@ -381,11 +382,13 @@ def main(argv=None):
             args.out = output
             summary = save(args, report)
             index = output / FILES[0]
-            previews = write_review(report, index, title=args.title, language=args.language, player=player)
+            previews = write_review(report, index, title=args.title, language=args.language, player=player,
+                                    project_wide=args.player_inventory is None)
             gallery = (Gallery(project, output, args.initial_scene, idle_timeout=args.idle_timeout)
                        if args.serve and player else None)
             page = b"" if gallery else index.read_bytes()
             summary.update(uiSharing=player.get("uiSharing", {}).get("counts") if player else None,
+                           visualReview=player.get("visualReview", {}).get("counts") if player else None,
                            target=report.get("target"), reused=False, textures=findings, index=str(index), previews=previews, kept=keep, playerStatus=state,
                            playerBytes=report.get("player", {}).get("bytes"),
                            coreBytes=report.get("player", {}).get("coreBytes"),

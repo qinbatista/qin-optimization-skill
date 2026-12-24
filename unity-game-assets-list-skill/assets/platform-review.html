@@ -13,6 +13,9 @@
     <select id="platform"></select>
     <button id="total" class="pair" aria-haspopup="dialog"></button>
     <nav id="review-modes" hidden>
+      <button id="plan-mode" aria-controls="visual" hidden></button>
+      <button id="clusters-mode" aria-controls="visual" hidden></button>
+      <button id="images-mode" aria-controls="visual" hidden></button>
       <button id="library-mode" aria-controls="library"></button>
       <button id="sharing-mode" aria-controls="sharing"></button>
     </nav>
@@ -27,6 +30,16 @@
       <div id="remote" class="grid"></div>
     </section>
   </main>
+  <div id="visual" hidden>
+    <div class="visual-bar">
+      <div class="visual-summary">
+        <div><h1 id="visual-title"></h1><p id="visual-note"></p></div>
+        <input type="search" id="visual-query" autocomplete="off">
+      </div>
+      <div id="visual-filters"></div>
+    </div>
+    <div id="visual-results" tabindex="0"></div>
+  </div>
   <div id="sharing" hidden>
     <div class="sharing-summary">
       <div><h1 id="sharing-title"></h1><p id="sharing-note"></p></div>

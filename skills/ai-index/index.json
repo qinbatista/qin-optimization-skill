@@ -111,7 +111,10 @@
       "document": "skills/ai-index/structure.md",
       "sources": [
         "unity-game-assets-list-skill",
-        "tests/test_image_use.py"
+        "tests/test_image_use.py",
+        "tests/test_visual_review.py",
+        "tests/test_asset_audit.py",
+        "tests/visual_review_fixture.cjs"
       ],
       "dependencies": [],
       "code_targets": [
@@ -121,6 +124,13 @@
           "symbol": "review",
           "anchor": "def review(args, *, gallery_paths=None):",
           "summary": "Trace selected images through controls, dynamic routes, native imports and alternatives before considering any build or encoding."
+        },
+        {
+          "id": "visual-review",
+          "file": "unity-game-assets-list-skill/scripts/visual_review.py",
+          "symbol": "build",
+          "anchor": "def build(project, rows, view, *, project_wide=True):",
+          "summary": "Compare full source images and atlas regions and prioritize read-only proposals independently of saved UI bindings."
         },
         {
           "id": "ui-sharing",
@@ -134,7 +144,7 @@
           "file": "unity-game-assets-list-skill/scripts/review_project.py",
           "symbol": "main",
           "anchor": "def main(argv=None):",
-          "summary": "Reuse matching WebGL measurements and show ranked source cards and the private UI sharing view."
+          "summary": "Refresh older verified galleries in memory and open the visual checklist before package cards and bindings."
         },
         {
           "id": "webgl-delivery",
@@ -169,7 +179,7 @@
           "file": "unity-game-assets-list-skill/scripts/player_gallery.py",
           "symbol": "write_review",
           "anchor": "view = player or dict(standalone=True, title=title or project.name, locale=language,",
-          "summary": "Render all platform inputs and keep full source findings in the separate audit files."
+          "summary": "Attach the visual checklist to the private viewer while keeping package membership and source counts distinct."
         },
         {
           "id": "open-project-website",

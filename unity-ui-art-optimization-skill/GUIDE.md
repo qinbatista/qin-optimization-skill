@@ -13,7 +13,7 @@ For game art optimization and continuations, [open every sheet before reviewing 
 | Request | Procedure |
 | --- | --- |
 | Split a UI screenshot or work with a reference art style | [Open Qin Artstation via Unity Assets](https://github.com/qinbatista/qin-unity-skills/blob/master/unity-assets-skill/SKILL.md#admit-artwork-and-textures) for "UI拆分" or "画风". |
-| UI 共用, UI 复用, shared components or similar artwork | [Report UI sharing](../unity-game-assets-list-skill/references/image-use.md#report-ui-sharing) across files and within screens before proposing alternatives. |
+| UI 共用, UI 复用, shared components or similar artwork | Show [visual reuse opportunities](../unity-game-assets-list-skill/references/visual-review.md) first and [existing bindings](../unity-game-assets-list-skill/references/image-use.md#report-ui-sharing) separately. Browsing is read-only. |
 | Optimize a whole game without a list | [Inspect every image and test each candidate](../unity-procedural-art-skill/GUIDE.md#choose-an-operation). Include controls and motion beyond the examples. |
 | Optimize animated buttons, flipbooks or a moving layer without an image | [Unity Procedural Art](../unity-procedural-art-skill/GUIDE.md#choose-an-operation) to test VFX Graph, shader math or fewer Blender views in the existing host. Preserve static detail and all control structure. |
 | Review a game, find similar buttons or compare size and color variants without a file list | Start with [Game Assets List](../unity-game-assets-list-skill/GUIDE.md#review-and-optimize-textures) and [discover reuse](references/game-audit.md#audit-a-whole-game) without a build. | |

@@ -4,6 +4,8 @@
 
 Default to a full optimization whenever asked to improve game art, including a continuation or "can we do more?" during an active optimization. A screenshot, filename or technique is a lead unless the request limits scope. Finish discovery, trials, verification and any further safe passes without waiting for a second request. Preserve the code framework. Document options requiring a different architecture separately. Respect explicit exclusions, read-only analysis, technical questions and website-only requests.
 
+Lead a project asset library review with the [visual checklist](../../unity-game-assets-list-skill/references/visual-review.md). Review shared layers and Shader or VFX options without edits.
+
 Include [UI sharing](../../unity-game-assets-list-skill/references/image-use.md#report-ui-sharing) in every review, including feasibility questions. Read `images.uiSharing` in `sweep.json` after the sheet overview. Separate existing placements, indirect bindings and candidate pairs in the result.
 
 **Order matters.** First scan the complete library and open all numbered sheets, then inspect each image against its peers. Do this even for a single added, edited, imported, generated or replaced texture, atlas page or importer change. In that case run a focused recheck automatically before handoff. Limit edits to the requested assets and verify every affected consumer, state, sibling frame, material, shared dependency and fallback. The Skill performs this during a Unity task. It installs no file watcher.
