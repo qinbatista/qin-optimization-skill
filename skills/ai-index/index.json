@@ -14,6 +14,7 @@
         "unity-performance-skill",
         "examples/image-optimization",
         "examples/performance-cases",
+        "tests/test_performance_replay.py",
         "tests/test_webgl_size.py",
         "tests/test_web_content.py",
         "tests/test_web_player.py",
@@ -31,6 +32,41 @@
       ],
       "dependencies": [],
       "code_targets": [
+        {
+          "id": "case-selection",
+          "file": "unity-performance-skill/references/performance-cases.md",
+          "symbol": "Run the installed casebook",
+          "anchor": "## Run the installed casebook",
+          "summary": "Select a native fixture and its supported Editor and package versions."
+        },
+        {
+          "id": "case-runner",
+          "file": "unity-performance-skill/scripts/replay_cases.py",
+          "symbol": "verify_receiver",
+          "anchor": "def verify_receiver(project, log, version, dependencies, *, setup):",
+          "summary": "Verify the actual engine and package lock for setup and tests before accepting NUnit results."
+        },
+        {
+          "id": "case-results",
+          "file": "examples/performance-cases/README.md",
+          "symbol": "Reproduce a performance decision",
+          "anchor": "# Reproduce a performance decision",
+          "summary": "Trace selected inputs, local measurements, rejection controls and scope limits to case IDs."
+        },
+        {
+          "id": "webgl-floor-profile",
+          "file": "examples/webgl-floor/replay.py",
+          "symbol": "config",
+          "anchor": "def config(key):",
+          "summary": "Pair each 6000.6.12f1 lean quad with the matching 6000.7.0f1 lto build and render pipeline."
+        },
+        {
+          "id": "webgl-unityfs",
+          "file": "unity-performance-skill/scripts/web_content.py",
+          "symbol": "bundle_for_unitypy",
+          "anchor": "def bundle_for_unitypy(bundle):",
+          "summary": "Read the verified UnityFS v9 WebGL layout in memory and preserve original transport bytes."
+        },
         {
           "id": "webgl-network-cpu",
           "file": "unity-performance-skill/scripts/webgl_checks.py",
@@ -432,6 +468,37 @@
         }
       ],
       "features": [
+        {
+          "id": "check-webgl-build-pair",
+          "action": "Compare a matched WebGL probe and reject content loss.",
+          "steps": [
+            "webgl-floor-profile",
+            "webgl-unityfs",
+            "preserve-webgl-content",
+            "case-results"
+          ],
+          "result": "Reported transport bytes and decoded content remain separately verifiable.",
+          "verify": "Run test_webgl_floor and test_web_content, then compare the actual raw builds."
+        },
+        {
+          "id": "replay-performance-cases",
+          "action": "Repeat a selected native case in an isolated Unity receiver.",
+          "steps": [
+            "case-selection",
+            "case-runner",
+            "case-results"
+          ],
+          "result": "The report identifies the running Editor, locked dependencies and exact passed tests.",
+          "verify": "Run test_performance_replay and the selected native cases.",
+          "pitfalls": [
+            {
+              "symptom": "The installed Editor resolves different built-in package versions.",
+              "cause": "A path was selected independently of its receiver profile.",
+              "guard": "Use the matching pins and verify both Unity invocations.",
+              "check": "Reject a mismatched setup marker, test engine or lock."
+            }
+          ]
+        },
         {
           "id": "compare-draw-calls",
           "action": "Measure and compare an isolated URP trial.",

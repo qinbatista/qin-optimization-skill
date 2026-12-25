@@ -32,6 +32,55 @@ PACKAGES = {
         "animation", "imageconversion", "particlesystem", "physics2d", "physicscore2d"
     )},
 }
+EDITOR_PACKAGES = {
+    EDITOR: PACKAGES,
+    "6000.7.0f1": {
+        **PACKAGES,
+        "com.unity.addressables": "4.2.0",
+        "com.unity.entities": "6.7.0",
+        "com.unity.physics": "6.7.0",
+        "com.unity.render-pipelines.universal": "17.7.0",
+        "com.unity.visualeffectgraph": "17.7.0",
+        "com.unity.test-framework": "1.9.0",
+    },
+}
+
+
+def editor_profile(editor, requested):
+    """A Hub path selects pins. The running engine must independently prove its version."""
+    if editor is None:
+        return None, requested or EDITOR
+    editor = editor.resolve(strict=True)
+    if editor.parts[-3:] == ("Contents", "MacOS", "Unity") and editor.parents[2].suffix == ".app":
+        editor = editor.parents[2]
+    folder = editor.parent
+    if folder.name == "Editor":
+        folder = folder.parent
+    if folder.name in EDITOR_PACKAGES:
+        if requested and requested != folder.name:
+            raise ValueError(f"Editor path indicates {folder.name}, requested {requested}.")
+        return editor, folder.name
+    return editor, requested or EDITOR
+
+
+def verify_receiver(project, log, version, dependencies, *, setup):
+    """Check each Unity invocation and its resolved packages before accepting any results."""
+    lines = log.read_text(errors="replace").splitlines()
+    engines = [line.removeprefix("Initialize engine version: ").split(" ", 1)[0]
+               for line in lines if line.startswith("Initialize engine version: ")]
+    if engines != [version]:
+        raise RuntimeError(f"Expected Unity {version}, observed {engines}. See {log}")
+    if setup:
+        markers = [line for line in lines if line.startswith("QIN_PERFORMANCE_REPLAY_READY ")]
+        if markers != [f"QIN_PERFORMANCE_REPLAY_READY {version}"]:
+            raise RuntimeError(f"Expected Unity setup for {version}, observed {markers}. See {log}")
+    lock = project / "Packages/packages-lock.json"
+    locked = json.loads(lock.read_text(encoding="utf-8"))["dependencies"]
+    for package, expected in dependencies.items():
+        actual = locked.get(package, {}).get("version")
+        if actual != expected:
+            raise ValueError(f"Expected {package} {expected}, resolved {actual}. See {lock}")
+    return engines[0]
 
 
 def catalog():
@@ -161,18 +210,19 @@ def run_unity(action, arguments, project, environment, work, editor):
         raise RuntimeError(f"Unity {action} exited with {returncode}. See {log} and {work / (action + '.log')}")
 
 
-def prepare_fixture(project, selected):
+def prepare_fixture(project, selected, version=EDITOR):
+    pins = EDITOR_PACKAGES[version]
     families = {name.split(".", 1)[0] for name in selected}
     fixtures = SKILL / "assets/cases"
     destination = project / "Assets/PerformanceCases"
     scripts = destination / "Editor"
     scripts.mkdir(parents=True)
     files = {"ReplaySetup.cs", *(family + ".cs" for family in families)}
-    dependencies = {"com.unity.test-framework": PACKAGES["com.unity.test-framework"]}
+    dependencies = {"com.unity.test-framework": pins["com.unity.test-framework"]}
     references = set()
 
     def include(packages, assemblies):
-        dependencies.update((name, PACKAGES[name]) for name in packages)
+        dependencies.update((name, pins[name]) for name in packages)
         references.update(assemblies)
 
     if families & {"AddressableCases", "BuiltContentCases"}:
@@ -199,13 +249,13 @@ def prepare_fixture(project, selected):
     return dependencies
 
 
-def replay(work, selected, editor, whole_suite):
+def replay(work, selected, editor, whole_suite, version=EDITOR):
     project = work / "receiver"
     for folder in ("Packages", "ProjectSettings"):
         (project / folder).mkdir(parents=True)
-    dependencies = prepare_fixture(project, selected)
+    dependencies = prepare_fixture(project, selected, version)
     (project / ".qin-performance-replay").touch()
-    (project / "ProjectSettings/ProjectVersion.txt").write_text(f"m_EditorVersion: {EDITOR}\n", encoding="utf-8")
+    (project / "ProjectSettings/ProjectVersion.txt").write_text(f"m_EditorVersion: {version}\n", encoding="utf-8")
     (project / "Packages/manifest.json").write_text(json.dumps({"dependencies": dependencies}, indent=2), encoding="utf-8")
     output = work / "evidence"
     output.mkdir()
@@ -222,22 +272,18 @@ def replay(work, selected, editor, whole_suite):
         native.append("-nographics")
     run_unity("run", ["--log-file", str(work / "run.log"), "--no-tail", "--", *native,
                       "-executeMethod", f"{NAMESPACE}.ReplaySetup.Configure"], project, environment, work, editor)
-    if f"QIN_PERFORMANCE_REPLAY_READY {EDITOR}" not in (work / "run.log").read_text(errors="replace"):
-        raise RuntimeError(f"Unity setup or version verification failed. See {work / 'run.log'}")
-    locked = json.loads((project / "Packages/packages-lock.json").read_text(encoding="utf-8"))["dependencies"]
-    for package, version in dependencies.items():
-        if locked.get(package, {}).get("version") != version:
-            raise ValueError(f"Receiver did not resolve {package} {version}.")
+    verify_receiver(project, work / "run.log", version, dependencies, setup=True)
     pattern = NAMESPACE + "." if whole_suite else ";".join(f"{NAMESPACE}.{name}" for name in selected)
     xml_path = work / "results.xml"
     run_unity("test", ["--mode", "EditMode", "--filter", pattern, "--output", str(xml_path), "--", *native,
                        "-perfTestResults", str(output / "performance.json"), "-logFile", str(work / "test.log")],
               project, environment, work, editor)
+    actual = verify_receiver(project, work / "test.log", version, dependencies, setup=False)
     observations = verify_results(xml_path, selected)
-    report = {"editor": EDITOR, "scope": "Unity Editor native simulation", "packageVersions": dependencies,
+    report = {"editor": actual, "scope": "Unity Editor native simulation", "packageVersions": dependencies,
               "fixtureSha256": source_identity(), "cases": observations}
     (work / "case-results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(f"{len(selected)} native cases passed in Unity {EDITOR}. Results: {xml_path}")
+    print(f"{len(selected)} native cases passed in Unity {actual}. Results: {xml_path}")
 
 
 def main():
@@ -245,7 +291,9 @@ def main():
     parser.add_argument("--list", action="store_true", help="Show every case and what it exercises.")
     parser.add_argument("--case", action="append", help="Select Class.Method or a whole class. Repeat to combine.")
     parser.add_argument("--work", type=Path, help="New child of an allocated project Cache/temp-* run.")
-    parser.add_argument("--editor", type=Path, help=f"Explicit path to the Unity {EDITOR} Editor.")
+    parser.add_argument("--editor", type=Path, help="Unity Editor path (.app on macOS). Hub paths select matching pins.")
+    parser.add_argument("--editor-version", choices=EDITOR_PACKAGES,
+                        help=f"Select package pins explicitly for a custom path. Default: {EDITOR}.")
     args = parser.parse_args()
     try:
         cases = catalog()
@@ -256,7 +304,8 @@ def main():
             return
         if args.work is None:
             parser.error("Supply --work to run Unity, or --list to inspect the casebook.")
-        replay(make_workspace(args.work), selected, args.editor, not args.case)
+        editor, version = editor_profile(args.editor, args.editor_version)
+        replay(make_workspace(args.work), selected, editor, not args.case, version)
     except (OSError, ValueError, RuntimeError, ET.ParseError, subprocess.TimeoutExpired) as error:
         parser.exit(1, f"{error}\n")
 

@@ -20,6 +20,85 @@ spec.loader.exec_module(replay)
 
 
 class PerformanceReplayTests(unittest.TestCase):
+    def test_editor_profiles_keep_the_original_default_and_select_hub_installs(self):
+        self.assertEqual(replay.editor_profile(None, None), (None, "6000.6.7f1"))
+        with tempfile.TemporaryDirectory() as run:
+            root = Path(run).resolve()
+            for relative in ("Unity.app/Contents/MacOS/Unity", "Editor/Unity.exe", "Editor/Unity"):
+                binary = root / "6000.7.0f1" / relative
+                binary.parent.mkdir(parents=True, exist_ok=True)
+                binary.touch()
+                expected = binary.parents[2] if relative.startswith("Unity.app") else binary
+                self.assertEqual(replay.editor_profile(binary, None), (expected, "6000.7.0f1"))
+                self.assertEqual(replay.editor_profile(expected, None), (expected, "6000.7.0f1"))
+                with self.assertRaises(ValueError):
+                    replay.editor_profile(binary, "6000.6.7f1")
+            custom = root / "Unity.app"
+            custom.mkdir()
+            self.assertEqual(replay.editor_profile(custom, "6000.7.0f1"), (custom, "6000.7.0f1"))
+        result = subprocess.run([sys.executable, "-B", replay.__file__, "--list", "--editor-version", "6000.7.0f2"],
+                                capture_output=True, text=True, timeout=20, **replay.hidden_process_options())
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("--editor-version", result.stderr)
+
+    def test_fixture_pins_follow_each_editor_and_selected_families(self):
+        selected = list(replay.catalog())
+        with tempfile.TemporaryDirectory() as run:
+            root = Path(run)
+            old = replay.prepare_fixture(root / "original", selected)
+            new = replay.prepare_fixture(root / "current", selected, "6000.7.0f1")
+            self.assertEqual(old, replay.PACKAGES)
+            self.assertEqual(old["com.unity.addressables"], "2.11.2")
+            self.assertEqual(old["com.unity.test-framework"], "1.8.0")
+            self.assertEqual(old["com.unity.entities"], "6.6.0")
+            self.assertEqual(old["com.unity.physics"], "6.6.0")
+            self.assertEqual(old["com.unity.render-pipelines.universal"], "17.6.0")
+            self.assertEqual(old["com.unity.visualeffectgraph"], "17.6.0")
+            self.assertEqual(new, {
+                **old,
+                "com.unity.addressables": "4.2.0",
+                "com.unity.test-framework": "1.9.0",
+                "com.unity.entities": "6.7.0",
+                "com.unity.physics": "6.7.0",
+                "com.unity.render-pipelines.universal": "17.7.0",
+                "com.unity.visualeffectgraph": "17.7.0",
+            })
+            for version, pins in (("6000.6.7f1", old), ("6000.7.0f1", new)):
+                selected = replay.select_cases(replay.catalog(), ["RuntimeCases"])
+                runtime = replay.prepare_fixture(root / version, selected, version)
+                self.assertEqual(runtime, {"com.unity.test-framework": pins["com.unity.test-framework"]})
+
+    def test_wrong_engine_marker_or_package_lock_cannot_pass(self):
+        with tempfile.TemporaryDirectory() as run:
+            project = Path(run)
+            log = project / "editor.log"
+            lock = project / "Packages/packages-lock.json"
+            lock.parent.mkdir()
+            for version, pins in replay.EDITOR_PACKAGES.items():
+                expected = {"com.unity.test-framework": pins["com.unity.test-framework"]}
+                locked = {key: {"version": value} for key, value in expected.items()}
+                lock.write_text(json.dumps({"dependencies": locked}), encoding="utf-8")
+                engine = f"Initialize engine version: {version} (revision)\n"
+                marker = f"QIN_PERFORMANCE_REPLAY_READY {version}\n"
+                for setup in (True, False):
+                    good = engine + (marker if setup else "")
+                    log.write_text(good, encoding="utf-8")
+                    self.assertEqual(replay.verify_receiver(project, log, version, expected, setup=setup), version)
+                    for invalid in ("", marker, engine + good, good.replace(version, version + "0", 1)):
+                        log.write_text(invalid, encoding="utf-8")
+                        with self.assertRaises(RuntimeError):
+                            replay.verify_receiver(project, log, version, expected, setup=setup)
+                for invalid in (engine, engine + marker * 2, engine + marker.replace(version, version + "0")):
+                    log.write_text(invalid, encoding="utf-8")
+                    with self.assertRaises(RuntimeError):
+                        replay.verify_receiver(project, log, version, expected, setup=True)
+                log.write_text(engine + marker, encoding="utf-8")
+                for invalid in ({}, {"com.unity.test-framework": {"version": "1.0.0"}}):
+                    lock.write_text(json.dumps({"dependencies": invalid}), encoding="utf-8")
+                    for setup in (True, False):
+                        with self.assertRaises(ValueError):
+                            replay.verify_receiver(project, log, version, expected, setup=setup)
+
     def test_image_replay_prepares_all_inputs_from_an_isolated_pack(self):
         inputs = {
             "ProjectSettings/ProjectVersion.txt", "Packages/manifest.json", "Packages/packages-lock.json",

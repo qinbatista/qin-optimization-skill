@@ -4,7 +4,7 @@ Use this example to compare the cost of a working camera, a single visible mesh 
 
 ## Replay the probes
 
-Run inside the receiving project's tagged Unity workspace with Qin Unity installed, licensed 6000.3.6f1 and 6000.7.0f1 editors including WebGL, Python 3.11+, Node, Chrome, Playwright and pngjs. Make Node dependencies visible to [the browser check](verify.cjs) via normal resolution or `NODE_PATH`. Set `QIN_UNITY_ROOT` for another Qin Unity installation. The [packer](package_probe.py) imports the local [transport helper](../../unity-performance-skill/scripts/web_player.py) and [section reader](../../unity-performance-skill/scripts/web_content.py). For an exported copy, `QIN_PERFORMANCE` may point to the directory containing their `scripts` folder.
+Run inside the receiving project's tagged Unity workspace with Qin Unity installed, the licensed Editor and WebGL module for each selected probe, Python 3.11+, Node, Chrome, Playwright and pngjs. Make Node dependencies visible to [the browser check](verify.cjs) via normal resolution or `NODE_PATH`. Set `QIN_UNITY_ROOT` for another Qin Unity installation. The [packer](package_probe.py) imports the local [transport helper](../../unity-performance-skill/scripts/web_player.py) and [section reader](../../unity-performance-skill/scripts/web_content.py). For an exported copy, `QIN_PERFORMANCE` may point to the directory containing their `scripts` folder.
 
 Set `project` to the receiver, `run` to its active tagged directory and `example` to this folder. Each key creates a fresh project. Use new work directories for repeats. A complete run can require several GB per editor.
 
@@ -18,9 +18,19 @@ python3 -B "$workspace" exec --project "$project" --run "$run" --native-ipc -- \
 
 For one probe pass just its key. Use `--build-only` followed by `--measure-only` to inspect the raw player before packaging. Each result includes the ZIP, raw Unity output, settings, packed asset table, section sizes, measured entity sizes, digests, Chrome receipts and a canvas capture. For a manual replay run `python3 serve.py /path/to/probe.zip` and use the printed loopback URL. Preserve the evidence outside the run before closing it.
 
+### Match the 6.6 and 6.7 quad
+
+Only the single-mesh `66b-lean` and `66u-lean` keys use 6000.6.12f1. Pair each with the corresponding 6000.7.0f1 `lto` probe to keep DiskSizeLTO and WebAssembly 2023 fixed. The 6.7 `lean` key selects a different compiler mode. Use a new run for a repeat.
+
+~~~sh
+python3 -B "$example/replay.py" "$run" 66b-lean 67b-lto 66u-lean 67u-lto --build-only
+~~~
+
+For a portable installation, split the command by version and add `--editor-path <path>` to each build. On macOS supply the Editor's `.app` bundle. The runner checks the logged Editor version and, for URP, the package lock. Inspect `settings.json` and the actual compiler flags before comparing raw builds. Use the same packaging and playback checks for both outputs. Editor and package graph differences limit causal claims. See the [case comparison](../performance-cases/README.md#webgl-build-size).
+
 ### Inputs
 
-- The first part of a key identifies 6.3 or 6.7 and Built-in (`b`) or URP (`u`). [The runner](replay.py) starts with an empty package manifest or only URP 17.3.0 / 17.7.0. Canvas cases request uGUI 2.0.0 explicitly. Use the generated package lock to account for transitive dependencies.
+- The first part of a key selects 6000.3.6f1 (`63`), 6000.6.12f1 (`66`) or 6000.7.0f1 (`67`) and Built-in (`b`) or URP (`u`). [The runner](replay.py) starts with an empty package manifest or the matching URP 17.3.0, 17.6.0 or 17.7.0. Canvas cases request uGUI 2.0.0 explicitly. Use the generated package lock to account for transitive dependencies.
 - [FloorBuild.cs](FloorBuild.cs) creates a linear 1280 × 720 solid-clear camera. `empty` draws only the background. `lean` adds a four-vertex mesh and a directly referenced material using [one unlit pass](Flat.shader). `stock` substitutes a stock Unlit shader. `canvas` draws an Overlay Image using UI/Default and explicit exceptions. No fonts, game logic, event system, masking or external content are requested.
 - Release uses IL2CPP Master, OptimizeSize, High managed stripping, engine stripping, no development symbols or fallback decompressor. Exceptions are disabled for the size experiments except `safe` and `canvas`. The generated scene alone can clear shader preload lists and lighting data. Removing its unused reflection dependency eliminated a 524,492-byte packed cubemap. That number is a decoded diagnostic.
 - [The URP setup](Pipeline.cs) pins the active pipeline in Graphics and Quality, selects one Forward renderer, disables shadows, lights, post-processing, extra camera textures, HDR and MSAA, and enables unused variant stripping. Inspect the active global settings. The generated settings asset can also contain obsolete fields. This example uses a version-specific editor initialization method. Check the API again on other versions.

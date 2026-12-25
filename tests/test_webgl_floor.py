@@ -2,8 +2,11 @@
 import gzip
 import importlib.util
 import json
+import os
 from pathlib import Path
+import shutil
 import struct
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -20,6 +23,56 @@ from package_probe import package, read_archive, verify
 
 
 class WebGLFloor(unittest.TestCase):
+    def test_standalone_help_finds_configured_or_user_installation(self):
+        helper = EXAMPLE.parents[1] / "unity-code-skill/scripts/hidden_process.py"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            example = root / "export/examples/webgl-floor"
+            example.mkdir(parents=True)
+            script = shutil.copyfile(EXAMPLE / "replay.py", example / "replay.py")
+            for configured in (True, False):
+                home = root / ("custom-home" if configured else "default-home")
+                home.mkdir()
+                host = root / "configured" if configured else home / ".agents/skills/qin-unity-skills"
+                scripts = host / "unity-code-skill/scripts"
+                scripts.mkdir(parents=True)
+                shutil.copyfile(helper, scripts / helper.name)
+                env = dict(os.environ, HOME=str(home), USERPROFILE=str(home))
+                env.pop("QIN_UNITY_ROOT", None)
+                if configured:
+                    env["QIN_UNITY_ROOT"] = str(host)
+                result = subprocess.run([sys.executable, "-I", "-B", str(script), "--help"],
+                                        cwd=example, env=env, capture_output=True, text=True, timeout=20,
+                                        check=True, **replay.hidden_process_options())
+                self.assertIn("--editor-path", result.stdout)
+
+    def test_66_only_replays_the_matched_single_mesh(self):
+        for pipeline, package in (("b", None), ("u", "17.6.0")):
+            version, urp, settings = config(f"66{pipeline}-lean")
+            self.assertEqual((version, urp), ("6000.6.12f1", package))
+            self.assertEqual(settings, config(f"67{pipeline}-lto")[2])
+            self.assertEqual(settings, dict(MODE="DiskSizeLTO", VARIANT="quad", ARGS="", WASM="yes",
+                                            KEEP_PROBE="no", NO_STRIP="no", NO_POST="no",
+                                            EXPLICIT="no", VARIANTS="no", BLANK_VOLUME="no"))
+            for variant in ("prune", "empty", "flat", "stock", "safe", "lto", "canvas", "modern", "oz"):
+                with self.subTest(pipeline=pipeline, variant=variant), self.assertRaises(ValueError):
+                    config(f"66{pipeline}-{variant}")
+
+    def test_editor_or_urp_mismatch_cannot_label_a_build(self):
+        version, urp, _ = config("66u-lean")
+        lines = [f"[Floor] editor={version} pipeline=UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset"]
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp)
+            lock = project / "Packages/packages-lock.json"
+            lock.parent.mkdir()
+            lock.write_text(json.dumps({"dependencies": {"com.unity.render-pipelines.universal": {"version": urp}}}))
+            replay.verify_editor(version, urp, project, lines)
+            for evidence in ([], lines * 2, ["[Floor] editor=6000.7.0f1 pipeline=BuiltIn"]):
+                with self.assertRaisesRegex(RuntimeError, "Expected Unity"):
+                    replay.verify_editor(version, urp, project, evidence)
+            with self.assertRaisesRegex(RuntimeError, "Expected URP"):
+                replay.verify_editor(version, "17.7.0", project, lines)
+
     def test_case_boundaries(self):
         self.assertIsNone(config("63b-empty")[1])
         self.assertEqual(config("63u-oz")[2]["ARGS"], "-Oz")

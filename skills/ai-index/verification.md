@@ -1,5 +1,7 @@
 # Verification
 
+For [native case replay](../../unity-performance-skill/references/performance-cases.md#run-the-installed-casebook), run `test_performance_replay` and repeat the affected selection in a fresh receiver. Read the setup marker, both engine logs, the resolved package versions and each NUnit leaf. Check the [observed cases](../../examples/performance-cases/README.md) against the same inputs. Exercise a wrong version and a mismatched package lock as rejection controls.
+
 Recompute the [Canvas pair](../../examples/draw-calls/README.md#reproduce-the-canvas) and inspect the UI case in the viewer. Change one portrait pixel, move one control, remove a capture and drift the restored group independently in [the tests](../../tests/test_draw_calls.py). Verify that each invalidates the corresponding claim.
 
 For [automatic sprite trials](../../examples/draw-calls/sprites/README.md), run `test_sprite_atlas` and `test_site`. Verify real build data, controls, texture storage, byte totals, rotating rounds and the UI atlas tab. Compare all three enlarged borders and require an exact match for the guarded edge fixture. Lower the ordinary page limit to 256 and check both page assignments against the fixture. Repeat the inventory on an existing build-only atlas, compare its asset and meta hashes and reject a second create for the same screen.

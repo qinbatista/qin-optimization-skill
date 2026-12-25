@@ -1,6 +1,6 @@
 # Qin Optimization for Unity
 
-[Version 1.13.0](VERSION)
+[Version 1.14.0](VERSION)
 
 Start with the installed Qin Unity pack. Open **unity-performance-skill/assets/CaseLibrary/index.html** locally, or run **python3 -B unity-code-skill/scripts/optimization_link.py site** from the pack root. Use the numbered picker, Previous, Next and Resume. These demos have no hosted site.
 
@@ -42,6 +42,8 @@ Install [Qin Unity](https://github.com/qinbatista/qin-unity-skills#install-the-g
 Use the installed `unity-code-skill/scripts/optimization_link.py` with Python 3.11 or newer. The `setup` command resolves the repository, `site` opens the offline library before any checkout lookup, `path` checks the checkout without downloading, and `update` advances a clean main branch by fast-forward only. Legacy Python entries use the same checkout. Use `python -m pip install -r requirements.txt` inside an isolated interpreter for direct domain commands and tests. Use a project's own launcher for Unity work.
 
 ## Review evidence
+
+Use the [case replay notes](examples/performance-cases/README.md) to match a symptom to a tool, reproduce the measured input and check when to keep or revert a change. The [native runner](unity-performance-skill/references/performance-cases.md#run-the-installed-casebook) supports Unity 6000.6.7f1 and 6000.7.0f1 with separate package pins.
 
 Drag the divider in [the local viewer](index.html) or open `index.html` offline. Check the [woodland captures and editable prefab](examples/image-optimization/README.md), [UI reuse and rejected candidates](unity-ui-art-optimization-skill/references/reuse.md), [frame comparisons](unity-procedural-art-skill/references/frame-animation.md) and [performance cases](examples/performance-cases/Verification.json). Each number describes that workload and metric. Remeasure any change in the receiving game.
 

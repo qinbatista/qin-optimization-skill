@@ -22,7 +22,14 @@ The [case inventory](../assets/casebook.json) lists each executable method. For 
 
 ## Run the installed casebook
 
-Use the receiving project's authorized background workflow. The portable replay creates an isolated Unity 6000.6.7f1 project with pinned package versions. It needs Python 3, the Unity CLI, an installed licensed Editor, and access to its package dependencies. Rendering cases require a compatible graphics device, URP and VFX Graph compute support. The built-in Particle System case exercises a separate emitter implementation. Device frame budgets use captures from the game's target.
+Use the receiving project's authorized background workflow. The portable replay creates an isolated project with the package versions below. It needs Python 3, the Unity CLI, an installed licensed Editor, and access to its package dependencies. Rendering cases require a compatible graphics device, URP and VFX Graph compute support. The built-in Particle System case exercises a separate emitter implementation. Device frame budgets use captures from the game's target.
+
+| Editor | Test Framework | Addressables | Entities and Physics | URP and VFX Graph |
+| --- | --- | --- | --- | --- |
+| 6000.6.7f1 (default) | 1.8.0 | 2.11.2 | 6.6.0 | 17.6.0 |
+| 6000.7.0f1 | 1.9.0 | 4.2.0 | 6.7.0 | 17.7.0 |
+
+Only selected families add their packages. Both profiles use Burst 2.0.0 for simulation and 1.0.0 for the required engine modules.
 
 Use the [runner](../scripts/replay_cases.py) from this checkout. On macOS or Linux use `python3`, or use `py -3` on Windows. Replace `<skill>` with this checkout’s `unity-performance-skill` directory and `<task-run>` with an allocated `Cache/temp-*` in the project. Each invocation that runs Unity needs a fresh child directory.
 
@@ -30,9 +37,12 @@ Use the [runner](../scripts/replay_cases.py) from this checkout. On macOS or Lin
 python3 -B "<skill>/scripts/replay_cases.py" --list
 python3 -B "<skill>/scripts/replay_cases.py" --work "<task-run>/all"
 python3 -B "<skill>/scripts/replay_cases.py" --case RuntimeCases --case SimulationCases.PickupReservationSurvivesTargetLossAndSlotReuse --work "<task-run>/loot"
+python3 -B "<skill>/scripts/replay_cases.py" --editor "/Applications/Unity/Hub/Editor/6000.7.0f1/Unity.app" --case RuntimeCases --work "<task-run>/runtime"
 ```
 
-The runner resolves the pinned Editor or accepts `--editor <path>`. It copies the selected fixture families into the task run, resolves their package dependencies, configures the required providers, and executes the requested cases. It checks the resolved packages and compares the individual passed NUnit leaves with the requested inventory. A missing, duplicate, skipped or failed case fails the replay. Read `case-results.json` for each case result and its recorded observations, `results.xml` for the full NUnit output, `test.log` for engine diagnostics, and case output under `evidence/`. On a setup failure read `run.log` and `run-cli.log`.
+Use `--editor` with the Hub installation's `Unity.app` on macOS or the Editor executable on Windows and Linux. A recognized Hub version folder selects its profile. For a custom installation also pass `--editor-version 6000.7.0f1` or `--editor-version 6000.6.7f1`. Without a version hint the runner uses 6000.6.7f1. A conflicting folder and profile fail before the project is created.
+
+Check `run.log` for the setup marker and `test.log` for test diagnostics. Both launches must report the selected engine version and resolve every requested package exactly. Missing, duplicated, extra, skipped or failed NUnit leaves fail the replay. Read `results.xml` for individual test output, `case-results.json` for the verified Editor version, package pins and observations, and `evidence/` for case-specific files. On setup failure also inspect `run-cli.log`. See the [replay notes](../../examples/performance-cases/README.md) for the measured inputs and decision limits.
 
 ## Replay the image optimization examples
 

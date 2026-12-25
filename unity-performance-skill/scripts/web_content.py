@@ -91,12 +91,95 @@ def unity_sections(data):
     return chunks["data.unity3d"], chunks["global-metadata.dat"]
 
 
+def _fs_block(data, size, codec):
+    if codec == 0:
+        decoded = data
+    elif codec in (2, 3):
+        from lz4.block import LZ4BlockError, decompress
+        # Reject impossible LZ4 expansion before allocating the output buffer.
+        if not 0 < size <= min(0x7fffffff, 255 * len(data)):
+            raise ValueError("Invalid UnityFS v9 block size")
+        try:
+            decoded = decompress(data, uncompressed_size=size)
+        except LZ4BlockError as error:
+            raise ValueError("Invalid UnityFS v9 LZ4 data") from error
+    else:
+        raise ValueError(f"Unsupported UnityFS v9 compression {codec}")
+    if not size or len(decoded) != size:
+        raise ValueError("Incomplete UnityFS v9 block")
+    return decoded
+
+
+def bundle_for_unitypy(bundle):
+    """Present the aligned UnityFS v9 WebGL layout to UnityPy 1.25.4 in memory."""
+    if not bundle.startswith(b"UnityFS\0"):
+        return bundle
+    version = int.from_bytes(bundle[8:12], "big")
+    if version < 9:
+        return bundle
+    if version != 9:
+        raise ValueError(f"Unsupported UnityFS version {version}")
+
+    def aligned(end):
+        pos = (end + 15) & ~15
+        if pos > len(bundle) or any(bundle[end:pos]):
+            raise ValueError("Invalid UnityFS v9 padding")
+        return pos
+
+    # Keep both version strings. Only combined, leading block directories
+    # with aligned data have been verified against the Unity 6.7 player.
+    header = bundle.index(0, bundle.index(0, 12) + 1) + 1
+    start = aligned(header + 20)
+    length, stored, plain, flags = struct.unpack_from(">QIII", bundle, header)
+    if length != len(bundle) or flags & ~0x3f != 0x240:
+        raise ValueError("Invalid size or unsupported UnityFS v9 layout")
+    base = aligned(start + stored)
+    info = _fs_block(bundle[start:start + stored], plain, flags & 0x3f)
+    # v9 appends a relative 64-bit offset to each 10-byte block record.
+    # Dropping it without also consuming the padding would shift later blocks.
+    record = struct.Struct(">IIHQ")
+    count = int.from_bytes(info[16:20], "big")
+    end = 20 + count * record.size
+    if not count or end + 4 > len(info):
+        raise ValueError("Invalid UnityFS v9 block table")
+    payload = bytearray()
+    pos = base
+    for size, stored, codec, offset in record.iter_unpack(info[20:end]):
+        if pos != base + offset or pos + stored > len(bundle):
+            raise ValueError("Invalid UnityFS v9 block extent")
+        payload.extend(_fs_block(bundle[pos:pos + stored], size, codec))
+        pos = aligned(pos + stored)
+    if pos != len(bundle):
+        raise ValueError("Unaccounted UnityFS v9 bytes")
+
+    files = int.from_bytes(info[end:end + 4], "big")
+    cursor, expected, names = end + 4, 0, set()
+    for _ in range(files):
+        if cursor + 20 >= len(info):
+            raise ValueError("Truncated UnityFS v9 directory")
+        offset, size = struct.unpack_from(">QQ", info, cursor)
+        stop = info.index(0, cursor + 20)
+        name = info[cursor + 20:stop]
+        if not name or name in names or offset != expected or offset + size > len(payload):
+            raise ValueError("Invalid UnityFS v9 file extent or name")
+        names.add(name)
+        cursor, expected = stop + 1, offset + size
+    if cursor != len(info) or expected != len(payload):
+        raise ValueError("Incomplete UnityFS v9 file directory")
+
+    # Change the container only. Hash the original download in read_build.
+    table = info[:16] + struct.pack(">IIIH", 1, len(payload), len(payload), 0) + info[end:]
+    prefix = bundle[:8] + struct.pack(">I", 8) + bundle[12:header]
+    prefix += struct.pack(">QIII", start + len(table) + len(payload), len(table), len(table), 0x40)
+    return b"".join((prefix.ljust(start, b"\0"), table, payload))
+
+
 def inventory(data):
     import UnityPy
     bundle, meta = unity_sections(data)
     signatures = {key: [] for key in ("Texture2D", "AnimationClip", "TextAsset", "AudioClip", "Font")}
     shaders, cubes = [], []
-    for obj in UnityPy.load(bundle).objects:
+    for obj in UnityPy.load(bundle_for_unitypy(bundle)).objects:
         kind = obj.type.name
         if kind == "Shader":
             shaders.append(obj.read().m_ParsedForm.m_Name)
